@@ -1,0 +1,60 @@
+{
+ "tokens_in_llm": 1242.55,
+ "tokens_in_hybrid": 1112.9,
+ "rows": [
+  {
+   "model": "yandexgpt-lite",
+   "llm_rub": 0.27251,
+   "hybrid_rub": 0.24658000000000005,
+   "tag_card_rub": 0.26,
+   "user_month_5": 1.36255,
+   "user_month_10": 2.7251,
+   "user_month_30": 8.1753
+  },
+  {
+   "model": "yandexgpt-pro",
+   "llm_rub": 1.63506,
+   "hybrid_rub": 1.4794800000000001,
+   "tag_card_rub": 1.56,
+   "user_month_5": 8.1753,
+   "user_month_10": 16.3506,
+   "user_month_30": 49.0518
+  },
+  {
+   "model": "gigachat-lite",
+   "llm_rub": 0.08856575,
+   "hybrid_rub": 0.0801385,
+   "tag_card_rub": 0.0845,
+   "user_month_5": 0.44282875,
+   "user_month_10": 0.8856575,
+   "user_month_30": 2.6569725
+  },
+  {
+   "model": "gigachat-pro",
+   "llm_rub": 0.681275,
+   "hybrid_rub": 0.61645,
+   "tag_card_rub": 0.65,
+   "user_month_5": 3.4063749999999997,
+   "user_month_10": 6.812749999999999,
+   "user_month_30": 20.43825
+  },
+  {
+   "model": "gigachat-max",
+   "llm_rub": 0.8856575,
+   "hybrid_rub": 0.8013850000000001,
+   "tag_card_rub": 0.845,
+   "user_month_5": 4.4282875,
+   "user_month_10": 8.856575,
+   "user_month_30": 26.569725
+  },
+  {
+   "model": "deepseek-chat",
+   "llm_rub": 0.042073965,
+   "hybrid_rub": 0.03892347,
+   "tag_card_rub": 0.04653,
+   "user_month_5": 0.21036982499999998,
+   "user_month_10": 0.42073964999999997,
+   "user_month_30": 1.2622189499999998
+  }
+ ]
+}
