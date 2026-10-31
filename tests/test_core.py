@@ -1,0 +1,95 @@
+from vector import filters
+from vector.catalog import load_cards
+from vector.chains import build_plan, load_templates, offer
+from vector.pipeline import recommend
+from vector.rankers.formula import FormulaRanker
+from vector.rankers.llm import LLMRanker, parse_top3
+from vector.schema import Card, Family
+
+CARDS = list(load_cards())
+
+
+def fam(**kw):
+    base = dict(child_age=5, district="Зюзино", goal_quality="curiosity")
+    base.update(kw)
+    return Family(**base)
+
+
+def test_catalog_is_demo_and_valid():
+    assert len(CARDS) >= 50
+    assert all(c.is_demo for c in CARDS)
+    assert {c.kind for c in CARDS} == {"home", "place", "club"}
+
+
+def test_filters_age_budget_distance():
+    f = fam(budget_rub=500)
+    passed, travel, rejected = filters.apply(CARDS, f, {"place"})
+    assert all(c.price_rub <= 500 for c in passed)
+    assert all(travel[c.id] <= f.travel_limit() for c in passed)
+    assert rejected.get("бюджет", 0) > 0 and rejected.get("расстояние", 0) > 0
+
+
+def test_day_filter_skips_clubs():
+    club = next(c for c in CARDS if c.kind == "club" and c.district == "Зюзино")
+    wrong_day = next(d for d in range(7) if d not in club.days)
+    ok, reason, _ = filters.check(club, fam(day=wrong_day))
+    assert ok, reason
+
+
+def test_recommend_top3_with_reasons():
+    rec = recommend(fam(budget_rub=1000, day=5), CARDS, kinds={"place"})
+    assert 1 <= len(rec.items) <= 3
+    scores = [s.score for s in rec.items]
+    assert scores == sorted(scores, reverse=True)
+    assert any("любознательность" in r for r in rec.items[0].reasons)
+
+
+def test_goal_changes_ranking():
+    a = recommend(fam(goal_quality="curiosity"), CARDS, kinds={"place"})
+    b = recommend(fam(goal_quality="courage"), CARDS, kinds={"place"})
+    assert [s.card.id for s in a.items] != [s.card.id for s in b.items]
+
+
+def test_three_chains_offered_and_built():
+    f = fam(budget_rub=1500, day=5)
+    assert len(load_templates()) == 3
+    offers = offer(f, CARDS)
+    assert len(offers) == 3
+    plan = build_plan(f, CARDS, "deep")
+    assert plan["counts"]["club"] == 1
+    assert plan["counts"]["home"] == 20
+    first_week_places = [s for s in plan["weeks"][0]["steps"] if s["kind"] == "place"]
+    assert len(first_week_places[0]["options"]) == 3
+
+
+def test_place_not_repeated_as_primary_across_weeks():
+    plan = build_plan(fam(budget_rub=3000), CARDS, "balance")
+    primaries = [s["options"][0]["card_id"] for w in plan["weeks"] for s in w["steps"] if s["kind"] == "place"]
+    assert len(primaries) == len(set(primaries))
+
+
+def test_parse_top3_filters_invalid_ids():
+    top, why = parse_top3('Ответ: {"top3": ["a", "x", "b", "a"], "why": {"a": "ok", "x": "?"}}', {"a", "b", "c"})
+    assert top == ["a", "b"] and why == {"a": "ok"}
+
+
+class FakeClient:
+    price_id = "gigachat-lite"
+
+    def chat(self, system, user):
+        ids = [line.split("]")[0][1:] for line in user.splitlines() if line.startswith("[")]
+        return '{"top3": ["%s"], "why": {}}' % ids[-1], 1000, 100
+
+
+def test_llm_ranker_with_fallback_and_cost():
+    f = fam(budget_rub=1000, day=5)
+    cands, travel, _ = filters.apply(CARDS, f, {"place"})
+    res = LLMRanker(client=FakeClient(), fallback=FormulaRanker()).rank(f, cands, travel)
+    assert res.order[0] == cands[-1].id
+    assert len(res.order) == len(cands)
+    assert abs(res.cost_rub - 0.0715) < 1e-6  # (1000 + 100) * 0.065 / 1000
+
+
+def test_card_model_defaults():
+    c = Card(id="x", kind="home", title="t", description="d")
+    assert c.quality("curiosity") == 0
