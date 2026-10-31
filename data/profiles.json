@@ -1,0 +1,25 @@
+{
+  "_comment": "20 ТЕСТОВЫХ профилей семей для бенчмарка ранжирования. Это не респонденты, а сценарии, покрывающие разные комбинации района, возраста, цели, транспорта, бюджета и дня. Для каждого профиля команда размечает эталонный top-3.",
+  "profiles": [
+    {"id": "P01", "child_age": 5, "district": "Зюзино", "goal_quality": "curiosity", "transport": "transit", "budget_rub": 1000, "day": 5, "interests": ["животные"]},
+    {"id": "P02", "child_age": 4, "district": "Зюзино", "goal_quality": "creativity", "transport": "transit", "max_travel_min": 25, "budget_rub": 2000, "day": 6, "interests": ["рисование"]},
+    {"id": "P03", "child_age": 6, "district": "Зюзино", "goal_quality": "courage", "transport": "car", "budget_rub": 1500, "day": 5, "interests": ["спорт"]},
+    {"id": "P04", "child_age": 5, "district": "Зюзино", "goal_quality": "teamwork", "transport": "transit", "budget_rub": 3000, "day": 5, "interests": []},
+    {"id": "P05", "child_age": 6, "district": "Зюзино", "goal_quality": "humanity", "transport": "transit", "budget_rub": 800, "day": 6, "interests": ["театр"], "needs_comfort": true},
+    {"id": "P06", "child_age": 4, "district": "Зюзино", "goal_quality": "curiosity", "transport": "car", "max_travel_min": 60, "budget_rub": 1000, "day": 6, "interests": ["космос"]},
+    {"id": "P07", "child_age": 5, "district": "Отрадное", "goal_quality": "curiosity", "transport": "transit", "budget_rub": 1000, "day": 5, "interests": ["техника"]},
+    {"id": "P08", "child_age": 6, "district": "Отрадное", "goal_quality": "courage", "transport": "transit", "budget_rub": 1500, "day": 6, "interests": []},
+    {"id": "P09", "child_age": 4, "district": "Отрадное", "goal_quality": "humanity", "transport": "transit", "max_travel_min": 25, "budget_rub": 1000, "day": 5, "interests": ["животные"]},
+    {"id": "P10", "child_age": 5, "district": "Отрадное", "goal_quality": "creativity", "transport": "transit", "budget_rub": 2000, "day": 6, "interests": ["конструирование"]},
+    {"id": "P11", "child_age": 6, "district": "Отрадное", "goal_quality": "teamwork", "transport": "car", "budget_rub": 3000, "day": 5, "interests": ["спорт"]},
+    {"id": "P12", "child_age": 5, "district": "Отрадное", "goal_quality": "curiosity", "transport": "transit", "budget_rub": 500, "day": 5, "interests": ["книги"]},
+    {"id": "P13", "child_age": 4, "district": "Отрадное", "goal_quality": "creativity", "transport": "car", "max_travel_min": 60, "budget_rub": 2000, "day": 6, "interests": ["театр"], "needs_comfort": true},
+    {"id": "P14", "child_age": 5, "district": "Павшинская Пойма", "goal_quality": "curiosity", "transport": "car", "budget_rub": 1500, "day": 5, "interests": ["природа"]},
+    {"id": "P15", "child_age": 6, "district": "Павшинская Пойма", "goal_quality": "teamwork", "transport": "transit", "budget_rub": 3000, "day": 6, "interests": []},
+    {"id": "P16", "child_age": 4, "district": "Павшинская Пойма", "goal_quality": "courage", "transport": "transit", "budget_rub": 1000, "day": 5, "interests": ["спорт"]},
+    {"id": "P17", "child_age": 5, "district": "Павшинская Пойма", "goal_quality": "humanity", "transport": "transit", "max_travel_min": 25, "budget_rub": 1000, "day": 6, "interests": ["животные"], "needs_comfort": true},
+    {"id": "P18", "child_age": 6, "district": "Павшинская Пойма", "goal_quality": "creativity", "transport": "car", "budget_rub": 2000, "day": 5, "interests": ["рисование"]},
+    {"id": "P19", "child_age": 5, "district": "Павшинская Пойма", "goal_quality": "curiosity", "transport": "transit", "budget_rub": 700, "day": 6, "interests": ["техника"]},
+    {"id": "P20", "child_age": 4, "district": "Павшинская Пойма", "goal_quality": "teamwork", "transport": "car", "max_travel_min": 60, "budget_rub": 3000, "day": 6, "interests": ["конструирование"]}
+  ]
+}

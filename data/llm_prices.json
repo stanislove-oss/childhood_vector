@@ -1,0 +1,12 @@
+{
+  "_comment": "Цены за 1000 токенов в рублях с НДС. Собраны 31.10.2026 из открытых тарифов; перед финальным расчётом сверить в консолях провайдеров.",
+  "usd_rub": 90.0,
+  "models": {
+    "yandexgpt-lite": {"in": 0.20, "out": 0.20, "source": "https://yandex.cloud/ru/docs/foundation-models/pricing", "note": "синхронный режим"},
+    "yandexgpt-pro": {"in": 1.20, "out": 1.20, "source": "https://yandex.cloud/ru/docs/foundation-models/pricing", "note": "синхронный режим; для YandexGPT 5.1 Pro по новостям ниже (0,8 ₽) — консервативная оценка"},
+    "gigachat-lite": {"in": 0.065, "out": 0.065, "source": "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs", "note": "тариф для юрлиц с 01.02.2026; для физлиц есть бесплатный лимит"},
+    "gigachat-pro": {"in": 0.50, "out": 0.50, "source": "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"},
+    "gigachat-max": {"in": 0.65, "out": 0.65, "source": "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs"},
+    "deepseek-chat": {"in_usd_per_m": 0.27, "out_usd_per_m": 1.10, "source": "https://api-docs.deepseek.com/quick_start/pricing", "note": "консервативная оценка; новые модели DeepSeek дешевле — сверить"}
+  }
+}

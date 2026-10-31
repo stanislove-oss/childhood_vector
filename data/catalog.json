@@ -1,0 +1,2813 @@
+{
+ "_comment": "ДЕМО-каталог: тестовые карточки, не проверенные места. См. scripts/make_demo_catalog.py",
+ "version": "demo-2026-10-31",
+ "cards": [
+  {
+   "id": "home-01",
+   "kind": "home",
+   "title": "Пакет с чудесами",
+   "description": "Ребёнок на ощупь угадывает предметы в непрозрачном пакете и описывает их словами.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "materials": [
+    "непрозрачный пакет",
+    "5–7 мелких предметов"
+   ],
+   "prep_min": 2,
+   "steps": [
+    "Положите в пакет 5–7 знакомых предметов.",
+    "Ребёнок достаёт по одному, не глядя, и описывает: какой он на ощупь?",
+    "Угадал — достаёт и проверяет. Поменяйтесь ролями."
+   ],
+   "why": "Ребёнок выдвигает догадку и сам проверяет её — это базовый цикл любознательности.",
+   "interests": [
+    "конструирование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-02",
+   "kind": "home",
+   "title": "Звук за ширмой",
+   "description": "Взрослый за диваном издаёт звуки предметами, ребёнок угадывает источник.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "materials": [
+    "ключи",
+    "бумага",
+    "ложка",
+    "стакан"
+   ],
+   "prep_min": 2,
+   "steps": [
+    "Спрячьтесь за диван или ширму.",
+    "Издавайте звуки разными предметами.",
+    "Спрашивайте: «А кто же там прячется?» — пусть ребёнок объяснит догадку."
+   ],
+   "why": "Учит замечать детали и проверять предположения.",
+   "interests": [
+    "музыка"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-03",
+   "kind": "home",
+   "title": "Сервируем стол вместе",
+   "description": "Ребёнок отвечает за свою часть сервировки семейного ужина.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 3,
+    "courage": 2,
+    "teamwork": 3
+   },
+   "materials": [
+    "приборы",
+    "салфетки"
+   ],
+   "prep_min": 0,
+   "steps": [
+    "Договоритесь, за что отвечает ребёнок (салфетки, ложки).",
+    "Пусть сам посчитает, сколько нужно на всех.",
+    "Поблагодарите за вклад в общий ужин."
+   ],
+   "why": "Вклад в общее дело и забота о других членах семьи.",
+   "interests": [],
+   "is_demo": true
+  },
+  {
+   "id": "home-04",
+   "kind": "home",
+   "title": "Домик из коробки",
+   "description": "Строим и украшаем домик для игрушек из большой коробки.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 3
+   },
+   "materials": [
+    "большая коробка",
+    "фломастеры",
+    "скотч",
+    "ножницы для взрослого"
+   ],
+   "prep_min": 5,
+   "steps": [
+    "Спросите, кто будет жить в домике и что ему нужно.",
+    "Ребёнок сам придумывает окна, двери, украшения.",
+    "Если что-то не получилось — предложите придумать другой способ."
+   ],
+   "why": "Ребёнок сам выбирает замысел и перерабатывает его по ходу.",
+   "interests": [
+    "конструирование",
+    "рисование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-05",
+   "kind": "home",
+   "title": "Открытка для бабушки",
+   "description": "Ребёнок придумывает и делает открытку близкому человеку.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 4,
+    "humanity": 4,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "materials": [
+    "картон",
+    "карандаши",
+    "клей"
+   ],
+   "prep_min": 3,
+   "steps": [
+    "Спросите: чем бы бабушка порадовалась?",
+    "Ребёнок сам выбирает рисунок и пожелание.",
+    "Вместе вручите или отправьте фото."
+   ],
+   "why": "Учит замечать, что важно другому человеку, и делать для него.",
+   "interests": [
+    "рисование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-06",
+   "kind": "home",
+   "title": "Тонет — не тонет",
+   "description": "Опыт с водой: ребёнок предсказывает, какие предметы утонут.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "materials": [
+    "таз с водой",
+    "10 разных предметов"
+   ],
+   "prep_min": 5,
+   "steps": [
+    "Перед каждым предметом спросите: «Как думаешь, утонет?»",
+    "Проверьте и обсудите, почему так вышло.",
+    "Пусть ребёнок сам найдёт ещё предмет для проверки."
+   ],
+   "why": "Повторный цикл «вопрос → проверка» — высший уровень любознательности по матрице.",
+   "interests": [
+    "природа"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-07",
+   "kind": "home",
+   "title": "Театр теней",
+   "description": "Показываем сказку тенями рук и фигурками на стене.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 1,
+    "courage": 3,
+    "teamwork": 2
+   },
+   "materials": [
+    "фонарик",
+    "картонные фигурки"
+   ],
+   "prep_min": 10,
+   "steps": [
+    "Выключите свет, включите фонарик.",
+    "Ребёнок придумывает героев и сюжет.",
+    "Покажите спектакль семье — это шаг смелости."
+   ],
+   "why": "Создание своего сюжета и выступление перед семьёй.",
+   "interests": [
+    "театр"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-08",
+   "kind": "home",
+   "title": "Помощник на кухне: тесто",
+   "description": "Ребёнок замешивает простое тесто и лепит печенье.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 2,
+    "teamwork": 3
+   },
+   "materials": [
+    "мука",
+    "яйцо",
+    "формочки"
+   ],
+   "prep_min": 10,
+   "steps": [
+    "Дайте ребёнку отмерить ингредиенты.",
+    "Пусть сам выберет форму печенья.",
+    "Обсудите, что изменилось после выпекания."
+   ],
+   "why": "Наблюдение за превращениями и совместная работа со взрослым.",
+   "interests": [],
+   "is_demo": true
+  },
+  {
+   "id": "home-09",
+   "kind": "home",
+   "title": "Угадай эмоцию",
+   "description": "По очереди показываем эмоции мимикой, другой угадывает.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 2,
+    "humanity": 5,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "materials": [],
+   "prep_min": 0,
+   "steps": [
+    "Покажите радость, грусть, удивление, злость.",
+    "Ребёнок угадывает и показывает сам.",
+    "Спросите: когда ты так себя чувствовал? Что помогает, когда грустно?"
+   ],
+   "why": "Учит замечать состояние другого человека — основа гуманизма.",
+   "interests": [
+    "театр"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-10",
+   "kind": "home",
+   "title": "Полоса препятствий из подушек",
+   "description": "Строим трассу из подушек и стульев и проходим её на время.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 2,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "materials": [
+    "подушки",
+    "стулья",
+    "плед"
+   ],
+   "prep_min": 5,
+   "steps": [
+    "Ребёнок сам придумывает препятствия.",
+    "Пробуйте пройти трассу, если не получилось — ищите другой способ.",
+    "Отмечайте попытки, а не только результат."
+   ],
+   "why": "Посильный шаг при неопределённости и смена стратегии после неудачи.",
+   "interests": [
+    "спорт"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-11",
+   "kind": "home",
+   "title": "Сочиняем сказку по очереди",
+   "description": "Каждый добавляет к сказке по одному предложению.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 4
+   },
+   "materials": [],
+   "prep_min": 0,
+   "steps": [
+    "Начните: «Жил-был...»",
+    "По очереди добавляйте по предложению.",
+    "В конце нарисуйте главного героя."
+   ],
+   "why": "Совместное создание сюжета и согласование идей.",
+   "interests": [
+    "книги"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-12",
+   "kind": "home",
+   "title": "Дневник растения",
+   "description": "Сажаем фасоль и раз в несколько дней зарисовываем, как она растёт.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 2,
+    "humanity": 3,
+    "courage": 0,
+    "teamwork": 1
+   },
+   "materials": [
+    "фасоль",
+    "стакан",
+    "вата",
+    "блокнот"
+   ],
+   "prep_min": 5,
+   "steps": [
+    "Посадите фасоль на влажную вату.",
+    "Ребёнок сам поливает и следит.",
+    "Раз в 2–3 дня зарисовывайте изменения."
+   ],
+   "why": "Наблюдение и забота о живом.",
+   "interests": [
+    "природа"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-13",
+   "kind": "home",
+   "title": "Звонок родственнику",
+   "description": "Ребёнок сам звонит бабушке или дедушке и рассказывает о своём дне.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 3,
+    "courage": 4,
+    "teamwork": 0
+   },
+   "materials": [
+    "телефон"
+   ],
+   "prep_min": 0,
+   "steps": [
+    "Заранее обсудите, о чём рассказать.",
+    "Ребёнок сам набирает и говорит.",
+    "Похвалите за смелость."
+   ],
+   "why": "Добровольный посильный шаг в непривычной ситуации.",
+   "interests": [],
+   "is_demo": true
+  },
+  {
+   "id": "home-14",
+   "kind": "home",
+   "title": "Башня вдвоём",
+   "description": "Строим самую высокую башню из конструктора, договариваясь, кто что делает.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 2,
+    "teamwork": 4
+   },
+   "materials": [
+    "конструктор или кубики"
+   ],
+   "prep_min": 0,
+   "steps": [
+    "Договоритесь о ролях: кто подаёт, кто строит.",
+    "Если башня упала — обсудите, что изменить.",
+    "Поменяйтесь ролями."
+   ],
+   "why": "Координация вклада ради общего результата.",
+   "interests": [
+    "конструирование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-15",
+   "kind": "home",
+   "title": "Магазин понарошку",
+   "description": "Игра в магазин: ребёнок продавец, потом покупатель.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 3,
+    "humanity": 2,
+    "courage": 3,
+    "teamwork": 3
+   },
+   "materials": [
+    "игрушки",
+    "бумажные деньги"
+   ],
+   "prep_min": 5,
+   "steps": [
+    "Расставьте «товары» и назначьте цены.",
+    "Ребёнок вежливо обслуживает покупателя.",
+    "Поменяйтесь ролями."
+   ],
+   "why": "Общение, смелость говорить и договариваться.",
+   "interests": [],
+   "is_demo": true
+  },
+  {
+   "id": "home-16",
+   "kind": "home",
+   "title": "Клад по карте",
+   "description": "Рисуем карту квартиры и ищем спрятанный клад.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 3,
+    "humanity": 0,
+    "courage": 3,
+    "teamwork": 2
+   },
+   "materials": [
+    "бумага",
+    "карандаш",
+    "маленький сюрприз"
+   ],
+   "prep_min": 10,
+   "steps": [
+    "Нарисуйте простую карту комнаты.",
+    "Спрячьте сюрприз и отметьте крестиком.",
+    "Ребёнок сам прокладывает маршрут."
+   ],
+   "why": "Исследование и самостоятельный выбор пути.",
+   "interests": [
+    "конструирование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-17",
+   "kind": "home",
+   "title": "Кормушка для птиц",
+   "description": "Делаем кормушку из пакета от сока и наблюдаем за птицами.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 2,
+    "humanity": 4,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "materials": [
+    "пакет от сока",
+    "верёвка",
+    "семечки"
+   ],
+   "prep_min": 10,
+   "steps": [
+    "Вырежьте окошко (делает взрослый).",
+    "Ребёнок украшает и насыпает корм.",
+    "Наблюдайте, какие птицы прилетают."
+   ],
+   "why": "Забота о живых существах и наблюдение.",
+   "interests": [
+    "природа",
+    "животные"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "home-18",
+   "kind": "home",
+   "title": "Рисуем двумя руками",
+   "description": "Рисуем одновременно двумя руками или с закрытыми глазами.",
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 15,
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 0,
+    "courage": 2,
+    "teamwork": 0
+   },
+   "materials": [
+    "бумага",
+    "мелки"
+   ],
+   "prep_min": 2,
+   "steps": [
+    "Предложите нарисовать дом двумя руками сразу.",
+    "Потом — с закрытыми глазами.",
+    "Придумайте, на что похож получившийся рисунок."
+   ],
+   "why": "Свобода ошибаться и находить новое в результате.",
+   "interests": [
+    "рисование"
+   ],
+   "is_demo": true
+  },
+  {
+   "id": "otr-p01",
+   "kind": "place",
+   "title": "Естественнонаучный музей: детская программа (Отрадное, демо)",
+   "description": "Интерактивная экскурсия для дошкольников с заданиями и экспонатами, которые можно трогать.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8676,
+   "lon": 37.61,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 90,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные",
+    "природа"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Ребёнок сам задаёт вопросы и ищет ответы на экспонатах.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p02",
+   "kind": "place",
+   "title": "Детская библиотека: мастер-класс «Книжкины истории» (Отрадное, демо)",
+   "description": "Чтение вслух и поделка по мотивам книги в небольшой группе.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8576,
+   "lon": 37.614,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "книги",
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 4,
+    "humanity": 2,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Создание своей поделки по сюжету книги.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p04",
+   "kind": "place",
+   "title": "Кукольный театр: сказка для малышей (Отрадное, демо)",
+   "description": "Спектакль 45 минут и знакомство с куклами после показа.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8536,
+   "lon": 37.592,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 3,
+    "humanity": 3,
+    "courage": 1,
+    "teamwork": 0
+   },
+   "why": "Сопереживание героям и знакомство с театром.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p05",
+   "kind": "place",
+   "title": "Бассейн: семейное свободное плавание (Отрадное, демо)",
+   "description": "Детская чаша, можно плавать вместе с родителем.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8816,
+   "lon": 37.619,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 60,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "08:00",
+   "time_to": "21:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 4,
+    "teamwork": 1
+   },
+   "why": "Посильный шаг в новой среде под присмотром взрослого.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p06",
+   "kind": "place",
+   "title": "Мастер-класс по керамике для детей (Отрадное, демо)",
+   "description": "Лепка из глины и роспись своей тарелки.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8436,
+   "lon": 37.608,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1500,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "рисование",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Свой замысел от идеи до готового предмета.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p07",
+   "kind": "place",
+   "title": "Контактная ферма (Отрадное, демо)",
+   "description": "Можно покормить и погладить животных под присмотром смотрителя.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8716,
+   "lon": 37.582,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Забота о животных и преодоление робости.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p09",
+   "kind": "place",
+   "title": "Детский скалодром: пробное занятие (Отрадное, демо)",
+   "description": "Скалолазание с инструктором на низкой стенке.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8336,
+   "lon": 37.586,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    1,
+    3,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Преодоление страха высоты маленькими шагами.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p10",
+   "kind": "place",
+   "title": "Семейный квест «Тайна старого дома» (Отрадное, демо)",
+   "description": "Квест для детей 5+ и родителей, нужно решать задачи командой.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8986,
+   "lon": 37.574,
+   "age_min": 5,
+   "age_max": 6,
+   "price_rub": 2500,
+   "duration_min": 60,
+   "days": [
+    4,
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 3,
+    "teamwork": 5
+   },
+   "why": "Совместное решение задач в команде.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p11",
+   "kind": "place",
+   "title": "Арт-студия: мастер-класс по рисованию (Отрадное, демо)",
+   "description": "Рисование гуашью и пальчиковыми красками, тема на выбор ребёнка.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8786,
+   "lon": 37.634,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Ребёнок сам выбирает сюжет и технику.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p12",
+   "kind": "place",
+   "title": "Мобильный планетарий: звёздное шоу (Отрадное, демо)",
+   "description": "Купол с проекцией звёздного неба и рассказ о планетах для малышей.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8476,
+   "lon": 37.626,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "космос"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 0,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Вопросы о мире и космосе — топливо любознательности.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p14",
+   "kind": "place",
+   "title": "Кулинарный мастер-класс «Юный повар» (Отрадное, демо)",
+   "description": "Дети готовят простое блюдо под руководством повара.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8396,
+   "lon": 37.574,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 2,
+    "teamwork": 3
+   },
+   "why": "Наблюдение за превращением продуктов и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p15",
+   "kind": "place",
+   "title": "Семейный спортивный праздник в парке (Отрадное, демо)",
+   "description": "Эстафеты для детей и родителей на свежем воздухе.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8696,
+   "lon": 37.639,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "14:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": false,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 4
+   },
+   "why": "Команда, азарт и попытки без страха проиграть.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p16",
+   "kind": "place",
+   "title": "Музыкальное занятие «Шумовой оркестр» (Отрадное, демо)",
+   "description": "Малыши играют на простых инструментах вместе в одном ритме.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8296,
+   "lon": 37.616,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "16:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "музыка"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 4
+   },
+   "why": "Слышать других и подстраиваться под общий ритм.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p17",
+   "kind": "place",
+   "title": "Экскурсия в приют для животных (Отрадное, демо)",
+   "description": "Знакомство с животными приюта, рассказ о том, как о них заботятся.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8836,
+   "lon": 37.57,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": false,
+   "food_nearby": false,
+   "toilet": false,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Учит сочувствию и ответственности за живое.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p19",
+   "kind": "place",
+   "title": "Интерактивная выставка «Как устроен город» (Отрадное, демо)",
+   "description": "Макеты транспорта и профессий, которые можно трогать и запускать.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.9036,
+   "lon": 37.612,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "техника"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Исследование того, как всё работает вокруг.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-p20",
+   "kind": "place",
+   "title": "Детский каток: прокат и занятие с инструктором (Отрадное, демо)",
+   "description": "Первые шаги на коньках с поддержкой.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8236,
+   "lon": 37.634,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 400,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Падать и вставать — маленькие шаги смелости.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-c01",
+   "kind": "club",
+   "title": "Кружок робототехники для дошкольников (Отрадное, демо)",
+   "description": "Конструирование и простое программирование роботов, группа до 8 детей.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8436,
+   "lon": 37.619,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1000,
+   "duration_min": 60,
+   "days": [
+    1,
+    3
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "техника",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 3,
+    "humanity": 0,
+    "courage": 2,
+    "teamwork": 4
+   },
+   "why": "Регулярный цикл «идея → сборка → проверка».",
+   "is_demo": true
+  },
+  {
+   "id": "otr-c02",
+   "kind": "club",
+   "title": "Театральная студия (Отрадное, демо)",
+   "description": "Игры, этюды и маленькие спектакли.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8836,
+   "lon": 37.608,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 900,
+   "duration_min": 60,
+   "days": [
+    2,
+    4
+   ],
+   "time_from": "17:00",
+   "time_to": "19:30",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 3,
+    "courage": 5,
+    "teamwork": 4
+   },
+   "why": "Выступление перед другими и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-c03",
+   "kind": "club",
+   "title": "Изостудия «Цветные ладошки» (Отрадное, демо)",
+   "description": "Рисование разными техниками.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8596,
+   "lon": 37.584,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    1,
+    4
+   ],
+   "time_from": "16:30",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Эксперименты с материалами и свой замысел.",
+   "is_demo": true
+  },
+  {
+   "id": "otr-c04",
+   "kind": "club",
+   "title": "Мини-футбол для малышей (Отрадное, демо)",
+   "description": "Игровые тренировки с мячом в команде.",
+   "district": "Отрадное",
+   "address": "Отрадное, демо-адрес",
+   "lat": 55.8736,
+   "lon": 37.587,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 50,
+   "days": [
+    2,
+    5
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 5
+   },
+   "why": "Игра в команде и смелость пробовать.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p01",
+   "kind": "place",
+   "title": "Естественнонаучный музей: детская программа (Зюзино, демо)",
+   "description": "Интерактивная экскурсия для дошкольников с заданиями и экспонатами, которые можно трогать.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.66,
+   "lon": 37.598,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 90,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные",
+    "природа"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Ребёнок сам задаёт вопросы и ищет ответы на экспонатах.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p02",
+   "kind": "place",
+   "title": "Детская библиотека: мастер-класс «Книжкины истории» (Зюзино, демо)",
+   "description": "Чтение вслух и поделка по мотивам книги в небольшой группе.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.65,
+   "lon": 37.602,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "книги",
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 4,
+    "humanity": 2,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Создание своей поделки по сюжету книги.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p04",
+   "kind": "place",
+   "title": "Кукольный театр: сказка для малышей (Зюзино, демо)",
+   "description": "Спектакль 45 минут и знакомство с куклами после показа.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.646,
+   "lon": 37.58,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 3,
+    "humanity": 3,
+    "courage": 1,
+    "teamwork": 0
+   },
+   "why": "Сопереживание героям и знакомство с театром.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p05",
+   "kind": "place",
+   "title": "Бассейн: семейное свободное плавание (Зюзино, демо)",
+   "description": "Детская чаша, можно плавать вместе с родителем.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.674,
+   "lon": 37.607,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 60,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "08:00",
+   "time_to": "21:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 4,
+    "teamwork": 1
+   },
+   "why": "Посильный шаг в новой среде под присмотром взрослого.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p06",
+   "kind": "place",
+   "title": "Мастер-класс по керамике для детей (Зюзино, демо)",
+   "description": "Лепка из глины и роспись своей тарелки.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.636,
+   "lon": 37.596,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1500,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "рисование",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Свой замысел от идеи до готового предмета.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p07",
+   "kind": "place",
+   "title": "Контактная ферма (Зюзино, демо)",
+   "description": "Можно покормить и погладить животных под присмотром смотрителя.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.664,
+   "lon": 37.57,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Забота о животных и преодоление робости.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p09",
+   "kind": "place",
+   "title": "Детский скалодром: пробное занятие (Зюзино, демо)",
+   "description": "Скалолазание с инструктором на низкой стенке.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.626,
+   "lon": 37.574,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    1,
+    3,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Преодоление страха высоты маленькими шагами.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p10",
+   "kind": "place",
+   "title": "Семейный квест «Тайна старого дома» (Зюзино, демо)",
+   "description": "Квест для детей 5+ и родителей, нужно решать задачи командой.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.691,
+   "lon": 37.562,
+   "age_min": 5,
+   "age_max": 6,
+   "price_rub": 2500,
+   "duration_min": 60,
+   "days": [
+    4,
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 3,
+    "teamwork": 5
+   },
+   "why": "Совместное решение задач в команде.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p11",
+   "kind": "place",
+   "title": "Арт-студия: мастер-класс по рисованию (Зюзино, демо)",
+   "description": "Рисование гуашью и пальчиковыми красками, тема на выбор ребёнка.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.671,
+   "lon": 37.622,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Ребёнок сам выбирает сюжет и технику.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p12",
+   "kind": "place",
+   "title": "Мобильный планетарий: звёздное шоу (Зюзино, демо)",
+   "description": "Купол с проекцией звёздного неба и рассказ о планетах для малышей.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.64,
+   "lon": 37.614,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "космос"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 0,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Вопросы о мире и космосе — топливо любознательности.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p14",
+   "kind": "place",
+   "title": "Кулинарный мастер-класс «Юный повар» (Зюзино, демо)",
+   "description": "Дети готовят простое блюдо под руководством повара.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.632,
+   "lon": 37.562,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 2,
+    "teamwork": 3
+   },
+   "why": "Наблюдение за превращением продуктов и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p15",
+   "kind": "place",
+   "title": "Семейный спортивный праздник в парке (Зюзино, демо)",
+   "description": "Эстафеты для детей и родителей на свежем воздухе.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.662,
+   "lon": 37.627,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "14:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": false,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 4
+   },
+   "why": "Команда, азарт и попытки без страха проиграть.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p16",
+   "kind": "place",
+   "title": "Музыкальное занятие «Шумовой оркестр» (Зюзино, демо)",
+   "description": "Малыши играют на простых инструментах вместе в одном ритме.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.622,
+   "lon": 37.604,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "16:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "музыка"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 4
+   },
+   "why": "Слышать других и подстраиваться под общий ритм.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p17",
+   "kind": "place",
+   "title": "Экскурсия в приют для животных (Зюзино, демо)",
+   "description": "Знакомство с животными приюта, рассказ о том, как о них заботятся.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.676,
+   "lon": 37.558,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": false,
+   "food_nearby": false,
+   "toilet": false,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Учит сочувствию и ответственности за живое.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p19",
+   "kind": "place",
+   "title": "Интерактивная выставка «Как устроен город» (Зюзино, демо)",
+   "description": "Макеты транспорта и профессий, которые можно трогать и запускать.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.696,
+   "lon": 37.6,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "техника"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Исследование того, как всё работает вокруг.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-p20",
+   "kind": "place",
+   "title": "Детский каток: прокат и занятие с инструктором (Зюзино, демо)",
+   "description": "Первые шаги на коньках с поддержкой.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.616,
+   "lon": 37.622,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 400,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Падать и вставать — маленькие шаги смелости.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-c01",
+   "kind": "club",
+   "title": "Кружок робототехники для дошкольников (Зюзино, демо)",
+   "description": "Конструирование и простое программирование роботов, группа до 8 детей.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.636,
+   "lon": 37.607,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1000,
+   "duration_min": 60,
+   "days": [
+    1,
+    3
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "техника",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 3,
+    "humanity": 0,
+    "courage": 2,
+    "teamwork": 4
+   },
+   "why": "Регулярный цикл «идея → сборка → проверка».",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-c02",
+   "kind": "club",
+   "title": "Театральная студия (Зюзино, демо)",
+   "description": "Игры, этюды и маленькие спектакли.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.676,
+   "lon": 37.596,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 900,
+   "duration_min": 60,
+   "days": [
+    2,
+    4
+   ],
+   "time_from": "17:00",
+   "time_to": "19:30",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 3,
+    "courage": 5,
+    "teamwork": 4
+   },
+   "why": "Выступление перед другими и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-c03",
+   "kind": "club",
+   "title": "Изостудия «Цветные ладошки» (Зюзино, демо)",
+   "description": "Рисование разными техниками.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.652,
+   "lon": 37.572,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    1,
+    4
+   ],
+   "time_from": "16:30",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Эксперименты с материалами и свой замысел.",
+   "is_demo": true
+  },
+  {
+   "id": "zuz-c04",
+   "kind": "club",
+   "title": "Мини-футбол для малышей (Зюзино, демо)",
+   "description": "Игровые тренировки с мячом в команде.",
+   "district": "Зюзино",
+   "address": "Зюзино, демо-адрес",
+   "lat": 55.666,
+   "lon": 37.575,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 50,
+   "days": [
+    2,
+    5
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 5
+   },
+   "why": "Игра в команде и смелость пробовать.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p01",
+   "kind": "place",
+   "title": "Естественнонаучный музей: детская программа (Павшинская Пойма, демо)",
+   "description": "Интерактивная экскурсия для дошкольников с заданиями и экспонатами, которые можно трогать.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.821,
+   "lon": 37.344,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 90,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные",
+    "природа"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Ребёнок сам задаёт вопросы и ищет ответы на экспонатах.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p02",
+   "kind": "place",
+   "title": "Детская библиотека: мастер-класс «Книжкины истории» (Павшинская Пойма, демо)",
+   "description": "Чтение вслух и поделка по мотивам книги в небольшой группе.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.811,
+   "lon": 37.348,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "книги",
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 4,
+    "humanity": 2,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Создание своей поделки по сюжету книги.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p04",
+   "kind": "place",
+   "title": "Кукольный театр: сказка для малышей (Павшинская Пойма, демо)",
+   "description": "Спектакль 45 минут и знакомство с куклами после показа.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.807,
+   "lon": 37.326,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 3,
+    "humanity": 3,
+    "courage": 1,
+    "teamwork": 0
+   },
+   "why": "Сопереживание героям и знакомство с театром.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p05",
+   "kind": "place",
+   "title": "Бассейн: семейное свободное плавание (Павшинская Пойма, демо)",
+   "description": "Детская чаша, можно плавать вместе с родителем.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.835,
+   "lon": 37.353,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 60,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "08:00",
+   "time_to": "21:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 4,
+    "teamwork": 1
+   },
+   "why": "Посильный шаг в новой среде под присмотром взрослого.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p06",
+   "kind": "place",
+   "title": "Мастер-класс по керамике для детей (Павшинская Пойма, демо)",
+   "description": "Лепка из глины и роспись своей тарелки.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.797,
+   "lon": 37.342,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1500,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "рисование",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Свой замысел от идеи до готового предмета.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p07",
+   "kind": "place",
+   "title": "Контактная ферма (Павшинская Пойма, демо)",
+   "description": "Можно покормить и погладить животных под присмотром смотрителя.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.825,
+   "lon": 37.316,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Забота о животных и преодоление робости.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p09",
+   "kind": "place",
+   "title": "Детский скалодром: пробное занятие (Павшинская Пойма, демо)",
+   "description": "Скалолазание с инструктором на низкой стенке.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.787,
+   "lon": 37.32,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    1,
+    3,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Преодоление страха высоты маленькими шагами.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p10",
+   "kind": "place",
+   "title": "Семейный квест «Тайна старого дома» (Павшинская Пойма, демо)",
+   "description": "Квест для детей 5+ и родителей, нужно решать задачи командой.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.852,
+   "lon": 37.308,
+   "age_min": 5,
+   "age_max": 6,
+   "price_rub": 2500,
+   "duration_min": 60,
+   "days": [
+    4,
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 3,
+    "teamwork": 5
+   },
+   "why": "Совместное решение задач в команде.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p11",
+   "kind": "place",
+   "title": "Арт-студия: мастер-класс по рисованию (Павшинская Пойма, демо)",
+   "description": "Рисование гуашью и пальчиковыми красками, тема на выбор ребёнка.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.832,
+   "lon": 37.368,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Ребёнок сам выбирает сюжет и технику.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p12",
+   "kind": "place",
+   "title": "Мобильный планетарий: звёздное шоу (Павшинская Пойма, демо)",
+   "description": "Купол с проекцией звёздного неба и рассказ о планетах для малышей.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.801,
+   "lon": 37.36,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 600,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "космос"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 0,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Вопросы о мире и космосе — топливо любознательности.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p14",
+   "kind": "place",
+   "title": "Кулинарный мастер-класс «Юный повар» (Павшинская Пойма, демо)",
+   "description": "Дети готовят простое блюдо под руководством повара.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.793,
+   "lon": 37.308,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1200,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "12:00",
+   "time_to": "17:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 3,
+    "humanity": 1,
+    "courage": 2,
+    "teamwork": 3
+   },
+   "why": "Наблюдение за превращением продуктов и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p15",
+   "kind": "place",
+   "title": "Семейный спортивный праздник в парке (Павшинская Пойма, демо)",
+   "description": "Эстафеты для детей и родителей на свежем воздухе.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.823,
+   "lon": 37.373,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 90,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "14:00",
+   "indoor": false,
+   "food_nearby": true,
+   "toilet": false,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 4
+   },
+   "why": "Команда, азарт и попытки без страха проиграть.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p16",
+   "kind": "place",
+   "title": "Музыкальное занятие «Шумовой оркестр» (Павшинская Пойма, демо)",
+   "description": "Малыши играют на простых инструментах вместе в одном ритме.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.783,
+   "lon": 37.35,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "16:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "музыка"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 4
+   },
+   "why": "Слышать других и подстраиваться под общий ритм.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p17",
+   "kind": "place",
+   "title": "Экскурсия в приют для животных (Павшинская Пойма, демо)",
+   "description": "Знакомство с животными приюта, рассказ о том, как о них заботятся.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.837,
+   "lon": 37.304,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 0,
+   "duration_min": 60,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "11:00",
+   "time_to": "15:00",
+   "indoor": false,
+   "food_nearby": false,
+   "toilet": false,
+   "interests": [
+    "животные"
+   ],
+   "qualities": {
+    "curiosity": 3,
+    "creativity": 0,
+    "humanity": 5,
+    "courage": 2,
+    "teamwork": 1
+   },
+   "why": "Учит сочувствию и ответственности за живое.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p19",
+   "kind": "place",
+   "title": "Интерактивная выставка «Как устроен город» (Павшинская Пойма, демо)",
+   "description": "Макеты транспорта и профессий, которые можно трогать и запускать.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.857,
+   "lon": 37.346,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 500,
+   "duration_min": 60,
+   "days": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "техника"
+   ],
+   "qualities": {
+    "curiosity": 4,
+    "creativity": 2,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 2
+   },
+   "why": "Исследование того, как всё работает вокруг.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-p20",
+   "kind": "place",
+   "title": "Детский каток: прокат и занятие с инструктором (Павшинская Пойма, демо)",
+   "description": "Первые шаги на коньках с поддержкой.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.777,
+   "lon": 37.368,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 400,
+   "duration_min": 45,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 0,
+    "humanity": 0,
+    "courage": 5,
+    "teamwork": 1
+   },
+   "why": "Падать и вставать — маленькие шаги смелости.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-c01",
+   "kind": "club",
+   "title": "Кружок робототехники для дошкольников (Павшинская Пойма, демо)",
+   "description": "Конструирование и простое программирование роботов, группа до 8 детей.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.797,
+   "lon": 37.353,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1000,
+   "duration_min": 60,
+   "days": [
+    1,
+    3
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "техника",
+    "конструирование"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 3,
+    "humanity": 0,
+    "courage": 2,
+    "teamwork": 4
+   },
+   "why": "Регулярный цикл «идея → сборка → проверка».",
+   "is_demo": true
+  },
+  {
+   "id": "pav-c02",
+   "kind": "club",
+   "title": "Театральная студия (Павшинская Пойма, демо)",
+   "description": "Игры, этюды и маленькие спектакли.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.837,
+   "lon": 37.342,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 900,
+   "duration_min": 60,
+   "days": [
+    2,
+    4
+   ],
+   "time_from": "17:00",
+   "time_to": "19:30",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 3,
+    "courage": 5,
+    "teamwork": 4
+   },
+   "why": "Выступление перед другими и работа в группе.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-c03",
+   "kind": "club",
+   "title": "Изостудия «Цветные ладошки» (Павшинская Пойма, демо)",
+   "description": "Рисование разными техниками.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.813,
+   "lon": 37.318,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 800,
+   "duration_min": 60,
+   "days": [
+    1,
+    4
+   ],
+   "time_from": "16:30",
+   "time_to": "19:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "рисование"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 5,
+    "humanity": 1,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Эксперименты с материалами и свой замысел.",
+   "is_demo": true
+  },
+  {
+   "id": "pav-c04",
+   "kind": "club",
+   "title": "Мини-футбол для малышей (Павшинская Пойма, демо)",
+   "description": "Игровые тренировки с мячом в команде.",
+   "district": "Павшинская Пойма",
+   "address": "Павшинская Пойма, демо-адрес",
+   "lat": 55.827,
+   "lon": 37.321,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 50,
+   "days": [
+    2,
+    5
+   ],
+   "time_from": "17:00",
+   "time_to": "20:00",
+   "indoor": true,
+   "food_nearby": false,
+   "toilet": true,
+   "interests": [
+    "спорт"
+   ],
+   "qualities": {
+    "curiosity": 1,
+    "creativity": 1,
+    "humanity": 1,
+    "courage": 4,
+    "teamwork": 5
+   },
+   "why": "Игра в команде и смелость пробовать.",
+   "is_demo": true
+  },
+  {
+   "id": "msk-p01",
+   "kind": "place",
+   "title": "Большой музей космонавтики: детская экскурсия (центр Москвы, демо)",
+   "description": "Крупное городское место, далеко от районов пилота.",
+   "district": "центр",
+   "address": "Москва, демо-адрес",
+   "lat": 55.769999999999996,
+   "lon": 37.62,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 700,
+   "duration_min": 120,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "космос",
+    "техника"
+   ],
+   "qualities": {
+    "curiosity": 5,
+    "creativity": 2,
+    "humanity": 0,
+    "courage": 3,
+    "teamwork": 1
+   },
+   "why": "Яркое впечатление, ради которого семьи готовы ехать дальше.",
+   "is_demo": true
+  },
+  {
+   "id": "msk-p02",
+   "kind": "place",
+   "title": "Центральный детский театр: спектакль для малышей (центр Москвы, демо)",
+   "description": "Крупное городское место, далеко от районов пилота.",
+   "district": "центр",
+   "address": "Москва, демо-адрес",
+   "lat": 55.78,
+   "lon": 37.62,
+   "age_min": 4,
+   "age_max": 6,
+   "price_rub": 1500,
+   "duration_min": 120,
+   "days": [
+    5,
+    6
+   ],
+   "time_from": "10:00",
+   "time_to": "18:00",
+   "indoor": true,
+   "food_nearby": true,
+   "toilet": true,
+   "interests": [
+    "театр"
+   ],
+   "qualities": {
+    "curiosity": 2,
+    "creativity": 4,
+    "humanity": 4,
+    "courage": 1,
+    "teamwork": 1
+   },
+   "why": "Яркое впечатление, ради которого семьи готовы ехать дальше.",
+   "is_demo": true
+  }
+ ]
+}
