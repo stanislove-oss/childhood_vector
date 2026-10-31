@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 # Пять качеств из матрицы оценки активности v1 (шкала 0–5).
 QUALITIES = ["curiosity", "creativity", "humanity", "courage", "teamwork"]
@@ -59,6 +59,14 @@ class Card(BaseModel):
     source_url: Optional[str] = None
     verified_at: Optional[str] = None
     is_demo: bool = True
+
+    @model_validator(mode="after")
+    def _places_need_coordinates(self):
+        # Без координат место нельзя отсечь по расстоянию — оно «просочится» к любой семье.
+        # Домашним играм координаты не нужны.
+        if self.kind in ("place", "club") and (self.lat is None or self.lon is None):
+            raise ValueError(f"карточка {self.id}: у места/кружка обязательны lat и lon")
+        return self
 
     def quality(self, q: str) -> int:
         v = self.qualities.get(q)

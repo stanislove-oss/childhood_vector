@@ -116,3 +116,12 @@ def test_catboost_save_load(tmp_path):
     m.save(tmp_path / "m.cbm")
     m2 = CatBoostRanker.load(tmp_path / "m.cbm")
     assert m2.rank(f, cands, travel).order == m.rank(f, cands, travel).order
+
+
+def test_place_without_coordinates_is_rejected_at_load():
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Card(id="p", kind="place", title="t", description="d")
+    Card(id="h", kind="home", title="t", description="d")  # домашней игре координаты не нужны
