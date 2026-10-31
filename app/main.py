@@ -1,0 +1,295 @@
+"""Веб-приложение «Вектор детства» (FastAPI).
+
+  /            — лендинг с формой waitlist (тексты: app/content/landing.json)
+  /app         — beta для телефона (PWA): 3 вопроса -> 3 цепочки -> шаги -> feedback
+  /api/...     — JSON API, которым пользуется beta
+  /docs        — автодокументация API (Swagger), удобно показывать на защите
+
+Запуск локально:  uvicorn app.main:app --reload
+"""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import re
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, Field
+
+from vector import chains
+from vector.catalog import DATA, load_cards
+from vector.geo import DISTRICTS
+from vector.schema import QUALITIES, Family
+
+from . import db
+
+ROOT = Path(__file__).resolve().parent
+YM_ID = os.getenv("YM_COUNTER_ID", "")  # номер счётчика Яндекс.Метрики
+ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")  # для выгрузки заявок
+
+@asynccontextmanager
+async def lifespan(_app):
+    db.init()  # создаёт таблицы SQLite при старте, если их нет
+    yield
+
+
+app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+templates = Jinja2Templates(directory=ROOT / "templates")
+QUESTIONS = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- лендинг
+def landing_content() -> dict:
+    return json.loads((ROOT / "content" / "landing.json").read_text(encoding="utf-8"))
+
+
+@app.get("/", response_class=HTMLResponse)
+def landing(request: Request):
+    return templates.TemplateResponse(request, "landing.html", {"c": landing_content(), "ym_id": YM_ID})
+
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+class WaitlistIn(BaseModel):
+    email: str
+    child_age: str | None = None
+    district: str | None = None
+    pain: str | None = None
+    consent: bool = False
+    source: str | None = None  # откуда пришёл (utm_source или вручную)
+    utm: dict = Field(default_factory=dict)
+
+
+@app.post("/api/waitlist")
+def waitlist(data: WaitlistIn):
+    email = data.email.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise HTTPException(422, "Некорректный email")
+    if not data.consent:
+        raise HTTPException(422, "Нужно согласие на обработку email")
+    with db.conn() as c:
+        cur = c.execute(
+            "INSERT OR IGNORE INTO waitlist(email,child_age,district,pain,source,utm,created_at) VALUES (?,?,?,?,?,?,?)",
+            (email, data.child_age, data.district, data.pain, data.source, json.dumps(data.utm, ensure_ascii=False), time.time()),
+        )
+        new = cur.rowcount == 1
+    return {"ok": True, "new": new}
+
+
+@app.get("/api/admin/waitlist.csv", response_class=PlainTextResponse)
+def waitlist_csv(token: str):
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        raise HTTPException(403, "forbidden")
+    with db.conn() as c:
+        rows = c.execute("SELECT * FROM waitlist ORDER BY id").fetchall()
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["id", "email", "child_age", "district", "pain", "source", "utm", "created_at"])
+    for r in rows:
+        w.writerow([r["id"], r["email"], r["child_age"], r["district"], r["pain"], r["source"], r["utm"],
+                    time.strftime("%Y-%m-%d %H:%M", time.localtime(r["created_at"]))])
+    return buf.getvalue()
+
+
+@app.get("/api/admin/stats")
+def stats(token: str):
+    """Сводка для команды: заявки, пользователи беты, воронка core-flow."""
+    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+        raise HTTPException(403, "forbidden")
+    with db.conn() as c:
+        one = lambda q: c.execute(q).fetchone()[0]  # noqa: E731
+        ev = {r["type"]: r["n"] for r in c.execute("SELECT type, COUNT(DISTINCT user_id) n FROM events GROUP BY type")}
+        return {
+            "waitlist": one("SELECT COUNT(*) FROM waitlist"),
+            "beta_users": one("SELECT COUNT(*) FROM users"),
+            "returning_users": one("SELECT COUNT(*) FROM users WHERE visits > 1"),
+            "funnel_users": ev,
+        }
+
+
+# ---------------------------------------------------------------- beta
+@app.get("/app", response_class=HTMLResponse)
+def beta(request: Request):
+    return templates.TemplateResponse(request, "beta.html", {"ym_id": YM_ID})
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    return json.loads((ROOT / "static" / "manifest.webmanifest").read_text(encoding="utf-8"))
+
+
+@app.get("/sw.js", response_class=PlainTextResponse)
+def sw():
+    return PlainTextResponse((ROOT / "static" / "sw.js").read_text(encoding="utf-8"), media_type="application/javascript")
+
+
+@app.get("/api/onboarding")
+def onboarding():
+    return QUESTIONS["onboarding"]
+
+
+class OnboardingIn(BaseModel):
+    child_age: int = Field(ge=4, le=6)
+    district: str
+    goal_quality: str
+
+
+def _get_user(uid: str):
+    with db.conn() as c:
+        row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        raise HTTPException(404, "user not found")
+    return row
+
+
+def _family(row) -> Family:
+    return Family(**json.loads(row["profile"]))
+
+
+@app.post("/api/users")
+def create_user(data: OnboardingIn):
+    if data.goal_quality not in QUALITIES:
+        raise HTTPException(422, "unknown quality")
+    if data.district not in DISTRICTS:
+        raise HTTPException(422, "unknown district")
+    fam = Family(**data.model_dump())
+    uid = uuid.uuid4().hex[:12]
+    now = time.time()
+    with db.conn() as c:
+        c.execute("INSERT INTO users(id,profile,created_at,last_seen) VALUES (?,?,?,?)",
+                  (uid, fam.model_dump_json(), now, now))
+    db.log(uid, "onboarding_done", data.model_dump())
+    return {"user_id": uid}
+
+
+@app.post("/api/users/{uid}/visit")
+def visit(uid: str):
+    """Вызывается при каждом открытии приложения. Возвращает микро-вопрос, если он положен."""
+    row = _get_user(uid)
+    with db.conn() as c:
+        c.execute("UPDATE users SET visits=visits+1, last_seen=? WHERE id=?", (time.time(), uid))
+    answered = set(json.loads(row["answered"]))
+    q = next((m for m in QUESTIONS["micro"] if m["id"] not in answered), None)
+    db.log(uid, "visit", {"visits": row["visits"] + 1})
+    return {"visits": row["visits"] + 1, "chain_id": row["chain_id"],
+            "micro_question": {"id": q["id"], "text": q["text"]} if q else None}
+
+
+class AnswerIn(BaseModel):
+    question_id: str
+    yes: bool
+
+
+def apply_micro(profile: dict, q: dict, yes: bool) -> dict:
+    for k, v in q["yes" if yes else "no"].items():
+        if k.endswith("+"):
+            key = k[:-1]
+            profile[key] = sorted(set(profile.get(key, [])) | set(v))
+        else:
+            profile[k] = v
+    return profile
+
+
+@app.post("/api/users/{uid}/answer")
+def answer(uid: str, data: AnswerIn):
+    row = _get_user(uid)
+    q = next((m for m in QUESTIONS["micro"] if m["id"] == data.question_id), None)
+    if not q:
+        raise HTTPException(404, "question not found")
+    profile = apply_micro(json.loads(row["profile"]), q, data.yes)
+    answered = sorted(set(json.loads(row["answered"])) | {q["id"]})
+    with db.conn() as c:
+        c.execute("UPDATE users SET profile=?, answered=? WHERE id=?",
+                  (json.dumps(profile, ensure_ascii=False), json.dumps(answered), uid))
+    db.log(uid, "micro_answer", data.model_dump())
+    return {"profile": profile}
+
+
+@app.get("/api/users/{uid}/chains")
+def offer_chains(uid: str):
+    fam = _family(_get_user(uid))
+    return chains.offer(fam, list(load_cards()))
+
+
+class ChainIn(BaseModel):
+    chain_id: str
+
+
+@app.post("/api/users/{uid}/chain")
+def choose_chain(uid: str, data: ChainIn):
+    _get_user(uid)
+    chains.template(data.chain_id)
+    with db.conn() as c:
+        c.execute("UPDATE users SET chain_id=? WHERE id=?", (data.chain_id, uid))
+    db.log(uid, "chain_selected", data.model_dump())
+    return {"ok": True}
+
+
+def _done_steps(uid: str) -> dict[str, dict]:
+    with db.conn() as c:
+        rows = c.execute("SELECT payload FROM events WHERE user_id=? AND type='step_done'", (uid,)).fetchall()
+    out = {}
+    for r in rows:
+        p = json.loads(r["payload"])
+        out[p["step_id"]] = p
+    return out
+
+
+@app.get("/api/users/{uid}/plan")
+def plan(uid: str):
+    row = _get_user(uid)
+    if not row["chain_id"]:
+        raise HTTPException(409, "цепочка ещё не выбрана")
+    p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
+    done = _done_steps(uid)
+    for wk in p["weeks"]:
+        for s in wk["steps"]:
+            s["done"] = s["id"] in done
+            s["chosen_card_id"] = done.get(s["id"], {}).get("card_id")
+    total = sum(len(w["steps"]) for w in p["weeks"])
+    p["progress"] = {"done": len(done), "total": total}
+    return p
+
+
+class StepDoneIn(BaseModel):
+    step_id: str
+    card_id: str
+    liked: bool | None = None
+
+
+@app.post("/api/users/{uid}/steps/done")
+def step_done(uid: str, data: StepDoneIn):
+    _get_user(uid)
+    db.log(uid, "step_done", data.model_dump())
+    return {"ok": True}
+
+
+class FeedbackIn(BaseModel):
+    step_id: str | None = None
+    ratings: dict[str, int] = Field(default_factory=dict)  # card_id -> 1..5 (насколько подходит)
+    chosen: str | None = None  # card_id или "none"
+    skills_useful: int | None = Field(default=None, ge=1, le=5)
+    comment: str | None = None
+
+
+@app.post("/api/users/{uid}/feedback")
+def feedback(uid: str, data: FeedbackIn):
+    _get_user(uid)
+    db.log(uid, "feedback", data.model_dump())
+    return {"ok": True}
+
+
+@app.get("/health")
+def health():
+    return {"ok": True, "cards": len(load_cards())}

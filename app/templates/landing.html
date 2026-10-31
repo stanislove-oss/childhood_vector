@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ c.title }}</title>
+  <meta name="description" content="{{ c.hero_subtitle }}">
+  <meta property="og:title" content="{{ c.title }}">
+  <meta property="og:description" content="{{ c.hero_subtitle }}">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  {% include "_metrika.html" %}
+</head>
+<body class="landing">
+  <header class="top">
+    <div class="wrap row">
+      <span class="logo"><img src="/static/icon.svg" alt="" width="28" height="28"> {{ c.brand }}</span>
+      <a class="btn btn-small" href="#join" onclick="goal('cta_click',{place:'header'})">{{ c.cta_short or "Записаться" }}</a>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <h1>{{ c.hero_title }}</h1>
+      <p class="lead">{{ c.hero_subtitle }}</p>
+      <a class="btn" href="#join" onclick="goal('cta_click',{place:'hero'})">{{ c.cta }}</a>
+      <p class="muted small">{{ c.districts_note }}</p>
+    </div>
+  </section>
+
+  <section class="wrap cards3">
+    {% for b in c.benefits %}
+    <div class="card">
+      <h3>{{ b.title }}</h3>
+      <p>{{ b.text }}</p>
+    </div>
+    {% endfor %}
+  </section>
+
+  <section class="wrap">
+    <h2>{{ c.how_title }}</h2>
+    <ol class="steps">
+      {% for s in c.how_steps %}<li>{{ s }}</li>{% endfor %}
+    </ol>
+  </section>
+
+  <section class="wrap" id="join">
+    <form class="card form" id="wl" novalidate>
+      <h2>{{ c.form_title }}</h2>
+      <label>Email
+        <input type="email" name="email" required placeholder="you@example.ru" autocomplete="email">
+      </label>
+      <div class="two">
+        <label>Возраст ребёнка
+          <select name="child_age">
+            <option value="">—</option><option>до 4</option><option>4</option><option>5</option><option>6</option><option>старше 6</option>
+          </select>
+        </label>
+        <label>Район
+          <select name="district">
+            <option value="">—</option><option>Отрадное</option><option>Зюзино</option><option>Павшинская Пойма</option><option>Другой</option>
+          </select>
+        </label>
+      </div>
+      <fieldset>
+        <legend>{{ c.survey_pain_label }}</legend>
+        {% for o in c.survey_pain_options %}
+        <label class="radio"><input type="radio" name="pain" value="{{ o }}"> {{ o }}</label>
+        {% endfor %}
+      </fieldset>
+      <label class="check"><input type="checkbox" name="consent"> {{ c.consent }}</label>
+      <button class="btn" type="submit">{{ c.cta }}</button>
+      <p class="muted small">{{ c.form_note }}</p>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+    <div class="card thanks" id="thanks" hidden>
+      <h2>🎉</h2>
+      <p>{{ c.thanks }}</p>
+      <button class="btn btn-ghost" id="share" type="button">Поделиться ссылкой</button>
+    </div>
+  </section>
+
+  <footer class="wrap muted small">{{ c.footer }}</footer>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), utm = {};
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k); });
+  var f = document.getElementById("wl"), msg = document.getElementById("msg");
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(f);
+    var body = {
+      email: (d.get("email") || "").trim(), child_age: d.get("child_age") || null, district: d.get("district") || null,
+      pain: d.get("pain") || null, consent: !!d.get("consent"), source: utm.utm_source || document.referrer || null, utm: utm
+    };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) { msg.textContent = "Проверьте email"; return; }
+    if (!body.consent) { msg.textContent = "Отметьте согласие на обработку email"; return; }
+    msg.textContent = "Отправляем…";
+    fetch("/api/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function () {
+        goal("waitlist_submit", { pain: body.pain, district: body.district });
+        f.hidden = true; document.getElementById("thanks").hidden = false;
+      })
+      .catch(function () { msg.textContent = "Не получилось отправить, попробуйте ещё раз"; });
+  });
+  document.getElementById("share").addEventListener("click", function () {
+    var url = location.origin + "/?utm_source=share";
+    if (navigator.share) navigator.share({ title: document.title, url: url });
+    else { navigator.clipboard && navigator.clipboard.writeText(url); this.textContent = "Ссылка скопирована"; }
+    goal("share_click");
+  });
+})();
+</script>
+</body>
+</html>
