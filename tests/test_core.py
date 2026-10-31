@@ -93,3 +93,26 @@ def test_llm_ranker_with_fallback_and_cost():
 def test_card_model_defaults():
     c = Card(id="x", kind="home", title="t", description="d")
     assert c.quality("curiosity") == 0
+
+
+def test_ranker_factory_falls_back_to_formula(monkeypatch):
+    from vector.rankers.factory import get_ranker
+
+    get_ranker.cache_clear()
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    assert get_ranker("formula").name == "formula"
+    assert get_ranker("llm").name == "formula"  # нет ключа -> формула
+    assert get_ranker("nonsense").name == "formula"
+    get_ranker.cache_clear()
+
+
+def test_catboost_save_load(tmp_path):
+    from vector.rankers.catboost_ranker import CatBoostRanker
+
+    f = fam(budget_rub=1500, day=5)
+    cands, travel, _ = filters.apply(CARDS, f, {"place"})
+    labels = {c.id: (3 - i) for i, c in enumerate(cands[:3])}
+    m = CatBoostRanker(iterations=20).fit([(f, cands, travel, labels)])
+    m.save(tmp_path / "m.cbm")
+    m2 = CatBoostRanker.load(tmp_path / "m.cbm")
+    assert m2.rank(f, cands, travel).order == m.rank(f, cands, travel).order

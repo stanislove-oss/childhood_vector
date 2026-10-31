@@ -9,7 +9,8 @@ import time
 from dataclasses import dataclass, field
 
 from . import filters
-from .rankers import FormulaRanker, Ranker
+from .rankers import Ranker
+from .rankers.factory import get_ranker
 from .schema import DAYS_RU, QUALITY_RU, Card, Family, Scored
 
 
@@ -51,7 +52,7 @@ def recommend(
     kinds: set[str] | None = None,
     exclude: set[str] | None = None,
 ) -> Recommendation:
-    ranker = ranker or FormulaRanker()
+    ranker = ranker or get_ranker()  # метод задаётся переменной RANKER
     t0 = time.perf_counter()
     pool = [c for c in cards if not exclude or c.id not in exclude]
     cands, travel, rejected = filters.apply(pool, fam, kinds)

@@ -206,6 +206,12 @@ def main():
         md.append("")
         lines, choice = decide(summaries)
         md += ["## Решение по гипотезе", ""] + [f"- {x}" for x in lines]
+        # финальная модель на ВСЕХ профилях — для использования в приложении (RANKER=catboost)
+        from vector.rankers.catboost_ranker import CatBoostRanker
+        from vector.rankers.factory import MODEL_PATH
+
+        CatBoostRanker().fit([(f, c, t, ref["profiles"][pid]["gains"]) for pid, f, c, t in G]).save(MODEL_PATH)
+        md += ["", f"Финальная модель CatBoost сохранена: {MODEL_PATH.name} (включается RANKER=catboost)."]
         imp = models[0].feature_importance()
         md += ["", "## Важность признаков CatBoost (фолд 1)", ""] + [f"- {k}: {v:.1f}" for k, v in sorted(imp.items(), key=lambda x: -x[1])]
     else:

@@ -50,5 +50,22 @@ class CatBoostRanker(Ranker):
         order = sorted(scores, key=lambda i: (-scores[i], i))
         return RankResult(order=order, scores=scores)
 
+    def save(self, path):
+        from pathlib import Path
+
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.model.save_model(str(path))
+
+    @classmethod
+    def load(cls, path):
+        from pathlib import Path
+
+        if not Path(path).exists():
+            raise FileNotFoundError(f"нет модели {path}: сначала разметка и python -m bench.run")
+        r = cls()
+        r.model.load_model(str(path))
+        r.fitted = True
+        return r
+
     def feature_importance(self) -> dict[str, float]:
         return dict(zip(features.FEATURE_NAMES, map(float, self.model.get_feature_importance())))
