@@ -213,6 +213,7 @@ def answer(uid: str, data: AnswerIn):
         c.execute("UPDATE users SET profile=?, answered=? WHERE id=?",
                   (json.dumps(profile, ensure_ascii=False), json.dumps(answered), uid))
     db.log(uid, "micro_answer", data.model_dump())
+    _refresh_saved_plan(uid)  # профиль уточнился — обновляем невыполненные выходы
     return {"profile": profile}
 
 
@@ -226,12 +227,45 @@ class ChainIn(BaseModel):
     chain_id: str
 
 
+def _save_plan(uid: str, p: dict):
+    with db.conn() as c:
+        c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(p, ensure_ascii=False), uid))
+
+
+def _chosen(uid: str) -> dict[str, str]:
+    """{step_id: card_id} — что родитель реально выбрал/выполнил."""
+    return {k: v["card_id"] for k, v in _done_steps(uid).items()}
+
+
+def _step_kind(uid: str, step_id: str) -> str | None:
+    row = _get_user(uid)
+    if not row["plan"]:
+        return None
+    for wk in json.loads(row["plan"])["weeks"]:
+        for s in wk["steps"]:
+            if s["id"] == step_id:
+                return s["kind"]
+    return None
+
+
+def _refresh_saved_plan(uid: str):
+    row = _get_user(uid)
+    if not row["plan"]:
+        return
+    p = chains.refresh_plan(json.loads(row["plan"]), _family(row), list(load_cards()), _chosen(uid))
+    _save_plan(uid, p)
+
+
 @app.post("/api/users/{uid}/chain")
 def choose_chain(uid: str, data: ChainIn):
-    _get_user(uid)
+    row = _get_user(uid)
     chains.template(data.chain_id)
+    # План собирается ОДИН раз и сохраняется («замораживается»): обновление каталога
+    # не меняет уже показанные родителю шаги.
+    p = chains.build_plan(_family(row), list(load_cards()), data.chain_id)
     with db.conn() as c:
-        c.execute("UPDATE users SET chain_id=? WHERE id=?", (data.chain_id, uid))
+        c.execute("UPDATE users SET chain_id=?, plan=? WHERE id=?",
+                  (data.chain_id, json.dumps(p, ensure_ascii=False), uid))
     db.log(uid, "chain_selected", data.model_dump())
     return {"ok": True}
 
@@ -251,7 +285,11 @@ def plan(uid: str):
     row = _get_user(uid)
     if not row["chain_id"]:
         raise HTTPException(409, "цепочка ещё не выбрана")
-    p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
+    if row["plan"]:
+        p = json.loads(row["plan"])
+    else:  # пользователь из старой версии без сохранённого плана
+        p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
+        _save_plan(uid, p)
     done = _done_steps(uid)
     for wk in p["weeks"]:
         for s in wk["steps"]:
@@ -272,6 +310,8 @@ class StepDoneIn(BaseModel):
 def step_done(uid: str, data: StepDoneIn):
     _get_user(uid)
     db.log(uid, "step_done", data.model_dump())
+    if _step_kind(uid, data.step_id) in ("place", "club"):
+        _refresh_saved_plan(uid)  # выбран выход/кружок — исключаем его из следующих недель
     return {"ok": True}
 
 

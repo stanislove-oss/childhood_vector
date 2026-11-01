@@ -49,6 +49,11 @@ def _card_brief(c: Card) -> dict:
     }
 
 
+def _options(rec) -> list[dict]:
+    return [{**_card_brief(s.card), "travel_min": s.travel_min, "reasons": s.reasons, "score": s.score}
+            for s in rec.items]
+
+
 def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | None = None) -> dict:
     t = template(chain_id)
     queue = _home_queue(fam, cards)
@@ -70,14 +75,7 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
                 if not rec.items:
                     continue
                 used_places.add(rec.items[0].card.id)
-                steps.append({
-                    "id": f"w{w}{kind[0]}{i + 1}",
-                    "kind": kind,
-                    "options": [
-                        {**_card_brief(s.card), "travel_min": s.travel_min, "reasons": s.reasons, "score": s.score}
-                        for s in rec.items
-                    ],
-                })
+                steps.append({"id": f"w{w}{kind[0]}{i + 1}", "kind": kind, "options": _options(rec)})
         weeks.append({"week": w, "steps": steps})
     counts = {k: sum(1 for wk in weeks for s in wk["steps"] if s["kind"] == k) for k in ("home", "place", "club")}
     return {
@@ -91,6 +89,32 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
         "counts": counts,
         "weeks": weeks,
     }
+
+
+def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str],
+                 ranker: Ranker | None = None) -> dict:
+    """Пересобирает только НЕвыполненные выходы/кружки сохранённого плана.
+
+    done — {step_id: card_id, который родитель реально выбрал}.
+    Выполненные шаги и домашние игры не трогаем. Из следующих недель исключаем
+    места, которые родитель фактически выбрал, а также лучшие варианты предыдущих недель
+    (чтобы одно место не стояло первым два раза подряд).
+    Вызывается, когда уточнился профиль (микро-вопрос) или выбран вариант в шаге.
+    """
+    used: set[str] = set()
+    for wk in plan["weeks"]:
+        for s in wk["steps"]:
+            if s["kind"] == "home":
+                continue
+            if s["id"] in done:
+                used.add(done[s["id"]])
+                continue
+            rec = recommend(fam, cards, ranker, k=3, kinds={s["kind"]}, exclude=used)
+            if rec.items:  # если вдруг вариантов не осталось — оставляем прежние
+                s["options"] = _options(rec)
+            if s["options"]:
+                used.add(s["options"][0]["card_id"])
+    return plan
 
 
 def offer(fam: Family, cards: list[Card], ranker: Ranker | None = None) -> list[dict]:

@@ -2,7 +2,7 @@
 
 Таблицы:
   waitlist — заявки с лендинга (email + ответы микро-опроса)
-  users    — анонимные пользователи беты и их накопленный профиль
+  users    — анонимные пользователи беты, накопленный профиль и сохранённый («замороженный») план
   events   — всё, что делает пользователь: выбор цепочки, выполненные шаги, ответы, feedback
 """
 from __future__ import annotations
@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS users (
   profile TEXT NOT NULL,
   answered TEXT NOT NULL DEFAULT '[]',
   chain_id TEXT,
+  plan TEXT,
   visits INTEGER NOT NULL DEFAULT 1,
   created_at REAL NOT NULL, last_seen REAL NOT NULL
 );
@@ -51,6 +52,10 @@ def conn():
 def init():
     with conn() as c:
         c.executescript(SCHEMA)
+        # миграция для баз, созданных до появления «замороженного» плана
+        cols = {r["name"] for r in c.execute("PRAGMA table_info(users)")}
+        if "plan" not in cols:
+            c.execute("ALTER TABLE users ADD COLUMN plan TEXT")
 
 
 def log(user_id: str | None, type_: str, payload: dict | None = None):

@@ -84,7 +84,7 @@
             return '<div class="step' + (s.done ? " done" : "") + '" data-id="' + s.id + '"><div class="ic">' +
               (s.done ? "✓" : s.kind === "home" ? "🏠" : s.kind === "club" ? "🎨" : "📍") + '</div><div><div class="t">' +
               (s.kind === "home" ? esc(s.title) : (s.kind === "club" ? "Пробное занятие в кружке" : "Выход на выходных")) +
-              '</div><div class="small muted">' + (s.kind === "home" ? s.minutes + " мин дома" : "выберите 1 из " + s.options.length) +
+              '</div><div class="small muted">' + (s.kind === "home" ? s.minutes + " мин дома" : chosenLabel(s)) +
               "</div></div></div>";
           }).join("");
         }).join("") +
@@ -93,6 +93,14 @@
       on(".step", "click", function () { stepScreen(this.dataset.id); });
       on("#restart", "click", function () { if (confirm("Сбросить профиль и начать заново?")) reset(); });
     }).catch(function (r) { if (r && r.status === 409) chainsScreen(); else reset(); });
+  }
+
+  function chosenLabel(s) {
+    if (s.done && s.chosen_card_id) {
+      var o = s.options.filter(function (x) { return x.card_id === s.chosen_card_id; })[0];
+      return "Выбрано: " + esc(o ? o.title : "ваш вариант");
+    }
+    return "выберите 1 из " + s.options.length;
   }
 
   function findStep(id) {

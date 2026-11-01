@@ -61,3 +61,52 @@ def test_validation(client):
     assert client.post("/api/users", json={"child_age": 9, "district": "Зюзино", "goal_quality": "courage"}).status_code == 422
     assert client.post("/api/users", json={"child_age": 5, "district": "Марс", "goal_quality": "courage"}).status_code == 422
     assert client.get("/api/users/nope/chains").status_code == 404
+
+
+def _start(client, chain="balance", district="Зюзино"):
+    uid = client.post("/api/users", json={"child_age": 5, "district": district, "goal_quality": "curiosity"}).json()["user_id"]
+    client.post(f"/api/users/{uid}/chain", json={"chain_id": chain})
+    return uid
+
+
+def _place_steps(plan):
+    return [s for w in plan["weeks"] for s in w["steps"] if s["kind"] == "place"]
+
+
+def test_plan_is_frozen_when_catalog_changes(client, monkeypatch):
+    import app.main as m
+
+    uid = _start(client)
+    before = client.get(f"/api/users/{uid}/plan").json()
+    top = _place_steps(before)[0]["options"][0]["card_id"]
+    # «Саша обновила каталог»: лучшее место исчезло
+    reduced = tuple(c for c in m.load_cards() if c.id != top)
+    monkeypatch.setattr(m, "load_cards", lambda: reduced)
+    after = client.get(f"/api/users/{uid}/plan").json()
+    assert after["weeks"] == before["weeks"]  # родитель видит тот же план
+
+
+def test_chosen_place_is_excluded_from_next_weeks(client):
+    uid = _start(client)
+    plan = client.get(f"/api/users/{uid}/plan").json()
+    w1 = _place_steps(plan)[0]
+    second = w1["options"][1]["card_id"]  # родитель выбрал НЕ первый вариант
+    client.post(f"/api/users/{uid}/steps/done", json={"step_id": w1["id"], "card_id": second})
+    plan = client.get(f"/api/users/{uid}/plan").json()
+    later = [o["card_id"] for s in _place_steps(plan)[1:] for o in s["options"]]
+    assert second not in later
+    first_step = _place_steps(plan)[0]
+    assert first_step["done"] and first_step["chosen_card_id"] == second
+
+
+def test_micro_answer_refreshes_only_unfinished_steps(client):
+    uid = _start(client, district="Отрадное")
+    plan = client.get(f"/api/users/{uid}/plan").json()
+    w1 = _place_steps(plan)[0]
+    client.post(f"/api/users/{uid}/steps/done", json={"step_id": w1["id"], "card_id": w1["options"][0]["card_id"]})
+    client.post(f"/api/users/{uid}/visit")
+    client.post(f"/api/users/{uid}/answer", json={"question_id": "has_car", "yes": True})
+    new = client.get(f"/api/users/{uid}/plan").json()
+    assert _place_steps(new)[0]["options"] == w1["options"]  # выполненный шаг не изменился
+    assert all("на машине" in r for s in _place_steps(new)[1:] for o in s["options"]
+               for r in o["reasons"] if "мин" in r)  # остальные пересчитаны под машину
