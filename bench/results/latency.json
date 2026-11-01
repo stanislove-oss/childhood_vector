@@ -2,24 +2,24 @@
  "summaries": [
   {
    "method": "random",
-   "p50_ms": 0.08530949997975767,
-   "p95_ms": 0.14535629998135846,
+   "p50_ms": 0.07512449997193471,
+   "p95_ms": 0.09811799998828974,
    "cost_rub": 0.0,
    "tokens_in": 0,
    "tokens_out": 0
   },
   {
    "method": "formula",
-   "p50_ms": 0.13474799999357856,
-   "p95_ms": 0.24018009999053902,
+   "p50_ms": 0.12212849998149977,
+   "p95_ms": 0.1523880000263489,
    "cost_rub": 0.0,
    "tokens_in": 0,
    "tokens_out": 0
   },
   {
    "method": "catboost",
-   "p50_ms": 0.5231075000438068,
-   "p95_ms": 0.8077656000409661,
+   "p50_ms": 0.5070795000392536,
+   "p95_ms": 0.923447099967234,
    "cost_rub": 0.0,
    "tokens_in": 0,
    "tokens_out": 0
@@ -30,9 +30,9 @@
    {
     "profile": "P01",
     "top3": [
-     "zuz-p15",
-     "zuz-p02",
-     "zuz-p07"
+     "zuz-p16",
+     "zuz-p17",
+     "zuz-p11"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -41,9 +41,9 @@
    {
     "profile": "P02",
     "top3": [
-     "zuz-p17",
-     "zuz-p14",
-     "zuz-p04"
+     "zuz-p05",
+     "zuz-p11",
+     "zuz-p07"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -52,9 +52,9 @@
    {
     "profile": "P03",
     "top3": [
+     "zuz-p09",
      "zuz-p06",
-     "zuz-p04",
-     "zuz-p14"
+     "zuz-p11"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -63,9 +63,9 @@
    {
     "profile": "P04",
     "top3": [
-     "zuz-p19",
      "zuz-p04",
-     "zuz-p06"
+     "zuz-p07",
+     "zuz-p19"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -74,9 +74,9 @@
    {
     "profile": "P05",
     "top3": [
+     "zuz-p05",
      "zuz-p15",
-     "zuz-p20",
-     "zuz-p02"
+     "zuz-p04"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -85,9 +85,9 @@
    {
     "profile": "P06",
     "top3": [
-     "zuz-p20",
      "zuz-p05",
-     "zuz-p02"
+     "zuz-p15",
+     "zuz-p11"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -96,9 +96,9 @@
    {
     "profile": "P07",
     "top3": [
-     "otr-p12",
-     "otr-p02",
-     "otr-p11"
+     "otr-p01",
+     "otr-p19",
+     "otr-p07"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -107,8 +107,8 @@
    {
     "profile": "P08",
     "top3": [
-     "otr-p02",
-     "otr-p07",
+     "otr-p01",
+     "otr-p15",
      "otr-p19"
     ],
     "cost_rub": 0.0,
@@ -118,9 +118,9 @@
    {
     "profile": "P09",
     "top3": [
-     "otr-p07",
      "otr-p04",
-     "otr-p15"
+     "otr-p11",
+     "otr-p05"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -129,9 +129,9 @@
    {
     "profile": "P10",
     "top3": [
-     "otr-p12",
-     "otr-p11",
-     "otr-p20"
+     "otr-p20",
+     "otr-p17",
+     "otr-p19"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -140,9 +140,9 @@
    {
     "profile": "P11",
     "top3": [
-     "otr-p09",
-     "otr-p07",
-     "otr-p12"
+     "otr-p17",
+     "otr-p05",
+     "otr-p04"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -151,9 +151,9 @@
    {
     "profile": "P12",
     "top3": [
-     "otr-p02",
+     "otr-p19",
      "otr-p15",
-     "otr-p17"
+     "otr-p07"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -162,9 +162,9 @@
    {
     "profile": "P13",
     "top3": [
-     "otr-p19",
-     "otr-p17",
-     "otr-p12"
+     "pav-p02",
+     "msk-p02",
+     "otr-p07"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -173,9 +173,9 @@
    {
     "profile": "P14",
     "top3": [
-     "pav-p09",
-     "pav-p14",
-     "pav-p01"
+     "pav-p17",
+     "pav-p19",
+     "pav-p09"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -184,8 +184,8 @@
    {
     "profile": "P15",
     "top3": [
-     "pav-p02",
-     "pav-p12",
+     "pav-p07",
+     "pav-p05",
      "pav-p19"
     ],
     "cost_rub": 0.0,
@@ -195,9 +195,9 @@
    {
     "profile": "P16",
     "top3": [
+     "pav-p01",
      "pav-p19",
-     "pav-p17",
-     "pav-p16"
+     "pav-p17"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -206,9 +206,9 @@
    {
     "profile": "P17",
     "top3": [
-     "pav-p07",
-     "pav-p04",
-     "pav-p17"
+     "pav-p02",
+     "pav-p12",
+     "pav-p11"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -217,9 +217,9 @@
    {
     "profile": "P18",
     "top3": [
-     "pav-p07",
-     "pav-p01",
-     "pav-p12"
+     "pav-p04",
+     "pav-p15",
+     "pav-p19"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -228,9 +228,9 @@
    {
     "profile": "P19",
     "top3": [
-     "pav-p01",
-     "pav-p07",
-     "pav-p02"
+     "pav-p05",
+     "pav-p15",
+     "pav-p07"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,
@@ -239,9 +239,9 @@
    {
     "profile": "P20",
     "top3": [
-     "pav-p05",
-     "pav-p06",
-     "pav-p04"
+     "otr-p09",
+     "pav-p12",
+     "otr-p04"
     ],
     "cost_rub": 0.0,
     "tokens_in": 0,

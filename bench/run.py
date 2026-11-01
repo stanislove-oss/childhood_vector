@@ -156,7 +156,7 @@ def table(summaries, quality=True):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--latency-only", action="store_true")
-    ap.add_argument("--repeats", type=int, default=30)
+    ap.add_argument("--repeats", type=int, default=100)
     ap.add_argument("--llm-repeats", type=int, default=1)
     args = ap.parse_args()
 
