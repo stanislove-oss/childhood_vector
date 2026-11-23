@@ -110,3 +110,99 @@ def test_micro_answer_refreshes_only_unfinished_steps(client):
     assert _place_steps(new)[0]["options"] == w1["options"]  # выполненный шаг не изменился
     assert all("на машине" in r for s in _place_steps(new)[1:] for o in s["options"]
                for r in o["reasons"] if "мин" in r)  # остальные пересчитаны под машину
+
+
+@pytest.fixture()
+def reviewed_catalog(monkeypatch, tmp_path):
+    import json
+    from datetime import date
+    from vector import catalog, filters
+
+    monkeypatch.setenv("VENUE_CATALOG", "reviewed")
+    source = catalog.DATA / "reviewed_venues.json"
+    path = tmp_path / source.name
+    path.write_bytes(source.read_bytes())
+    # Демо-каталог домашних занятий загружается из того же каталога.
+    (tmp_path / "catalog.json").write_bytes((catalog.DATA / "catalog.json").read_bytes())
+    monkeypatch.setattr(catalog, "DATA", tmp_path)
+    monkeypatch.setattr(filters, "moscow_today", lambda: date(2026, 11, 24))
+    return path, json.loads(path.read_text())["cards"][0]
+
+
+def test_reviewed_museum_visit_then_expiry(client, reviewed_catalog, monkeypatch):
+    from datetime import date
+    from vector import filters
+
+    _, card = reviewed_catalog
+    uid = _start(client)
+    completed_uid = _start(client)
+    step = _place_steps(client.get(f"/api/users/{uid}/plan").json())[0]
+    assert [o["card_id"] for o in step["options"]] == [card["id"]]
+    option = step["options"][0]
+    assert option["source_url"] == card["source_url"] and option["price_rub"] == 600
+    assert option["valid_until"] == "2026-11-30" and option["visit_days"] == "сб, вс"
+    action = {"step_id": step["id"], "card_id": card["id"]}
+    assert client.post(f"/api/users/{completed_uid}/steps/done", json=action).status_code == 200
+
+    monkeypatch.setattr(filters, "moscow_today", lambda: date(2026, 12, 1))
+    assert all(not s["options"] for s in _place_steps(client.get(f"/api/users/{uid}/plan").json()))
+    assert client.post(f"/api/users/{uid}/steps/done", json=action).status_code == 409
+    response = client.post(f"/api/users/{uid}/feedback", json={"step_id": step["id"], "chosen": card["id"]})
+    assert response.status_code == 409
+    assert all(not s["options"] for s in _place_steps(client.get(f"/api/users/{_start(client)}/plan").json()))
+    history = _place_steps(client.get(f"/api/users/{completed_uid}/plan").json())[0]
+    assert history["done"] and history["chosen_card_id"] == card["id"]
+
+
+@pytest.mark.parametrize("change", ["withdrawn", "missing_price", "missing_coordinates", "source", "future", "time"])
+def test_saved_plan_rechecks_reviewed_source(client, reviewed_catalog, change):
+    import json
+
+    path, card = reviewed_catalog
+    uid = _start(client)
+    if change == "missing_price":
+        del card["price_rub"]
+    if change == "missing_coordinates":
+        del card["lat"]
+    if change == "source":
+        card["source_url"] = ""
+    if change == "future":
+        card["verified_at"] = "2026-11-26"
+    if change == "time":
+        card["time_to"] = "25:00"
+    path.write_text(json.dumps({"cards": [] if change == "withdrawn" else [card]}))
+    p = client.get(f"/api/users/{uid}/plan").json()
+    assert p["counts"]["place"] == 0
+    assert all(not s["options"] for s in _place_steps(p))
+
+
+def test_reviewed_eligibility_before_ranking(reviewed_catalog):
+    from datetime import date
+    from vector.catalog import load_app_cards
+    from vector.filters import check
+    from vector.pipeline import recommend
+    from vector.schema import Family
+
+    card = next(c for c in load_app_cards() if c.kind == "place")
+    fam = Family(child_age=5, district="Зюзино", goal_quality="curiosity", budget_rub=600, day=5, time="17:00")
+    assert recommend(fam, [card], week_start=date(2026, 11, 24)).items
+    for fields, reason in [({"child_age": 4}, "возраст"), ({"budget_rub": 599}, "бюджет"),
+                           ({"day": 0}, "день"), ({"time": "17:01"}, "время")]:
+        assert check(card, fam.model_copy(update=fields))[1] == reason
+    assert not recommend(fam, [card], week_start=date(2026, 11, 30)).items
+
+
+def test_updated_review_is_kept_in_completed_history(client, reviewed_catalog):
+    import json
+
+    path, card = reviewed_catalog
+    uid = _start(client)
+    card["price_rub"] = 650
+    path.write_text(json.dumps({"cards": [card]}))
+    step = _place_steps(client.get(f"/api/users/{uid}/plan").json())[0]
+    assert step["options"][0]["price_rub"] == 650
+    action = {"card_id": card["id"], "step_id": step["id"]}
+    assert client.post(f"/api/users/{uid}/steps/done", json=action).status_code == 200
+    path.write_text('{"cards":[]}')
+    history = _place_steps(client.get(f"/api/users/{uid}/plan").json())[0]
+    assert history["done"] and history["options"][0]["price_rub"] == 650

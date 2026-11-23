@@ -7,13 +7,14 @@
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 from functools import lru_cache
 
 from . import filters
 from .catalog import DATA
-from .pipeline import recommend
+from .pipeline import reasons, recommend
 from .rankers import Ranker
-from .schema import QUALITY_RU, Card, Family
+from .schema import DAYS_RU, QUALITY_RU, Card, Family
 
 
 @lru_cache
@@ -50,14 +51,35 @@ def _card_brief(c: Card) -> dict:
 
 
 def _options(rec) -> list[dict]:
-    return [{**_card_brief(s.card), "travel_min": s.travel_min, "reasons": s.reasons, "score": s.score}
-            for s in rec.items]
+    options = []
+    for item in rec.items:
+        option = {**_card_brief(item.card), "travel_min": item.travel_min,
+                  "reasons": item.reasons, "score": item.score}
+        if not item.card.is_demo:
+            option.update(_review_details(item.card))
+        options.append(option)
+    return options
+
+
+def _review_details(card: Card) -> dict:
+    return {
+        "source_url": card.source_url, "terms_url": card.terms_url,
+        "verified_at": card.verified_at, "valid_until": card.valid_until,
+        "price_basis": card.price_basis, "osm_id": card.osm_id,
+        "visit_days": ", ".join(DAYS_RU[d] for d in card.days),
+        "time_from": card.time_from, "time_to": card.time_to,
+    }
+
+
+def _week_start(plan: dict, week: int) -> date:
+    return date.fromisoformat(plan["starts_on"]) + timedelta(weeks=week - 1)
 
 
 def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | None = None) -> dict:
     t = template(chain_id)
     queue = _home_queue(fam, cards)
     used_places: set[str] = set()
+    starts_on = filters.moscow_today()
     weeks = []
     hi = 0
     for w in range(1, t["weeks"] + 1):
@@ -71,14 +93,16 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
         for kind in ("place", "club"):
             n = t["per_week"].get(kind, 0) + (t.get("once", {}).get(kind, 0) if w == 1 else 0)
             for i in range(n):
-                rec = recommend(fam, cards, ranker, k=3, kinds={kind}, exclude=used_places)
-                if not rec.items:
-                    continue
-                used_places.add(rec.items[0].card.id)
+                rec = recommend(fam, cards, ranker, k=3, kinds={kind}, exclude=used_places,
+                                week_start=starts_on + timedelta(weeks=w - 1))
+                if rec.items:
+                    used_places.add(rec.items[0].card.id)
                 steps.append({"id": f"w{w}{kind[0]}{i + 1}", "kind": kind, "options": _options(rec)})
         weeks.append({"week": w, "steps": steps})
-    counts = {k: sum(1 for wk in weeks for s in wk["steps"] if s["kind"] == k) for k in ("home", "place", "club")}
+    available = [s for wk in weeks for s in wk["steps"] if s["kind"] == "home" or s["options"]]
+    counts = {k: sum(s["kind"] == k for s in available) for k in ("home", "place", "club")}
     return {
+        "starts_on": starts_on.isoformat(),
         "chain_id": t["id"],
         "title": t["title"],
         "tagline": t["tagline"],
@@ -101,20 +125,44 @@ def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str
     (чтобы одно место не стояло первым два раза подряд).
     Вызывается, когда уточнился профиль (микро-вопрос) или выбран вариант в шаге.
     """
-    used: set[str] = set()
+    plan.setdefault("starts_on", filters.moscow_today().isoformat())
+    used = set(done.values())
     for wk in plan["weeks"]:
         for s in wk["steps"]:
             if s["kind"] == "home":
                 continue
             if s["id"] in done:
-                used.add(done[s["id"]])
                 continue
-            rec = recommend(fam, cards, ranker, k=3, kinds={s["kind"]}, exclude=used)
-            if rec.items:  # если вдруг вариантов не осталось — оставляем прежние
-                s["options"] = _options(rec)
+            rec = recommend(fam, cards, ranker, k=3, kinds={s["kind"]}, exclude=used,
+                            week_start=_week_start(plan, wk["week"]))
+            s["options"] = _options(rec)
             if s["options"]:
                 used.add(s["options"][0]["card_id"])
     return plan
+
+
+def check_saved_options(plan: dict, fam: Family, cards: list[Card], done: dict, reviewed: bool):
+    """Проверка перед показом или выбором. Снимок выполненного шага хранит историю."""
+    current = {c.id: c for c in cards}
+    plan.setdefault("starts_on", filters.moscow_today().isoformat())
+    for wk in plan["weeks"]:
+        for step in wk["steps"]:
+            if step["kind"] == "home" or step["id"] in done:
+                continue
+            visible = []
+            for option in step["options"]:
+                if option.get("is_demo") is True:
+                    if not reviewed:
+                        visible.append(option)
+                    continue
+                card = current.get(option["card_id"])
+                if card is None or card.is_demo or card.kind != step["kind"]:
+                    continue
+                ok, _, travel = filters.check(card, fam, _week_start(plan, wk["week"]))
+                if ok:
+                    visible.append({**option, **_card_brief(card), **_review_details(card),
+                                    "travel_min": travel, "reasons": reasons(card, fam, travel)})
+            step["options"] = visible
 
 
 def offer(fam: Family, cards: list[Card], ranker: Ranker | None = None) -> list[dict]:

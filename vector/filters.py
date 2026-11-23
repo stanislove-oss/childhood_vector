@@ -5,6 +5,11 @@
 """
 from __future__ import annotations
 
+from datetime import date, datetime, timedelta
+import re
+from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
+
 from .geo import travel_minutes
 from .schema import Card, Family
 
@@ -14,8 +19,48 @@ def _hhmm(s: str) -> int:
     return int(h) * 60 + int(m)
 
 
-def check(card: Card, fam: Family) -> tuple[bool, str | None, int | None]:
+def moscow_today() -> date:
+    return datetime.now(ZoneInfo("Europe/Moscow")).date()
+
+
+def review_problem(card: Card, fam: Family, week_start: date | None = None) -> str | None:
+    if card.is_demo or card.kind == "home":
+        return None
+    # У старых карточек возраст 4–6 и нулевая цена могли появиться из значений по умолчанию.
+    required = {"age_min", "age_max", "price_rub", "duration_min"}
+    if (not required <= card.model_fields_set or not card.address or not card.days or not card.price_basis
+            or card.age_min < 0 or card.age_min > card.age_max or card.price_rub < 0 or card.duration_min <= 0):
+        return "неполные условия"
+    try:
+        for url in (card.source_url, card.terms_url):
+            parts = urlsplit(url or "")
+            if parts.scheme not in ("http", "https") or not parts.hostname:
+                return "нет источника"
+        verified = date.fromisoformat(card.verified_at or "")
+        until = date.fromisoformat(card.valid_until or "")
+        if not all(re.fullmatch(r"(?:[01][0-9]|2[0-3]):[0-5][0-9]", t or "") for t in (card.time_from, card.time_to)):
+            return "неполные условия"
+        if card.time_from > card.time_to or not all(0 <= day <= 6 for day in card.days):
+            return "неполные условия"
+    except ValueError:
+        return "неполные условия"
+    today = moscow_today()
+    if not verified <= today <= until:
+        return "вне срока проверки"
+    if week_start is not None:
+        first = max(today, week_start)
+        last = min(until, week_start + timedelta(days=6))
+        days = set(card.days) if fam.day is None else {fam.day}.intersection(card.days)
+        if not any(first + timedelta(days=(d - first.weekday()) % 7) <= last for d in days):
+            return "нет подтверждённого дня на этой неделе"
+    return None
+
+
+def check(card: Card, fam: Family, week_start: date | None = None) -> tuple[bool, str | None, int | None]:
     """Возвращает (прошёл ли, причина отказа, время в пути в минутах)."""
+    problem = review_problem(card, fam, week_start)
+    if problem:
+        return False, problem, None
     if not (card.age_min <= fam.child_age <= card.age_max):
         return False, "возраст", None
     if fam.budget_rub is not None and card.price_rub > fam.budget_rub:
@@ -37,7 +82,7 @@ def check(card: Card, fam: Family) -> tuple[bool, str | None, int | None]:
     return True, None, travel
 
 
-def apply(cards: list[Card], fam: Family, kinds: set[str] | None = None):
+def apply(cards: list[Card], fam: Family, kinds: set[str] | None = None, week_start: date | None = None):
     """Оставляет только подходящие карточки. Возвращает (кандидаты, {card_id: travel_min}, статистика отказов)."""
     passed: list[Card] = []
     travel: dict[str, int | None] = {}
@@ -45,7 +90,7 @@ def apply(cards: list[Card], fam: Family, kinds: set[str] | None = None):
     for c in cards:
         if kinds and c.kind not in kinds:
             continue
-        ok, reason, t = check(c, fam)
+        ok, reason, t = check(c, fam, week_start)
         if ok:
             passed.append(c)
             travel[c.id] = t

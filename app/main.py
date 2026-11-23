@@ -26,7 +26,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from vector import chains
-from vector.catalog import DATA, load_cards
+from vector.catalog import DATA, load_app_cards as load_cards, reviewed_venue_mode
 from vector.geo import DISTRICTS
 from vector.schema import QUALITIES, Family
 
@@ -237,17 +237,6 @@ def _chosen(uid: str) -> dict[str, str]:
     return {k: v["card_id"] for k, v in _done_steps(uid).items()}
 
 
-def _step_kind(uid: str, step_id: str) -> str | None:
-    row = _get_user(uid)
-    if not row["plan"]:
-        return None
-    for wk in json.loads(row["plan"])["weeks"]:
-        for s in wk["steps"]:
-            if s["id"] == step_id:
-                return s["kind"]
-    return None
-
-
 def _refresh_saved_plan(uid: str):
     row = _get_user(uid)
     if not row["plan"]:
@@ -291,13 +280,35 @@ def plan(uid: str):
         p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
         _save_plan(uid, p)
     done = _done_steps(uid)
+    chains.check_saved_options(p, _family(row), list(load_cards()), done, reviewed_venue_mode())
     for wk in p["weeks"]:
         for s in wk["steps"]:
             s["done"] = s["id"] in done
-            s["chosen_card_id"] = done.get(s["id"], {}).get("card_id")
-    total = sum(len(w["steps"]) for w in p["weeks"])
-    p["progress"] = {"done": len(done), "total": total}
+            event = done.get(s["id"], {})
+            s["chosen_card_id"] = event.get("card_id")
+            if "chosen_option" in event:
+                s["options"] = [event["chosen_option"]]
+    steps = [s for wk in p["weeks"] for s in wk["steps"] if s["kind"] == "home" or s["options"] or s["done"]]
+    p["counts"] = {kind: sum(s["kind"] == kind for s in steps) for kind in ("home", "place", "club")}
+    p["progress"] = {"done": sum(s["done"] for s in steps), "total": len(steps)}
     return p
+
+
+def _selectable_step(uid: str, step_id: str, card_id: str) -> dict:
+    p = plan(uid)
+    for wk in p["weeks"]:
+        for step in wk["steps"]:
+            if step["id"] != step_id:
+                continue
+            if step["done"]:
+                if card_id == step["chosen_card_id"]:
+                    return step
+            elif step["kind"] == "home":
+                if card_id == step["card_id"]:
+                    return step
+            elif any(o["card_id"] == card_id for o in step["options"]):
+                return step
+    raise HTTPException(409, "Вариант больше недоступен. Откройте обновлённый план.")
 
 
 class StepDoneIn(BaseModel):
@@ -308,9 +319,16 @@ class StepDoneIn(BaseModel):
 
 @app.post("/api/users/{uid}/steps/done")
 def step_done(uid: str, data: StepDoneIn):
-    _get_user(uid)
-    db.log(uid, "step_done", data.model_dump())
-    if _step_kind(uid, data.step_id) in ("place", "club"):
+    step = _selectable_step(uid, data.step_id, data.card_id)
+    if step["done"]:
+        return {"ok": True}
+    payload = data.model_dump()
+    if step["kind"] != "home":
+        chosen = next(o for o in step["options"] if o["card_id"] == data.card_id)
+        if not chosen["is_demo"]:
+            payload["chosen_option"] = chosen
+    db.log(uid, "step_done", payload)
+    if step["kind"] in ("place", "club"):
         _refresh_saved_plan(uid)  # выбран выход/кружок — исключаем его из следующих недель
     return {"ok": True}
 
@@ -326,6 +344,8 @@ class FeedbackIn(BaseModel):
 @app.post("/api/users/{uid}/feedback")
 def feedback(uid: str, data: FeedbackIn):
     _get_user(uid)
+    if data.step_id and data.chosen and data.chosen != "none":
+        _selectable_step(uid, data.step_id, data.chosen)
     db.log(uid, "feedback", data.model_dump())
     return {"ok": True}
 

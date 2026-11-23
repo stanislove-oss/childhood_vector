@@ -39,6 +39,7 @@ class Card(BaseModel):
     age_min: int = 4
     age_max: int = 6
     price_rub: int = 0
+    price_basis: Optional[str] = None
     duration_min: int = 30
     # --- когда (пусто = в любой день / в любое время) ---
     days: list[int] = Field(default_factory=list)  # 0 = пн ... 6 = вс
@@ -57,7 +58,10 @@ class Card(BaseModel):
     steps: list[str] = Field(default_factory=list)  # как провести (для домашних)
     # --- проверка источника ---
     source_url: Optional[str] = None
+    terms_url: Optional[str] = None
+    osm_id: Optional[str] = None
     verified_at: Optional[str] = None
+    valid_until: Optional[str] = None
     is_demo: bool = True
 
     @model_validator(mode="after")
