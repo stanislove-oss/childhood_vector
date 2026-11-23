@@ -100,7 +100,8 @@
       var o = s.options.filter(function (x) { return x.card_id === s.chosen_card_id; })[0];
       return "Выбрано: " + esc(o ? o.title : "ваш вариант");
     }
-    return "выберите 1 из " + s.options.length;
+    if (!s.options.length) return "Подходящих вариантов пока нет";
+    return s.options.length === 1 ? "Один вариант" : "Выберите 1 из " + s.options.length;
   }
 
   function findStep(id) {
@@ -136,6 +137,13 @@
 
   // Выход/кружок: top-3 + короткая оценка (3 закрытых вопроса + 1 открытый)
   function choiceStep(s) {
+    if (s.done || !s.options.length) {
+      var message = s.done ? chosenLabel(s) : "Для этой недели и вашего профиля пока нет доступного варианта.";
+      h('<button class="back" id="b">← к плану</button><h2>' +
+        (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") + '</h2><p>' + message + '</p>');
+      on("#b", "click", planScreen);
+      return;
+    }
     var fb = { ratings: {}, chosen: null, skills_useful: null };
     function stars(name, key) {
       return '<div class="stars" data-name="' + name + '" data-key="' + (key || "") + '">' + [1, 2, 3, 4, 5].map(function (n) {
@@ -143,11 +151,16 @@
       }).join("") + "</div>";
     }
     h('<button class="back" id="b">← к плану</button><h2>' + (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") +
-      '</h2><p class="muted">Три варианта, которые подходят вашей семье. Почему — под каждым.</p>' +
+      '</h2>' +
       s.options.map(function (o, i) {
         return '<div class="card" style="margin-bottom:12px"><h3>' + (i + 1) + ". " + esc(o.title) + "</h3><p>" + esc(o.description) +
           '</p><ul class="reasons">' + o.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
           '<div class="why">' + esc(o.why) + "</div>" +
+          (o.is_demo ? "" : '<p>' + esc(o.address) + (o.osm_id ? ' · <a href="https://www.openstreetmap.org/' +
+            esc(o.osm_id) + '">© OpenStreetMap contributors</a>' : '') + ' · ' + esc(o.visit_days) + ', начало с ' +
+            esc(o.time_from) + ' до ' + esc(o.time_to) + '</p><p class="small"><a href="' + esc(o.source_url) + '">Описание у организатора</a> · ' +
+            '<a href="' + esc(o.terms_url) + '">Цены и часы работы</a></p><p class="small muted">Проверено ' +
+            esc(o.verified_at) + '. Карточка действует до ' + esc(o.valid_until) + ' включительно.</p>') +
           '<p class="small muted">Насколько подходит вашей ситуации?</p>' + stars("rate", o.card_id) +
           '<button class="opt" data-choose="' + o.card_id + '">Выбираю этот вариант</button>' +
           (o.is_demo ? '<p class="demo-note">Демо-карточка: адрес и цена условные.</p>' : "") + "</div>";
@@ -173,7 +186,13 @@
         g("feedback_sent", { chosen: fb.chosen === "none" ? "none" : "option" });
         if (fb.chosen && fb.chosen !== "none")
           return api("POST", "/api/users/" + uid + "/steps/done", { step_id: s.id, card_id: fb.chosen });
-      }).then(planScreen);
+      }).then(planScreen).catch(function (r) {
+        if (r.status === 409) {
+          alert("Этот вариант больше недоступен. План обновлён.");
+          return planScreen();
+        }
+        alert("Не удалось сохранить ответ. Попробуйте ещё раз.");
+      });
     });
   }
 
