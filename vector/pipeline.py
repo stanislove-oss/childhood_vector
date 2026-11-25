@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 from . import filters
 from .rankers import Ranker
 from .rankers.factory import get_ranker
+from .routing import RouteTimes
 from .schema import DAYS_RU, QUALITY_RU, Card, Family, Scored
 
 
@@ -62,11 +63,12 @@ def recommend(
     kinds: set[str] | None = None,
     exclude: set[str] | None = None,
     week_start: date | None = None,
+    routes: RouteTimes | None = None,
 ) -> Recommendation:
     ranker = ranker or get_ranker()  # метод задаётся переменной RANKER
     t0 = time.perf_counter()
     pool = [c for c in cards if not exclude or c.id not in exclude]
-    cands, travel, rejected = filters.apply(pool, fam, kinds, week_start)
+    cands, travel, rejected = filters.apply(pool, fam, kinds, week_start, routes)
     res = ranker.rank(fam, cands, travel) if cands else None
     byid = {c.id: c for c in cands}
     items = []

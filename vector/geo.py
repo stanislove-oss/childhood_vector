@@ -1,8 +1,8 @@
 """Оценка времени в пути без внешних API.
 
-В MVP семья указывает только район, поэтому «дом» = центр района.
+Начало пути — выбранная точка или приблизительный центр района.
 Время в пути считаем по прямому расстоянию с поправкой на извилистость дорог.
-Позже заменяется на Яндекс.Маршрутизацию — интерфейс функции travel_minutes() не изменится.
+Для расчёта по уличной сети используется отдельный режим в vector.routing.
 """
 from __future__ import annotations
 
@@ -30,8 +30,9 @@ def haversine_km(a: tuple[float, float], b: tuple[float, float]) -> float:
     return 2 * 6371 * math.asin(math.sqrt(d))
 
 
-def travel_minutes(district: str, lat: float, lon: float, transport: str) -> int:
-    home = DISTRICTS[district]
+def travel_minutes(district: str, lat: float, lon: float, transport: str,
+                   origin: tuple[float, float] | None = None) -> int:
+    home = origin or DISTRICTS[district]
     km = haversine_km(home, (lat, lon))
     fixed, detour, speed = _MODES[transport]
     if transport == "walk" and km > 5:

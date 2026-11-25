@@ -1,7 +1,7 @@
 """Жёсткие фильтры обычным кодом — без AI.
 
 Если вариант не подходит по возрасту, бюджету, дню/времени или расстоянию,
-его не нужно «ранжировать»: он просто исключается. Это бесплатно и мгновенно.
+он исключается до ранжирования. Время в пути может поступать из внешней матрицы.
 """
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
-from .geo import travel_minutes
+from .routing import UNKNOWN_ROUTE, RouteTimes
 from .schema import Card, Family
 
 
@@ -58,44 +58,59 @@ def review_problem(card: Card, fam: Family, week_start: date | None = None) -> s
     return None
 
 
-def check(card: Card, fam: Family, week_start: date | None = None) -> tuple[bool, str | None, int | None]:
-    """Возвращает (прошёл ли, причина отказа, время в пути в минутах)."""
+def eligibility_problem(card: Card, fam: Family, week_start: date | None = None) -> str | None:
     problem = review_problem(card, fam, week_start)
     if problem:
-        return False, problem, None
+        return problem
     if not (card.age_min <= fam.child_age <= card.age_max):
-        return False, "возраст", None
+        return "возраст"
     if fam.budget_rub is not None and card.price_rub > fam.budget_rub:
-        return False, "бюджет", None
+        return "бюджет"
     if card.kind == "home":
-        return True, None, None
+        return None
     # День/время относятся к разовому выходу; кружок — регулярный, расписание выбирают отдельно.
     if card.kind == "place" and fam.day is not None and card.days and fam.day not in card.days:
-        return False, "день", None
+        return "день"
     if card.kind == "place" and fam.time is not None and card.time_from and card.time_to:
         t = _hhmm(fam.time)
         if not (_hhmm(card.time_from) <= t <= _hhmm(card.time_to)):
-            return False, "время", None
-    travel = None
-    if card.lat is not None and card.lon is not None:
-        travel = travel_minutes(fam.district, card.lat, card.lon, fam.transport)
-        if travel > fam.travel_limit():
-            return False, "расстояние", travel
-    return True, None, travel
+            return "время"
+    return None
 
 
-def apply(cards: list[Card], fam: Family, kinds: set[str] | None = None, week_start: date | None = None):
-    """Оставляет только подходящие карточки. Возвращает (кандидаты, {card_id: travel_min}, статистика отказов)."""
-    passed: list[Card] = []
-    travel: dict[str, int | None] = {}
+def check(card: Card, fam: Family, week_start: date | None = None) -> tuple[bool, str | None, int | None]:
+    """Проверка одной карточки в автономном режиме, в том числе для бенчмарка."""
+    problem = eligibility_problem(card, fam, week_start)
+    if problem or card.kind == "home":
+        return problem is None, problem, None
+    minutes = RouteTimes(fam, "estimate").for_cards([card])[card.id]
+    if minutes > fam.travel_limit():
+        return False, "расстояние", minutes
+    return True, None, minutes
+
+
+def apply(cards: list[Card], fam: Family, kinds: set[str] | None = None, week_start: date | None = None,
+          routes: RouteTimes | None = None):
+    """Одинаковый набор допустимых кандидатов для всех методов ранжирования."""
+    eligible = []
     rejected: dict[str, int] = {}
-    for c in cards:
-        if kinds and c.kind not in kinds:
+    for card in cards:
+        if kinds and card.kind not in kinds:
             continue
-        ok, reason, t = check(c, fam, week_start)
-        if ok:
-            passed.append(c)
-            travel[c.id] = t
+        problem = eligibility_problem(card, fam, week_start)
+        if problem:
+            rejected[problem] = rejected.get(problem, 0) + 1
         else:
-            rejected[reason] = rejected.get(reason, 0) + 1
+            eligible.append(card)
+    minutes = (routes or RouteTimes(fam, "estimate")).for_cards(eligible)
+    passed = []
+    travel = {}
+    for card in eligible:
+        duration = minutes.get(card.id)
+        if card.kind != "home" and (duration is None or duration > fam.travel_limit()):
+            problem = UNKNOWN_ROUTE if duration is None else "расстояние"
+            rejected[problem] = rejected.get(problem, 0) + 1
+        else:
+            passed.append(card)
+            travel[card.id] = duration
     return passed, travel, rejected

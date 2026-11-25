@@ -93,7 +93,9 @@
       '</dd><dt>Дорога в одну сторону</dt><dd>' + value("transport", transportNames[o.transport]) + ', ' +
       value("max_travel_min", "до " + o.travel_limit + " мин") + '</dd></dl>' +
       (missing.length ? '<p class="small">Для точного подбора уточните ' + missing.join(", ") + '.</p>' : "") +
-      '<p class="small muted">Время в пути оценивается от центра района ' + esc(o.district) + '.</p>' +
+      '<p class="small muted">' + (plan.routing_provider === "yandex" ? "Яндекс Карты оценивают дорогу на момент расчёта" :
+        "Приблизительное время по расстоянию") + (o.route_origin ? " от выбранной точки." :
+        " от центра района " + esc(o.district) + ".") + '</p>' +
       '<button type="button" class="back" id="edit-outing">Изменить условия</button></section>';
   }
 
@@ -107,6 +109,10 @@
       weekdays.map(function (d, i) { return '<option value="' + i + '">' + d + '</option>'; }).join("") + '</select></label>' +
       '<label>Время начала<input name="time" type="time"></label>' +
       '<p class="muted small">День и время учитываются для разовых выходов. Расписание кружка уточняется отдельно.</p>' +
+      '<label>Точка отправления (необязательно)<input name="route_origin" placeholder="Широта, долгота"></label>' +
+      '<p class="small muted">Можно вставить координаты ближайшего метро из карты. Пустое поле означает центр района.' +
+      ' В режиме Яндекс Карт выбранная точка передаётся Яндексу.</p>' +
+      (navigator.geolocation ? '<button type="button" class="back" id="locate">Подставить моё местоположение</button>' : '') +
       '<label>Как добираться<select name="transport"><option value="">По умолчанию — общественный транспорт</option>' +
       Object.keys(transportNames).map(function (k) { return '<option value="' + k + '">' + transportNames[k] + '</option>'; }).join("") + '</select></label>' +
       '<label>Сколько минут готовы ехать в одну сторону?<input name="max_travel_min" type="number" min="1" step="1" placeholder="По способу передвижения"></label>' +
@@ -119,6 +125,22 @@
       field.value = o[key] == null || o.sources[key] === "default" ? "" : String(o[key]);
       original[key] = field.value;
     });
+    var origin = form.elements.route_origin;
+    var savedOrigin = o.route_origin ? o.route_origin.join(", ") : "";
+    origin.value = savedOrigin;
+    on("#locate", "click", function () {
+      var button = this, status = form.querySelector("[role=status]");
+      button.disabled = true;
+      status.textContent = "Определяем местоположение…";
+      navigator.geolocation.getCurrentPosition(function (position) {
+        origin.value = position.coords.latitude.toFixed(5) + ", " + position.coords.longitude.toFixed(5);
+        status.textContent = "Точка определена. Нажмите «Сохранить условия», чтобы использовать её.";
+        button.disabled = false;
+      }, function () {
+        status.textContent = "Геолокация недоступна. Можно вставить координаты из карты.";
+        button.disabled = false;
+      }, {timeout: 8000});
+    });
     on("#back-plan", "click", planScreen);
     on("#outing-form", "submit", function (event) {
       event.preventDefault();
@@ -129,6 +151,17 @@
           changes[key] = val === "" ? null : (key === "transport" || key === "time" ? val : Number(val));
         }
       });
+      var point = origin.value.trim();
+      if (point !== savedOrigin) {
+        var coords = point.split(",").map(function (part) { return part.trim() === "" ? NaN : Number(part); });
+        if (point && (coords.length !== 2 || !coords.every(Number.isFinite) ||
+            Math.abs(coords[0]) > 90 || Math.abs(coords[1]) > 180)) {
+          form.querySelector("[role=status]").textContent = "Введите широту и долготу через запятую, например 55.656, 37.592.";
+          origin.focus();
+          return;
+        }
+        changes.route_origin = point ? coords : null;
+      }
       if (!Object.keys(changes).length) return planScreen();
       var button = form.querySelector("[type=submit]");
       button.disabled = true;
@@ -171,7 +204,7 @@
       var o = s.options.filter(function (x) { return x.card_id === s.chosen_card_id; })[0];
       return "Выбрано: " + esc(o ? o.title : "ваш вариант");
     }
-    if (!s.options.length) return "Подходящих вариантов пока нет";
+    if (!s.options.length) return s.routes_unknown ? "Время в пути не подтверждено" : "Подходящих вариантов пока нет";
     return s.options.length === 1 ? "Один вариант" : "Выберите 1 из " + s.options.length;
   }
 
@@ -223,7 +256,9 @@
   // Выход/кружок: top-3 + короткая оценка (3 закрытых вопроса + 1 открытый)
   function choiceStep(s) {
     if (s.done || !s.options.length) {
-      var message = s.done ? chosenLabel(s) : "Для этой недели и вашего профиля пока нет доступного варианта.";
+      var message = s.done ? chosenLabel(s) : (s.routes_unknown ?
+        "Для части мест не удалось подтвердить время в пути по Яндекс Картам. Попробуйте открыть план позже." :
+        "Для этой недели и вашего профиля пока нет доступного варианта.");
       h('<button class="back" id="b">← к плану</button><h2>' +
         (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") + '</h2><p>' + message + '</p>' +
         (s.done ? "" : '<button class="btn" id="edit-outing">Изменить условия</button>'));
@@ -239,6 +274,9 @@
     }
     h('<button class="back" id="b">← к плану</button><h2>' + (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") +
       '</h2>' +
+      (s.routes_unknown ? '<p class="small muted">Показаны места с подтверждённым временем в пути. Для части мест маршрут недоступен.</p>' : "") +
+      (plan.routing_provider === "yandex" ? '<p class="small muted">Время в пути по Яндекс Картам на момент расчёта ' +
+        (plan.outing.route_origin ? "от выбранной точки" : "от центра района " + esc(plan.outing.district)) + '.</p>' : "") +
       s.options.map(function (o, i) {
         return '<div class="card" style="margin-bottom:12px"><h3>' + (i + 1) + ". " + esc(o.title) + "</h3><p>" + esc(o.description) +
           '</p><ul class="reasons">' + o.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
