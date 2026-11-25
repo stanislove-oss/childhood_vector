@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import date, timedelta
 from functools import lru_cache
 
@@ -14,6 +15,7 @@ from . import filters
 from .catalog import DATA
 from .pipeline import reasons, recommend
 from .rankers import Ranker
+from .routing import UNKNOWN_ROUTE, RouteTimes, routing_provider
 from .schema import DAYS_RU, QUALITY_RU, Card, Family
 
 
@@ -50,11 +52,13 @@ def _card_brief(c: Card) -> dict:
     }
 
 
-def _options(rec) -> list[dict]:
+def _options(rec, provider: str) -> list[dict]:
     options = []
     for item in rec.items:
         option = {**_card_brief(item.card), "travel_min": item.travel_min,
                   "reasons": item.reasons, "score": item.score}
+        if provider == "yandex":
+            option["route_to"] = [item.card.lat, item.card.lon]
         if not item.card.is_demo:
             option.update(_review_details(item.card))
         options.append(option)
@@ -75,7 +79,9 @@ def _week_start(plan: dict, week: int) -> date:
     return date.fromisoformat(plan["starts_on"]) + timedelta(weeks=week - 1)
 
 
-def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | None = None) -> dict:
+def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | None = None,
+               routes: RouteTimes | None = None) -> dict:
+    routes = routes or RouteTimes(fam, routing_provider())
     t = template(chain_id)
     queue = _home_queue(fam, cards)
     used_places: set[str] = set()
@@ -94,15 +100,17 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
             n = t["per_week"].get(kind, 0) + (t.get("once", {}).get(kind, 0) if w == 1 else 0)
             for i in range(n):
                 rec = recommend(fam, cards, ranker, k=3, kinds={kind}, exclude=used_places,
-                                week_start=starts_on + timedelta(weeks=w - 1))
+                                week_start=starts_on + timedelta(weeks=w - 1), routes=routes)
                 if rec.items:
                     used_places.add(rec.items[0].card.id)
-                steps.append({"id": f"w{w}{kind[0]}{i + 1}", "kind": kind, "options": _options(rec)})
+                steps.append({"id": f"w{w}{kind[0]}{i + 1}", "kind": kind, "options": _options(rec, routes.provider),
+                              "routes_unknown": rec.rejected.get(UNKNOWN_ROUTE, 0)})
         weeks.append({"week": w, "steps": steps})
     available = [s for wk in weeks for s in wk["steps"] if s["kind"] == "home" or s["options"]]
     counts = {k: sum(s["kind"] == k for s in available) for k in ("home", "place", "club")}
     return {
         "starts_on": starts_on.isoformat(),
+        "routing_provider": routes.provider, "routing_checked_at": int(time.time()),
         "chain_id": t["id"],
         "title": t["title"],
         "tagline": t["tagline"],
@@ -167,6 +175,7 @@ def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str
     Вызывается, когда уточнился профиль (микро-вопрос) или выбран вариант в шаге.
     """
     plan.setdefault("starts_on", filters.moscow_today().isoformat())
+    routes = RouteTimes(fam, routing_provider())
     used = set(done.values())
     for wk in plan["weeks"]:
         for s in wk["steps"]:
@@ -175,11 +184,24 @@ def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str
             if s["id"] in done:
                 continue
             rec = recommend(fam, cards, ranker, k=3, kinds={s["kind"]}, exclude=used,
-                            week_start=_week_start(plan, wk["week"]))
-            s["options"] = _options(rec)
+                            week_start=_week_start(plan, wk["week"]), routes=routes)
+            s["options"] = _options(rec, routes.provider)
+            s["routes_unknown"] = rec.rejected.get(UNKNOWN_ROUTE, 0)
             if s["options"]:
                 used.add(s["options"][0]["card_id"])
+    plan.update(routing_provider=routes.provider, routing_checked_at=int(time.time()))
     return plan
+
+
+def routes_need_refresh(plan: dict, done: dict) -> bool:
+    provider = routing_provider()
+    if plan.get("routing_provider", "estimate") != provider:
+        return True
+    if provider == "estimate":
+        return False
+    pending = [s for w in plan["weeks"] for s in w["steps"] if s["kind"] != "home" and s["id"] not in done]
+    ttl = 30 if any(s.get("routes_unknown") for s in pending) else 600
+    return bool(pending) and time.time() - plan.get("routing_checked_at", 0) >= ttl
 
 
 def check_saved_options(plan: dict, fam: Family, cards: list[Card], done: dict, reviewed: bool):
@@ -192,15 +214,27 @@ def check_saved_options(plan: dict, fam: Family, cards: list[Card], done: dict, 
                 continue
             visible = []
             for option in step["options"]:
-                if option.get("is_demo") is True:
+                if option.get("is_demo") and plan.get("routing_provider", "estimate") == "estimate":
                     if not reviewed:
                         visible.append(option)
                     continue
                 card = current.get(option["card_id"])
-                if card is None or card.is_demo or card.kind != step["kind"]:
+                if card is None or card.kind != step["kind"] or (card.is_demo and reviewed):
                     continue
-                ok, _, travel = filters.check(card, fam, _week_start(plan, wk["week"]))
-                if ok:
+                if plan.get("routing_provider") == "yandex":
+                    if filters.eligibility_problem(card, fam, _week_start(plan, wk["week"])):
+                        continue
+                    travel = option.get("travel_min")
+                    if (travel is None or travel > fam.travel_limit()
+                            or option.get("route_to") != [card.lat, card.lon]):
+                        continue
+                else:
+                    ok, _, travel = filters.check(card, fam, _week_start(plan, wk["week"]))
+                    if not ok:
+                        continue
+                if card.is_demo:
+                    visible.append(option)
+                else:
                     visible.append({**option, **_card_brief(card), **_review_details(card),
                                     "travel_min": travel, "reasons": reasons(card, fam, travel)})
             step["options"] = visible
@@ -209,8 +243,9 @@ def check_saved_options(plan: dict, fam: Family, cards: list[Card], done: dict, 
 def offer(fam: Family, cards: list[Card], ranker: Ranker | None = None) -> list[dict]:
     """3 цепочки на выбор (разный ритм для одной цели) — экран после онбординга."""
     out = []
+    routes = RouteTimes(fam, routing_provider())
     for t in load_templates():
-        plan = build_plan(fam, cards, t["id"], ranker)
+        plan = build_plan(fam, cards, t["id"], ranker, routes)
         first = next((s for s in plan["weeks"][0]["steps"]), None)
         out.append({k: plan[k] for k in ("chain_id", "title", "tagline", "goal_ru", "weeks_total", "counts", "result")}
                    | {"first_step": first})

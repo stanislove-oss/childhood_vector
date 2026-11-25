@@ -1,7 +1,7 @@
 """Условия выхода, которые родитель уточняет после выбора цепочки."""
 from pydantic import BaseModel, ConfigDict, Field
 
-from vector.schema import Family, Transport
+from vector.schema import Coordinates, Family, Transport
 
 
 class OutingPreferences(BaseModel):
@@ -10,6 +10,7 @@ class OutingPreferences(BaseModel):
     budget_rub: int | None = Field(default=None, ge=0, strict=True)
     day: int | None = Field(default=None, ge=0, le=6, strict=True)
     time: str | None = Field(default=None, pattern=r"^(?:[01][0-9]|2[0-3]):[0-5][0-9]$")
+    route_origin: Coordinates | None = None
     transport: Transport | None = None
     max_travel_min: int | None = Field(default=None, gt=0, strict=True)
 
@@ -34,7 +35,7 @@ def outing_details(profile: dict, answered) -> dict:
                     "max_travel_min": "far_ok"}
     for key, value in values.items():
         if value is None:
-            sources[key] = "default" if key == "max_travel_min" else "unknown"
+            sources[key] = "default" if key in ("max_travel_min", "route_origin") else "unknown"
         elif key in profile.get("outing_manual", []):
             sources[key] = "manual"
         elif key == "transport" and value == "transit":

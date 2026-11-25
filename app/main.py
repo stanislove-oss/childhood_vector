@@ -256,8 +256,10 @@ def answer(uid: str, data: AnswerIn):
 
 @app.patch("/api/users/{uid}/outing")
 def edit_outing(uid: str, data: OutingPreferences):
-    _change_profile(uid, lambda profile, _: update_preferences(profile, data),
-                    "outing_updated", data.model_dump(exclude_unset=True))
+    event = data.model_dump(exclude_unset=True)
+    if "route_origin" in event:
+        event["route_origin"] = "set" if data.route_origin else "cleared"
+    _change_profile(uid, lambda profile, _: update_preferences(profile, data), "outing_updated", event)
     return {"ok": True}
 
 
@@ -324,6 +326,9 @@ def plan(uid: str):
         raise HTTPException(409, "цепочка ещё не выбрана")
     if row["plan"]:
         p = json.loads(row["plan"])
+        if chains.routes_need_refresh(p, done):
+            _refresh_saved_plan(uid)
+            return plan(uid)
     else:  # пользователь из старой версии без сохранённого плана
         p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
         with db.conn() as c:

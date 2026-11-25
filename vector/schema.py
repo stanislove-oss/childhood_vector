@@ -5,7 +5,7 @@
 """
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -22,6 +22,8 @@ QUALITY_RU = {
 DAYS_RU = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 
 Kind = Literal["home", "place", "club"]
+Coordinates = tuple[Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False)],
+                    Annotated[float, Field(ge=-180, le=180, allow_inf_nan=False)]]
 Transport = Literal["walk", "transit", "car"]
 
 
@@ -85,6 +87,7 @@ class Family(BaseModel):
     district: str
     goal_quality: str
     # уточняется прогрессивно (микро-вопросы да/нет):
+    route_origin: Coordinates | None = None
     transport: Transport = "transit"
     max_travel_min: Optional[int] = None
     budget_rub: Optional[int] = None

@@ -285,7 +285,7 @@ def test_outing_preferences_change_reviewed_plan(client, reviewed_catalog):
     url = f"/api/users/{_start(client)}"
     before = client.get(url + "/plan").json()
     assert before["outing"]["sources"] == {"budget_rub": "unknown", "day": "unknown", "time": "unknown",
-                                          "transport": "default", "max_travel_min": "default"}
+                                          "transport": "default", "max_travel_min": "default", "route_origin": "default"}
     assert before["outing"]["travel_limit"] == 40
     assert client.patch(url + "/outing", json={"day": 5, "time": "11:00", "budget_rub": 599}).is_success
     limited = client.get(url + "/plan").json()
@@ -356,3 +356,65 @@ def test_health_distinguishes_requested_and_loaded_ranker(client, monkeypatch):
         assert report["ranker_loaded"] == "formula"
     finally:
         get_ranker.cache_clear()
+
+
+def test_route_matrix_changes_a_frozen_plan_and_checks_limit(client, reviewed_catalog, monkeypatch):
+    import httpx
+
+    uid = _start(client)
+    url = f"/api/users/{uid}"
+    card_id = reviewed_catalog[1]["id"]
+    assert _place_steps(client.get(url + "/plan").json())[0]["options"]
+    monkeypatch.setenv("ROUTING_PROVIDER", "yandex")
+    monkeypatch.setenv("YANDEX_MATRIX_API_KEY", "test")
+    seconds = 25 * 60 + 1
+    calls = []
+
+    def get(endpoint, *, params, timeout):
+        calls.append(params)
+        elements = [{"status": "OK", "duration": {"value": seconds}}]
+        return httpx.Response(200, request=httpx.Request("GET", endpoint), json={"rows": [{"elements": elements}]})
+
+    monkeypatch.setattr(httpx, "get", get)
+    plan = client.get(url + "/plan").json()
+    assert plan["routing_provider"] == "yandex"
+    assert _place_steps(plan)[0]["options"][0]["travel_min"] == 26
+    assert len(calls) == 1 and calls[0]["origins"] == "55.656,37.592"
+    assert client.patch(url + "/outing", json={"max_travel_min": 25, "route_origin": [55.7, 37.5]}).is_success
+    assert calls[-1]["origins"] == "55.7,37.5" and calls[-1]["mode"] == "transit"
+    assert client.get(url + "/plan").json()["counts"]["place"] == 0
+    assert client.post(url + "/steps/done", json={"step_id": "w1p1", "card_id": card_id}).status_code == 409
+    seconds = 25 * 60
+    assert client.patch(url + "/outing", json={"transport": "walk"}).is_success
+    plan = client.get(url + "/plan").json()
+    assert calls[-1]["mode"] == "walking" and _place_steps(plan)[0]["options"][0]["travel_min"] == 25
+    assert client.patch(url + "/outing", json={"route_origin": [91, 37]}).status_code == 422
+    before = len(calls)
+    assert client.patch(url + "/outing", json={"budget_rub": 1, "route_origin": None}).is_success
+    assert not client.get(url + "/plan").json()["outing"]["route_origin"]
+    assert len(calls) == before
+
+
+def test_unavailable_matrix_recovers_on_next_due_read(client, reviewed_catalog, monkeypatch):
+    import json
+    import httpx
+    from app import db
+
+    monkeypatch.setenv("ROUTING_PROVIDER", "yandex")
+    monkeypatch.delenv("YANDEX_MATRIX_API_KEY", raising=False)
+    uid = _start(client)
+    url = f"/api/users/{uid}/plan"
+    plan = client.get(url).json()
+    assert plan["counts"]["home"] and not plan["counts"]["place"]
+    assert _place_steps(plan)[0]["routes_unknown"] == 1
+    monkeypatch.setenv("YANDEX_MATRIX_API_KEY", "test")
+    def available(endpoint, **kwargs):
+        return httpx.Response(200, request=httpx.Request("GET", endpoint),
+                              json={"rows": [{"elements": [{"status": "OK", "duration": {"value": 1200}}]}]})
+    monkeypatch.setattr(httpx, "get", available)
+    with db.conn() as c:
+        stored = json.loads(c.execute("SELECT plan FROM users WHERE id=?", (uid,)).fetchone()[0])
+        stored["routing_checked_at"] -= 31
+        c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(stored), uid))
+    restored = _place_steps(client.get(url).json())[0]
+    assert not restored["routes_unknown"] and restored["options"][0]["travel_min"] == 20
