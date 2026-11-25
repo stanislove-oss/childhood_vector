@@ -85,7 +85,8 @@
               (s.done ? "✓" : s.kind === "home" ? "🏠" : s.kind === "club" ? "🎨" : "📍") + '</div><div><div class="t">' +
               (s.kind === "home" ? esc(s.title) : (s.kind === "club" ? "Пробное занятие в кружке" : "Выход на выходных")) +
               '</div><div class="small muted">' + (s.kind === "home" ? s.minutes + " мин дома" : chosenLabel(s)) +
-              "</div></div></div>";
+              "</div>" + (s.adaptation && !s.done ? '<div class="small">Игра изменена по вашему отзыву</div>' : "") +
+              "</div></div>";
           }).join("");
         }).join("") +
         '<p class="small muted" style="margin-top:24px">' + esc(p.result) + "</p>" +
@@ -119,7 +120,11 @@
 
   function homeStep(s) {
     h('<button class="back" id="b">← к плану</button><h2>' + esc(s.title) + '</h2><p class="muted">' + s.minutes + " мин · подготовка ≈" +
-      (s.prep_min || 0) + " мин</p><p>" + esc(s.description) + '</p><div class="why"><b>Почему это работает:</b> ' + esc(s.why) + "</div>" +
+      (s.prep_min || 0) + " мин</p>" +
+      (s.adaptation ? '<p class="why">После вашего отзыва об игре «' + esc(s.adaptation.after_title) +
+        '» предлагаем другой формат — ' + esc(s.adaptation.new_format.toLowerCase()) +
+        '. Игру «' + esc(s.adaptation.old_title) + '» перенесли на более поздний шаг.</p>' : "") +
+      "<p>" + esc(s.description) + '</p><div class="why"><b>Почему это работает:</b> ' + esc(s.why) + "</div>" +
       (s.materials.length ? "<h3>Понадобится</h3><ul>" + s.materials.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ul>" : "") +
       "<h3>Как провести</h3><ol>" + s.steps.map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") + "</ol>" +
       (s.done ? '<p class="muted">Уже выполнено ✓</p>' :
@@ -128,8 +133,18 @@
       (s.is_demo ? '<p class="demo-note">Демо-карточка: содержание на проверке у команды.</p>' : ""));
     on("#b", "click", planScreen);
     function done(liked) {
+      var buttons = [document.getElementById("ok"), document.getElementById("meh")];
+      buttons.forEach(function (b) { b.disabled = true; });
       api("POST", "/api/users/" + uid + "/steps/done", { step_id: s.id, card_id: s.card_id, liked: liked })
-        .then(function () { g("step_done", { kind: "home", liked: liked }); planScreen(); });
+        .then(function () { g("step_done", { kind: "home", liked: liked }); planScreen(); })
+        .catch(function (r) {
+          if (r.status === 409) {
+            alert("Игра в плане изменилась. Проверьте обновлённый шаг.");
+            return planScreen();
+          }
+          buttons.forEach(function (b) { b.disabled = false; });
+          alert("Не удалось сохранить ответ. Попробуйте ещё раз.");
+        });
     }
     on("#ok", "click", function () { done(true); });
     on("#meh", "click", function () { done(false); });

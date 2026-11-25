@@ -60,5 +60,9 @@ def init():
 
 def log(user_id: str | None, type_: str, payload: dict | None = None):
     with conn() as c:
-        c.execute("INSERT INTO events(user_id,type,payload,created_at) VALUES (?,?,?,?)",
-                  (user_id, type_, json.dumps(payload or {}, ensure_ascii=False), time.time()))
+        insert_event(c, user_id, type_, payload)
+
+
+def insert_event(c, user_id: str | None, type_: str, payload: dict | None):
+    c.execute("INSERT INTO events(user_id,type,payload,created_at) VALUES (?,?,?,?)",
+              (user_id, type_, json.dumps(payload or {}, ensure_ascii=False), time.time()))

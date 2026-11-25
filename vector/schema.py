@@ -54,6 +54,7 @@ class Card(BaseModel):
     qualities: dict[str, Optional[int]] = Field(default_factory=dict)  # качество -> 0..5 или None
     why: str = ""  # короткое объяснение «что развивает и почему»
     materials: list[str] = Field(default_factory=list)  # для домашних активностей
+    play_format: Optional[str] = None
     prep_min: int = 0
     steps: list[str] = Field(default_factory=list)  # как провести (для домашних)
     # --- проверка источника ---

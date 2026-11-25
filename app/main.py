@@ -147,7 +147,11 @@ class OnboardingIn(BaseModel):
 
 def _get_user(uid: str):
     with db.conn() as c:
-        row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        return _read_user(c, uid)
+
+
+def _read_user(c, uid: str):
+    row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
     if not row:
         raise HTTPException(404, "user not found")
     return row
@@ -227,22 +231,22 @@ class ChainIn(BaseModel):
     chain_id: str
 
 
-def _save_plan(uid: str, p: dict):
-    with db.conn() as c:
-        c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(p, ensure_ascii=False), uid))
-
-
-def _chosen(uid: str) -> dict[str, str]:
-    """{step_id: card_id} — что родитель реально выбрал/выполнил."""
-    return {k: v["card_id"] for k, v in _done_steps(uid).items()}
-
-
 def _refresh_saved_plan(uid: str):
-    row = _get_user(uid)
-    if not row["plan"]:
-        return
-    p = chains.refresh_plan(json.loads(row["plan"]), _family(row), list(load_cards()), _chosen(uid))
-    _save_plan(uid, p)
+    # Ранжирование может ждать внешнего API. При параллельном отзыве пересчитываем
+    # на свежем плане, чтобы не затереть перестановку домашних игр.
+    while True:
+        with db.conn() as c:
+            c.execute("BEGIN")
+            row = _read_user(c, uid)
+            if not row["plan"]:
+                return
+            done = {k: v["card_id"] for k, v in _done_steps(uid, c).items()}
+        p = chains.refresh_plan(json.loads(row["plan"]), _family(row), list(load_cards()), done)
+        with db.conn() as c:
+            changed = c.execute("UPDATE users SET plan=? WHERE id=? AND plan=? AND profile=?",
+                                (json.dumps(p, ensure_ascii=False), uid, row["plan"], row["profile"]))
+            if changed.rowcount:
+                return
 
 
 @app.post("/api/users/{uid}/chain")
@@ -255,13 +259,14 @@ def choose_chain(uid: str, data: ChainIn):
     with db.conn() as c:
         c.execute("UPDATE users SET chain_id=?, plan=? WHERE id=?",
                   (data.chain_id, json.dumps(p, ensure_ascii=False), uid))
-    db.log(uid, "chain_selected", data.model_dump())
+        db.insert_event(c, uid, "chain_selected", data.model_dump())
     return {"ok": True}
 
 
-def _done_steps(uid: str) -> dict[str, dict]:
-    with db.conn() as c:
-        rows = c.execute("SELECT payload FROM events WHERE user_id=? AND type='step_done'", (uid,)).fetchall()
+def _done_steps(uid: str, c) -> dict[str, dict]:
+    rows = c.execute("""SELECT payload FROM events WHERE user_id=? AND type='step_done'
+                        AND id > (SELECT COALESCE(MAX(id), 0) FROM events WHERE user_id=? AND type='chain_selected')
+                        ORDER BY id""", (uid, uid)).fetchall()
     out = {}
     for r in rows:
         p = json.loads(r["payload"])
@@ -271,15 +276,21 @@ def _done_steps(uid: str) -> dict[str, dict]:
 
 @app.get("/api/users/{uid}/plan")
 def plan(uid: str):
-    row = _get_user(uid)
+    with db.conn() as c:
+        c.execute("BEGIN")
+        row = _read_user(c, uid)
+        done = _done_steps(uid, c)
     if not row["chain_id"]:
         raise HTTPException(409, "цепочка ещё не выбрана")
     if row["plan"]:
         p = json.loads(row["plan"])
     else:  # пользователь из старой версии без сохранённого плана
         p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
-        _save_plan(uid, p)
-    done = _done_steps(uid)
+        with db.conn() as c:
+            saved = c.execute("UPDATE users SET plan=? WHERE id=? AND plan IS ? AND chain_id=? AND profile=?",
+                              (json.dumps(p, ensure_ascii=False), uid, row["plan"], row["chain_id"], row["profile"]))
+        if not saved.rowcount:
+            return plan(uid)
     chains.check_saved_options(p, _family(row), list(load_cards()), done, reviewed_venue_mode())
     for wk in p["weeks"]:
         for s in wk["steps"]:
@@ -317,19 +328,40 @@ class StepDoneIn(BaseModel):
     liked: bool | None = None
 
 
+def _complete_home(uid: str, data: StepDoneIn) -> dict:
+    with db.conn() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = _read_user(c, uid)
+        saved = json.loads(row["plan"])
+        step = next((s for w in saved["weeks"] for s in w["steps"] if s["id"] == data.step_id), None)
+        if not step or step["kind"] != "home" or step["card_id"] != data.card_id:
+            raise HTTPException(409, "Игра в плане изменилась. Откройте обновлённый план.")
+        done = _done_steps(uid, c)
+        if data.step_id in done:
+            return {"ok": True}
+        payload = data.model_dump()
+        if data.liked is False:
+            change = chains.adapt_next_home(saved, _family(row), list(load_cards()), data.step_id, done)
+            if change:
+                payload["adaptation"] = change
+                c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(saved, ensure_ascii=False), uid))
+        db.insert_event(c, uid, "step_done", payload)
+    return {"ok": True}
+
+
 @app.post("/api/users/{uid}/steps/done")
 def step_done(uid: str, data: StepDoneIn):
     step = _selectable_step(uid, data.step_id, data.card_id)
     if step["done"]:
         return {"ok": True}
+    if step["kind"] == "home":
+        return _complete_home(uid, data)
     payload = data.model_dump()
-    if step["kind"] != "home":
-        chosen = next(o for o in step["options"] if o["card_id"] == data.card_id)
-        if not chosen["is_demo"]:
-            payload["chosen_option"] = chosen
+    chosen = next(o for o in step["options"] if o["card_id"] == data.card_id)
+    if not chosen["is_demo"]:
+        payload["chosen_option"] = chosen
     db.log(uid, "step_done", payload)
-    if step["kind"] in ("place", "club"):
-        _refresh_saved_plan(uid)  # выбран выход/кружок — исключаем его из следующих недель
+    _refresh_saved_plan(uid)  # выбран выход/кружок — исключаем его из следующих недель
     return {"ok": True}
 
 
