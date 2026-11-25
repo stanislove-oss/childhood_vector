@@ -342,3 +342,17 @@ def test_outing_rebuild_failure_preserves_profile_and_plan(client, monkeypatch):
     with pytest.raises(RuntimeError, match="ranker unavailable"):
         client.patch(url + "/outing", json={"budget_rub": 599})
     assert client.get(url + "/plan").json() == before
+
+
+def test_health_distinguishes_requested_and_loaded_ranker(client, monkeypatch):
+    from vector.rankers.factory import get_ranker
+
+    monkeypatch.setenv("RANKER", "hybrid")
+    monkeypatch.delenv("LLM_API_KEY", raising=False)
+    get_ranker.cache_clear()
+    try:
+        report = client.get("/health").json()
+        assert report["ranker_requested"] == "hybrid"
+        assert report["ranker_loaded"] == "formula"
+    finally:
+        get_ranker.cache_clear()

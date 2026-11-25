@@ -1,0 +1,29 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/vector.db
+      PORT: 8000
+    volumes:
+      - app_data:/data
+      - ./models:/srv/models:ro
+  web:
+    image: caddy:2-alpine
+    environment:
+      NO_PROXY: app,localhost,127.0.0.1
+    restart: unless-stopped
+    command: ["caddy", "reverse-proxy", "--from", "${SITE_ADDRESS:?Укажите домен в .env}", "--to", "app:8000"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+volumes:
+  app_data:
+  caddy_data:
+  caddy_config:

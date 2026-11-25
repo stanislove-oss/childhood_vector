@@ -3,3 +3,10 @@
 *.db
 __pycache__
 bench/labeling/filled
+.env
+.env.*
+*.sqlite*
+*.db-*
+models/
+.pytest_cache/
+catboost_info/

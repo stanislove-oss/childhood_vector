@@ -92,7 +92,13 @@ class LLMClient:
         self.price_id = os.getenv("LLM_PRICE_ID", self.model)
         self._token, self._token_exp = None, 0.0
         if not self.api_key:
-            raise RuntimeError("LLM_API_KEY не задан — LLM-ветку бенчмарка пропускаем")
+            raise RuntimeError("LLM_API_KEY не задан")
+        if not self.model:
+            raise ValueError("LLM_MODEL не задан")
+        if self.provider not in ("gigachat", "openai_compat"):
+            raise ValueError("Неизвестный LLM_PROVIDER")
+        if self.provider == "openai_compat" and not self.base_url:
+            raise ValueError("LLM_BASE_URL не задан")
 
     def _gigachat_token(self) -> str:
         if self._token and time.time() < self._token_exp - 60:
@@ -111,7 +117,7 @@ class LLMClient:
 
     def chat(self, system: str, user: str) -> tuple[str, int, int]:
         if self.provider == "gigachat":
-            url = "https://gigachat.devices.sberbank.ru/api/v1/chat/completions"
+            url = (self.base_url or "https://api.giga.chat/v1") + "/chat/completions"
             headers = {"Authorization": f"Bearer {self._gigachat_token()}"}
             verify = os.getenv("GIGACHAT_CA", True)
         else:

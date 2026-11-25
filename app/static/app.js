@@ -90,7 +90,7 @@
       '<dt>Бюджет</dt><dd>' + value("budget_rub", o.budget_rub == null ? "Не указан" : "до " + o.budget_rub + " ₽") +
       '</dd><dt>День</dt><dd>' + value("day", weekdays[o.day] || "Не указан") +
       '</dd><dt>Начало</dt><dd>' + value("time", o.time || "Не указано") +
-      '</dd><dt>Дорога</dt><dd>' + value("transport", transportNames[o.transport]) + ', ' +
+      '</dd><dt>Дорога в одну сторону</dt><dd>' + value("transport", transportNames[o.transport]) + ', ' +
       value("max_travel_min", "до " + o.travel_limit + " мин") + '</dd></dl>' +
       (missing.length ? '<p class="small">Для точного подбора уточните ' + missing.join(", ") + '.</p>' : "") +
       '<p class="small muted">Время в пути оценивается от центра района ' + esc(o.district) + '.</p>' +
@@ -109,7 +109,7 @@
       '<p class="muted small">День и время учитываются для разовых выходов. Расписание кружка уточняется отдельно.</p>' +
       '<label>Как добираться<select name="transport"><option value="">По умолчанию — общественный транспорт</option>' +
       Object.keys(transportNames).map(function (k) { return '<option value="' + k + '">' + transportNames[k] + '</option>'; }).join("") + '</select></label>' +
-      '<label>Максимум минут в пути<input name="max_travel_min" type="number" min="1" step="1" placeholder="По способу передвижения"></label>' +
+      '<label>Сколько минут готовы ехать в одну сторону?<input name="max_travel_min" type="number" min="1" step="1" placeholder="По способу передвижения"></label>' +
       '<p class="small muted">Пустые поля бюджета, дня и времени пропускаются при подборе.</p>' +
       '<button type="submit" class="btn">Сохранить условия</button><span role="status" class="small"></span></form>');
     var form = document.getElementById("outing-form");
