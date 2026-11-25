@@ -206,3 +206,76 @@ def test_updated_review_is_kept_in_completed_history(client, reviewed_catalog):
     path.write_text('{"cards":[]}')
     history = _place_steps(client.get(f"/api/users/{uid}/plan").json())[0]
     assert history["done"] and history["options"][0]["price_rub"] == 650
+
+
+@pytest.mark.parametrize("liked", [True, False, None])
+def test_home_feedback_changes_next_game_only_for_dislike(client, liked):
+    uid = _start(client)
+    url = f"/api/users/{uid}"
+    before = client.get(url + "/plan").json()
+    payload = {"step_id": "w1h2", "card_id": "home-01", "liked": liked}
+    assert client.post(url + "/steps/done", json=payload).status_code == 200
+    after = client.get(url + "/plan").json()
+    steps = {s["id"]: s for w in after["weeks"] for s in w["steps"]}
+    assert steps["w1h2"]["done"]
+    if liked is False:
+        change = steps["w1h3"]["adaptation"]
+        assert (change["old_title"], change["new_title"]) == ("Звук за ширмой", "Дневник растения")
+        assert steps["w1h3"]["card_id"] == "home-12" and steps["w2h1"]["card_id"] == "home-02"
+        assert client.post(url + "/steps/done", json={"step_id": "w1h3", "card_id": "home-02"}).status_code == 409
+    else:
+        assert steps["w1h3"]["card_id"] == "home-02" and "adaptation" not in steps["w1h3"]
+    for wk in before["weeks"]:
+        for s in wk["steps"]:
+            if s["id"] not in ("w1h2", "w1h3", "w2h1"):
+                assert steps[s["id"]] == s
+    assert client.post(url + "/steps/done", json=payload).status_code == 200
+    assert client.get(url + "/plan").json() == after
+    assert after["progress"] == {"done": 1, "total": before["progress"]["total"]}
+
+
+def test_home_feedback_skips_completed_and_ends_at_last_game(client):
+    uid = _start(client)
+    url = f"/api/users/{uid}"
+    for sid, cid in [("w2h1", "home-12"), ("w1h2", "home-01")]:
+        assert client.post(url + "/steps/done", json={"step_id": sid, "card_id": cid, "liked": False}).is_success
+    plan = client.get(url + "/plan").json()
+    assert plan["weeks"][1]["steps"][0]["card_id"] == "home-12"
+    assert plan["weeks"][0]["steps"][2]["title"] == "Клад по карте"
+    last_home = [s for s in plan["weeks"][-1]["steps"] if s["kind"] == "home"][-1]
+    assert client.post(url + "/steps/done", json={"step_id": last_home["id"], "card_id": last_home["card_id"],
+                                                 "liked": False}).is_success
+    client.post(url + "/chain", json={"chain_id": "balance"})
+    fresh = client.get(url + "/plan").json()
+    assert fresh["progress"]["done"] == 0 and fresh["weeks"][0]["steps"][2]["title"] == "Звук за ширмой"
+
+
+def test_duplicate_home_feedback_is_atomic(client):
+    from concurrent.futures import ThreadPoolExecutor
+    import json
+
+    import app.db
+
+    uid = _start(client)
+    url = f"/api/users/{uid}/steps/done"
+    payload = {"step_id": "w1h2", "card_id": "home-01", "liked": False}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        responses = list(pool.map(lambda _: client.post(url, json=payload), range(2)))
+    assert all(r.is_success for r in responses)
+    with app.db.conn() as c:
+        rows = c.execute("SELECT payload FROM events WHERE user_id=? AND type='step_done'", (uid,)).fetchall()
+    assert len(rows) == 1
+    assert json.loads(rows[0]["payload"])["adaptation"]["rule"] == "home_format_v1"
+
+
+def test_home_feedback_keeps_plan_without_eligible_alternative(client, monkeypatch):
+    import app.main as main
+
+    uid = _start(client, chain="light")
+    # Единственная более поздняя альтернатива доступна с шести лет.
+    cards = [c.model_copy(update={"age_min": 6}) if c.id == "home-12" else c for c in main.load_cards()]
+    monkeypatch.setattr(main, "load_cards", lambda: cards)
+    url = f"/api/users/{uid}"
+    assert client.post(url + "/steps/done", json={"step_id": "w1h2", "card_id": "home-01", "liked": False}).is_success
+    next_step = client.get(url + "/plan").json()["weeks"][1]["steps"][0]
+    assert next_step["card_id"] == "home-02" and "adaptation" not in next_step

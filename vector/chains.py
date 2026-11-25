@@ -115,6 +115,47 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
     }
 
 
+def adapt_next_home(plan: dict, fam: Family, cards: list[Card], completed_id: str, done: dict) -> dict | None:
+    """После отрицательного отзыва меняем местами две будущие игры того же плана."""
+    homes = [s for week in plan["weeks"] for s in week["steps"] if s["kind"] == "home"]
+    index = next(i for i, step in enumerate(homes) if step["id"] == completed_id)
+    played = homes[index]
+    pending = [s for s in homes[index + 1:] if s["id"] not in done]
+    if len(pending) < 2:
+        return None
+    by_id = {c.id: c for c in cards if c.kind == "home"}
+    previous = by_id.get(played["card_id"])
+    target = pending[0]
+    planned = by_id.get(target["card_id"])
+    if (not previous or not previous.play_format or not planned
+            or previous.play_format != planned.play_format or not filters.check(planned, fam)[0]):
+        return None
+
+    tried = {event["card_id"] for event in done.values()} | {previous.id}
+    min_score = max(1, planned.quality(fam.goal_quality))
+    for later in pending[1:]:
+        candidate = by_id.get(later["card_id"])
+        if (not candidate or candidate.id in tried or not candidate.play_format
+                or candidate.play_format == previous.play_format or candidate.quality(fam.goal_quality) < min_score
+                or not filters.check(candidate, fam)[0] or candidate.duration_min > target["minutes"]
+                or planned.duration_min > later["minutes"]):
+            continue
+        change = {
+            "rule": "home_format_v1", "after_step_id": completed_id, "after_title": played["title"],
+            "target_step_id": target["id"], "from_step_id": later["id"],
+            "old_card_id": planned.id, "new_card_id": candidate.id,
+            "old_title": target["title"], "new_title": later["title"],
+            "old_format": previous.play_format, "new_format": candidate.play_format,
+        }
+        # Переносим сохранённые карточки целиком. Номер шага и его длительность принадлежат слоту.
+        target_card = dict(target)
+        target.update(later, id=target["id"], minutes=target["minutes"], adaptation=change)
+        later.update(target_card, id=later["id"], minutes=later["minutes"])
+        later.pop("adaptation", None)
+        return change
+    return None
+
+
 def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str],
                  ranker: Ranker | None = None) -> dict:
     """Пересобирает только НЕвыполненные выходы/кружки сохранённого плана.
