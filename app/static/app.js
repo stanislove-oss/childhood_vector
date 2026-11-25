@@ -72,6 +72,74 @@
   }
 
   // ---------------- план по неделям
+  var weekdays = ["Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота", "Воскресенье"];
+  var transportNames = { transit: "Общественный транспорт", walk: "Пешком", car: "На машине" };
+
+  function outingSummary(o) {
+    var hints = { manual: "вы указали", question: "из короткого ответа", default: "по умолчанию",
+      legacy_estimate: "раньше приложение предположило эту сумму", profile: "из сохранённого профиля" };
+    function value(key, label) {
+      var hint = hints[o.sources[key]];
+      return esc(label) + (hint ? ' <span class="muted">(' + hint + ')</span>' : "");
+    }
+    var missing = [];
+    if (o.budget_rub == null) missing.push("бюджет");
+    if (o.day == null) missing.push("день");
+    if (o.time == null) missing.push("время начала");
+    return '<section class="card outing-summary"><h3>Условия выхода</h3><dl>' +
+      '<dt>Бюджет</dt><dd>' + value("budget_rub", o.budget_rub == null ? "Не указан" : "до " + o.budget_rub + " ₽") +
+      '</dd><dt>День</dt><dd>' + value("day", weekdays[o.day] || "Не указан") +
+      '</dd><dt>Начало</dt><dd>' + value("time", o.time || "Не указано") +
+      '</dd><dt>Дорога</dt><dd>' + value("transport", transportNames[o.transport]) + ', ' +
+      value("max_travel_min", "до " + o.travel_limit + " мин") + '</dd></dl>' +
+      (missing.length ? '<p class="small">Для точного подбора уточните ' + missing.join(", ") + '.</p>' : "") +
+      '<p class="small muted">Время в пути оценивается от центра района ' + esc(o.district) + '.</p>' +
+      '<button type="button" class="back" id="edit-outing">Изменить условия</button></section>';
+  }
+
+  function editOuting() {
+    var o = plan.outing;
+    microBox.innerHTML = "";
+    h('<button class="back" id="back-plan">← к плану</button><h2>Условия выхода</h2>' +
+      '<form class="form" id="outing-form">' +
+      '<label>Бюджет на один выход, ₽<input name="budget_rub" type="number" min="0" step="1" placeholder="Не указан"></label>' +
+      '<label>День выхода<select name="day"><option value="">Не указан</option>' +
+      weekdays.map(function (d, i) { return '<option value="' + i + '">' + d + '</option>'; }).join("") + '</select></label>' +
+      '<label>Время начала<input name="time" type="time"></label>' +
+      '<p class="muted small">День и время учитываются для разовых выходов. Расписание кружка уточняется отдельно.</p>' +
+      '<label>Как добираться<select name="transport"><option value="">По умолчанию — общественный транспорт</option>' +
+      Object.keys(transportNames).map(function (k) { return '<option value="' + k + '">' + transportNames[k] + '</option>'; }).join("") + '</select></label>' +
+      '<label>Максимум минут в пути<input name="max_travel_min" type="number" min="1" step="1" placeholder="По способу передвижения"></label>' +
+      '<p class="small muted">Пустые поля бюджета, дня и времени пропускаются при подборе.</p>' +
+      '<button type="submit" class="btn">Сохранить условия</button><span role="status" class="small"></span></form>');
+    var form = document.getElementById("outing-form");
+    var original = {};
+    ["budget_rub", "day", "time", "transport", "max_travel_min"].forEach(function (key) {
+      var field = form.elements[key];
+      field.value = o[key] == null || o.sources[key] === "default" ? "" : String(o[key]);
+      original[key] = field.value;
+    });
+    on("#back-plan", "click", planScreen);
+    on("#outing-form", "submit", function (event) {
+      event.preventDefault();
+      var changes = {};
+      Object.keys(original).forEach(function (key) {
+        var val = form.elements[key].value;
+        if (val !== original[key]) {
+          changes[key] = val === "" ? null : (key === "transport" || key === "time" ? val : Number(val));
+        }
+      });
+      if (!Object.keys(changes).length) return planScreen();
+      var button = form.querySelector("[type=submit]");
+      button.disabled = true;
+      form.querySelector("[role=status]").textContent = "Обновляем план…";
+      api("PATCH", "/api/users/" + uid + "/outing", changes).then(planScreen).catch(function () {
+        button.disabled = false;
+        form.querySelector("[role=status]").textContent = "Не удалось сохранить условия. Попробуйте ещё раз.";
+      });
+    });
+  }
+
   function planScreen() {
     api("GET", "/api/users/" + uid + "/plan").then(function (p) {
       plan = p;
@@ -79,11 +147,12 @@
       h('<h2>' + esc(p.title) + '</h2><p class="muted">Цель: ' + esc(p.goal_ru) + " · " + esc(p.tagline) + "</p>" +
         '<div class="progress"><i style="width:' + pct + '%"></i></div><p class="small muted">Выполнено ' +
         p.progress.done + " из " + p.progress.total + "</p>" +
+        (p.weeks.some(function (w) { return w.steps.some(function (s) { return s.kind !== "home"; }); }) ? outingSummary(p.outing) : "") +
         p.weeks.map(function (w) {
           return '<h3 style="margin-top:20px">Неделя ' + w.week + "</h3>" + w.steps.map(function (s) {
             return '<div class="step' + (s.done ? " done" : "") + '" data-id="' + s.id + '"><div class="ic">' +
               (s.done ? "✓" : s.kind === "home" ? "🏠" : s.kind === "club" ? "🎨" : "📍") + '</div><div><div class="t">' +
-              (s.kind === "home" ? esc(s.title) : (s.kind === "club" ? "Пробное занятие в кружке" : "Выход на выходных")) +
+              (s.kind === "home" ? esc(s.title) : (s.kind === "club" ? "Пробное занятие в кружке" : "Семейный выход")) +
               '</div><div class="small muted">' + (s.kind === "home" ? s.minutes + " мин дома" : chosenLabel(s)) +
               "</div>" + (s.adaptation && !s.done ? '<div class="small">Игра изменена по вашему отзыву</div>' : "") +
               "</div></div>";
@@ -91,6 +160,7 @@
         }).join("") +
         '<p class="small muted" style="margin-top:24px">' + esc(p.result) + "</p>" +
         '<button class="back" id="restart">Начать заново</button>');
+      on("#edit-outing", "click", editOuting);
       on(".step", "click", function () { stepScreen(this.dataset.id); });
       on("#restart", "click", function () { if (confirm("Сбросить профиль и начать заново?")) reset(); });
     }).catch(function (r) { if (r && r.status === 409) chainsScreen(); else reset(); });
@@ -155,7 +225,9 @@
     if (s.done || !s.options.length) {
       var message = s.done ? chosenLabel(s) : "Для этой недели и вашего профиля пока нет доступного варианта.";
       h('<button class="back" id="b">← к плану</button><h2>' +
-        (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") + '</h2><p>' + message + '</p>');
+        (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") + '</h2><p>' + message + '</p>' +
+        (s.done ? "" : '<button class="btn" id="edit-outing">Изменить условия</button>'));
+      on("#edit-outing", "click", editOuting);
       on("#b", "click", planScreen);
       return;
     }

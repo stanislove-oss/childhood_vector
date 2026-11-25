@@ -279,3 +279,66 @@ def test_home_feedback_keeps_plan_without_eligible_alternative(client, monkeypat
     assert client.post(url + "/steps/done", json={"step_id": "w1h2", "card_id": "home-01", "liked": False}).is_success
     next_step = client.get(url + "/plan").json()["weeks"][1]["steps"][0]
     assert next_step["card_id"] == "home-02" and "adaptation" not in next_step
+
+
+def test_outing_preferences_change_reviewed_plan(client, reviewed_catalog):
+    url = f"/api/users/{_start(client)}"
+    before = client.get(url + "/plan").json()
+    assert before["outing"]["sources"] == {"budget_rub": "unknown", "day": "unknown", "time": "unknown",
+                                          "transport": "default", "max_travel_min": "default"}
+    assert before["outing"]["travel_limit"] == 40
+    assert client.patch(url + "/outing", json={"day": 5, "time": "11:00", "budget_rub": 599}).is_success
+    limited = client.get(url + "/plan").json()
+    assert limited["counts"]["place"] == 0 and limited["outing"]["sources"]["budget_rub"] == "manual"
+    for change, expected in [({"budget_rub": 600}, 1), ({"time": "17:01"}, 0), ({"time": None}, 1),
+                             ({"day": 0}, 0), ({"day": 5, "transport": "walk"}, 0), ({"transport": None}, 1)]:
+        assert client.patch(url + "/outing", json=change).is_success
+        plan = client.get(url + "/plan").json()
+        assert plan["counts"]["place"] == expected
+    place = _place_steps(plan)[0]
+    assert client.post(url + "/steps/done", json={"step_id": place["id"], "card_id": place["options"][0]["card_id"]}).is_success
+    assert client.patch(url + "/outing", json={"budget_rub": 0, "max_travel_min": 5}).is_success
+    final = client.get(url + "/plan").json()
+    assert final["outing"]["budget_rub"] == 0 and final["outing"]["travel_limit"] == 5
+    assert _place_steps(final)[0]["done"] and _place_steps(final)[0]["options"] == place["options"]
+
+
+def test_outing_manual_takes_priority_and_budget_no_stays_unknown(client):
+    url = f"/api/users/{_start(client)}"
+    assert client.post(url + "/answer", json={"question_id": "budget_1000", "yes": False}).json()["profile"]["budget_rub"] is None
+    client.post(url + "/answer", json={"question_id": "weekend", "yes": True})
+    assert client.get(url + "/plan").json()["outing"]["sources"]["day"] == "question"
+    client.patch(url + "/outing", json={"transport": "walk"})
+    client.post(url + "/answer", json={"question_id": "has_car", "yes": True})
+    outing = client.get(url + "/plan").json()["outing"]
+    assert outing["transport"] == "walk" and outing["sources"]["transport"] == "manual" and outing["travel_limit"] == 25
+    client.patch(url + "/outing", json={"transport": None})
+    outing = client.get(url + "/plan").json()["outing"]
+    assert outing["transport"] == "transit" and outing["sources"]["transport"] == "default"
+
+
+def test_outing_legacy_and_validation(client):
+    from app.outing import outing_details
+
+    p = {"child_age": 5, "district": "Зюзино", "goal_quality": "curiosity", "budget_rub": 500}
+    assert outing_details(p, ["budget_1000"])["sources"]["budget_rub"] == "legacy_estimate"
+    url = f"/api/users/{_start(client)}"
+    for invalid in [{"time": "24:00"}, {"time": "09:2"}, {"budget_rub": -1}, {"day": 7}, {"transport": "bus"},
+                    {"max_travel_min": 0}, {"budget_rub": True}, {"goal_quality": "teamwork"}]:
+        assert client.patch(url + "/outing", json=invalid).status_code == 422
+    assert client.get(url + "/plan").json()["outing"]["budget_rub"] is None
+
+
+def test_outing_rebuild_failure_preserves_profile_and_plan(client, monkeypatch):
+    from vector import chains
+
+    url = f"/api/users/{_start(client)}"
+    before = client.get(url + "/plan").json()
+
+    def fail(*args):
+        raise RuntimeError("ranker unavailable")
+
+    monkeypatch.setattr(chains, "refresh_plan", fail)
+    with pytest.raises(RuntimeError, match="ranker unavailable"):
+        client.patch(url + "/outing", json={"budget_rub": 599})
+    assert client.get(url + "/plan").json() == before

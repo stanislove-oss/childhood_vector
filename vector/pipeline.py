@@ -29,7 +29,7 @@ def reasons(card: Card, fam: Family, travel: int | None) -> list[str]:
     if fam.budget_rub is not None:
         price += f" — в рамках бюджета {fam.budget_rub} ₽"
     r.append(price)
-    if card.days and fam.day is not None:
+    if card.kind == "place" and fam.day in card.days:
         r.append(f"работает в {DAYS_RU[fam.day]}")
     if not card.is_demo and card.kind != "home":
         if fam.budget_rub is None:

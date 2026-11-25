@@ -50,7 +50,9 @@ def review_problem(card: Card, fam: Family, week_start: date | None = None) -> s
     if week_start is not None:
         first = max(today, week_start)
         last = min(until, week_start + timedelta(days=6))
-        days = set(card.days) if fam.day is None else {fam.day}.intersection(card.days)
+        days = set(card.days)
+        if card.kind == "place" and fam.day is not None:
+            days.intersection_update([fam.day])
         if not any(first + timedelta(days=(d - first.weekday()) % 7) <= last for d in days):
             return "нет подтверждённого дня на этой неделе"
     return None

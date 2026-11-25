@@ -31,6 +31,7 @@ from vector.geo import DISTRICTS
 from vector.schema import QUALITIES, Family
 
 from . import db
+from .outing import OutingPreferences, outing_details, update_preferences
 
 ROOT = Path(__file__).resolve().parent
 YM_ID = os.getenv("YM_COUNTER_ID", "")  # номер счётчика Яндекс.Метрики
@@ -184,7 +185,9 @@ def visit(uid: str):
     with db.conn() as c:
         c.execute("UPDATE users SET visits=visits+1, last_seen=? WHERE id=?", (time.time(), uid))
     answered = set(json.loads(row["answered"]))
-    q = next((m for m in QUESTIONS["micro"] if m["id"] not in answered), None)
+    manual = set(json.loads(row["profile"]).get("outing_manual", []))
+    q = next((m for m in QUESTIONS["micro"] if m["id"] not in answered
+              and not manual.intersection(m["yes"].keys() | m["no"].keys())), None)
     db.log(uid, "visit", {"visits": row["visits"] + 1})
     return {"visits": row["visits"] + 1, "chain_id": row["chain_id"],
             "micro_question": {"id": q["id"], "text": q["text"]} if q else None}
@@ -205,20 +208,56 @@ def apply_micro(profile: dict, q: dict, yes: bool) -> dict:
     return profile
 
 
+def _change_profile(uid: str, edit, event: str, payload: dict) -> dict:
+    # Сначала строим результат, затем публикуем профиль, план и событие вместе.
+    while True:
+        with db.conn() as c:
+            c.execute("BEGIN")
+            row = _read_user(c, uid)
+            done = _done_steps(uid, c)
+        profile = json.loads(row["profile"])
+        answered = set(json.loads(row["answered"]))
+        edit(profile, answered)
+        encoded = json.dumps(profile, ensure_ascii=False)
+        saved = row["plan"]
+        if saved and _family(row) != Family.model_validate(profile):
+            chosen = {k: v["card_id"] for k, v in done.items()}
+            refreshed = chains.refresh_plan(json.loads(saved), Family.model_validate(profile), list(load_cards()), chosen)
+            saved = json.dumps(refreshed, ensure_ascii=False)
+        with db.conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            if row["plan"] and _done_steps(uid, c) != done:
+                continue
+            updated = c.execute("""UPDATE users SET profile=?, answered=?, plan=? WHERE id=?
+                                   AND profile=? AND answered=? AND plan IS ?""",
+                                (encoded, json.dumps(sorted(answered)), saved, uid,
+                                 row["profile"], row["answered"], row["plan"]))
+            if updated.rowcount:
+                db.insert_event(c, uid, event, payload)
+                return profile
+
+
 @app.post("/api/users/{uid}/answer")
 def answer(uid: str, data: AnswerIn):
-    row = _get_user(uid)
     q = next((m for m in QUESTIONS["micro"] if m["id"] == data.question_id), None)
     if not q:
         raise HTTPException(404, "question not found")
-    profile = apply_micro(json.loads(row["profile"]), q, data.yes)
-    answered = sorted(set(json.loads(row["answered"])) | {q["id"]})
-    with db.conn() as c:
-        c.execute("UPDATE users SET profile=?, answered=? WHERE id=?",
-                  (json.dumps(profile, ensure_ascii=False), json.dumps(answered), uid))
-    db.log(uid, "micro_answer", data.model_dump())
-    _refresh_saved_plan(uid)  # профиль уточнился — обновляем невыполненные выходы
+
+    def edit(profile, answered):
+        # Вопрос мог остаться открытым в другой вкладке до ручной правки.
+        if not set(profile.get("outing_manual", [])).intersection(q["yes"].keys() | q["no"].keys()):
+            apply_micro(profile, q, data.yes)
+        answered.add(q["id"])
+
+    profile = _change_profile(uid, edit, "micro_answer", data.model_dump())
     return {"profile": profile}
+
+
+@app.patch("/api/users/{uid}/outing")
+def edit_outing(uid: str, data: OutingPreferences):
+    _change_profile(uid, lambda profile, _: update_preferences(profile, data),
+                    "outing_updated", data.model_dump(exclude_unset=True))
+    return {"ok": True}
 
 
 @app.get("/api/users/{uid}/chains")
@@ -251,16 +290,16 @@ def _refresh_saved_plan(uid: str):
 
 @app.post("/api/users/{uid}/chain")
 def choose_chain(uid: str, data: ChainIn):
-    row = _get_user(uid)
     chains.template(data.chain_id)
-    # План собирается ОДИН раз и сохраняется («замораживается»): обновление каталога
-    # не меняет уже показанные родителю шаги.
-    p = chains.build_plan(_family(row), list(load_cards()), data.chain_id)
-    with db.conn() as c:
-        c.execute("UPDATE users SET chain_id=?, plan=? WHERE id=?",
-                  (data.chain_id, json.dumps(p, ensure_ascii=False), uid))
-        db.insert_event(c, uid, "chain_selected", data.model_dump())
-    return {"ok": True}
+    while True:
+        row = _get_user(uid)
+        p = chains.build_plan(_family(row), list(load_cards()), data.chain_id)
+        with db.conn() as c:
+            changed = c.execute("UPDATE users SET chain_id=?, plan=? WHERE id=? AND profile=?",
+                                (data.chain_id, json.dumps(p, ensure_ascii=False), uid, row["profile"]))
+            if changed.rowcount:
+                db.insert_event(c, uid, "chain_selected", data.model_dump())
+                return {"ok": True}
 
 
 def _done_steps(uid: str, c) -> dict[str, dict]:
@@ -301,6 +340,7 @@ def plan(uid: str):
                 s["options"] = [event["chosen_option"]]
     steps = [s for wk in p["weeks"] for s in wk["steps"] if s["kind"] == "home" or s["options"] or s["done"]]
     p["counts"] = {kind: sum(s["kind"] == kind for s in steps) for kind in ("home", "place", "club")}
+    p["outing"] = outing_details(json.loads(row["profile"]), json.loads(row["answered"]))
     p["progress"] = {"done": sum(s["done"] for s in steps), "total": len(steps)}
     return p
 
