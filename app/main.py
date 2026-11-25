@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 from vector import chains
 from vector.catalog import DATA, load_app_cards as load_cards, reviewed_venue_mode
 from vector.geo import DISTRICTS
+from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
 
 from . import db
@@ -424,4 +425,5 @@ def feedback(uid: str, data: FeedbackIn):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "cards": len(load_cards())}
+    return {"ok": True, "cards": len(load_cards()),
+            "ranker_requested": os.getenv("RANKER", "formula").lower(), "ranker_loaded": get_ranker().name}
