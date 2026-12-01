@@ -7,7 +7,7 @@
     <text x="44" y="64" fill="#162F37" font-size="45" font-weight="700">Архитектура «Вектора детства»</text>
     <text x="46" y="100" fill="#324F58" font-size="21">Как мобильное приложение собирает семейный план и учитывает выбор родителя</text>
     <text x="1120" y="60" fill="#162F37" font-size="23" font-weight="700">Прототип · НИР-3</text>
-    <text x="1120" y="93" fill="#324F58" font-size="16">Версия кода  3b9cf49</text>
+    <text x="1120" y="93" fill="#324F58" font-size="16">Пилот · 2 декабря 2026</text>
     <line x1="44" y1="121" x2="1356" y2="121" stroke="#AFC9C5" stroke-width="1.25" />
   </g>
   <g id="legend">
@@ -62,7 +62,7 @@
     <text x="492" y="455" fill="#324F58" font-size="17">Для реальных мест — источник и срок сверки.</text>
     <circle cx="472" cy="489" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
     <text x="492" y="496" fill="#162F37" font-size="21" font-weight="700">Время в пути</text>
-    <text x="492" y="522" fill="#324F58" font-size="17">От точки семьи или центра района. Локально —</text>
+    <text x="492" y="522" fill="#324F58" font-size="17">От точки семьи или центра района. В пилоте —</text>
     <text x="492" y="545" fill="#324F58" font-size="17">оценка по расстоянию, затем проверка лимита.</text>
     <circle cx="472" cy="578" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
     <text x="492" y="585" fill="#162F37" font-size="21" font-weight="700">Ранжирование мест</text>
@@ -85,11 +85,11 @@
     <text x="1129" y="379" fill="#324F58" font-size="14.3">заявки с лендинга</text>
     <text x="1042" y="400" fill="#324F58" font-size="14" font-family="DejaVu Sans Mono, monospace">events.user_id → users.id</text>
   </g>
-  <g id="maps">
-    <rect x="1022" y="439" width="334" height="106" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
-    <text x="1042" y="468" fill="#674991" font-size="22" font-weight="700">Яндекс Карты</text>
-    <text x="1042" y="496" fill="#324F58" font-size="16">Матрица расстояний по API-ключу.</text>
-    <text x="1042" y="520" fill="#324F58" font-size="16">Точки и вид транспорта → минуты.</text>
+  <g id="planned-routing">
+    <rect x="1022" y="439" width="334" height="106" rx="12" fill="#F8F9F7" stroke="#C9D5CE" stroke-width="1.5" />
+    <text x="1042" y="468" fill="#324F58" font-size="21" font-weight="700">Следующий этап</text>
+    <text x="1042" y="496" fill="#324F58" font-size="16">Маршруты по сети улиц.</text>
+    <text x="1042" y="520" fill="#324F58" font-size="16">Для транспорта нужны расписания.</text>
   </g>
   <g id="llm">
     <rect x="1022" y="564" width="334" height="115" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
@@ -111,9 +111,6 @@
     <line x1="376" y1="575" x2="440" y2="575" stroke="#12675E" stroke-width="2" />
     <polygon points="440.0,575.0 432.0,571.0 432.0,579.0" fill="#12675E" />
     <text x="385" y="560" fill="#12675E" font-size="14">JSON</text>
-    <line x1="954" y1="493" x2="1020" y2="493" stroke="#674991" stroke-width="2" stroke-dasharray="5 4" />
-    <polygon points="1020.0,493.0 1012.0,489.0 1012.0,497.0" fill="#674991" />
-    <polygon points="954.0,493.0 962.0,497.0 962.0,489.0" fill="#674991" />
     <line x1="954" y1="588" x2="1020" y2="588" stroke="#674991" stroke-width="2" stroke-dasharray="5 4" />
     <polygon points="1020.0,588.0 1012.0,584.0 1012.0,592.0" fill="#674991" />
     <polygon points="954.0,588.0 962.0,592.0 962.0,584.0" fill="#674991" />
