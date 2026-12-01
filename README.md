@@ -31,25 +31,9 @@ uvicorn app.main:app --reload
 
 ## Как устроено
 
-```
-Родитель (телефон)
-   │  3 вопроса: возраст · район · какое качество развивать
-   ▼
-FastAPI (app/main.py) ──► SQLite (users, events, waitlist)
-   │
-   ▼
-vector/chains.py   — 3 шаблона цепочек (data/chains.json): ритм × длительность
-   │  для каждого «выхода» в цепочке:
-   ▼
-vector/filters.py  — жёсткие фильтры КОДОМ: возраст, бюджет, день, время, расстояние
-   ▼
-vector/rankers/*   — ранжирование оставшихся: formula (по умолчанию) | catboost | llm | hybrid
-   ▼
-vector/pipeline.py — top-3 + «почему подходит» из фактов карточки (trust layer)
-```
+[Архитектурная схема в PDF, один лист A4](docs/architecture-overview.pdf) · [Пояснения и пример пути семьи через API](docs/architecture.md)
 
-Подробно, простыми словами: [docs/architecture.md](docs/architecture.md).
-Бенчмарк и разметка: [bench/README.md](bench/README.md). Деплой: [docs/deploy.md](docs/deploy.md).
+[Бенчмарк и разметка](bench/README.md) · [Размещение на сервере](docs/deploy.md)
 
 ## Принципы MVP
 
