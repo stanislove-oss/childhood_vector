@@ -1,6 +1,6 @@
 // Минимальный service worker: кэширует оболочку приложения, чтобы PWA открывалась быстро.
 // API-запросы всегда идут в сеть (данные должны быть актуальными).
-const CACHE = "vector-v3";
+const CACHE = "vector-v4";
 const SHELL = ["/app", "/static/style.css", "/static/app.js", "/static/icon.svg"];
 
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL))));

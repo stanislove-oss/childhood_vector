@@ -14,16 +14,82 @@
       "age_max": 6,
       "price_rub": 600,
       "price_basis": "1 взрослый и 1 ребёнок до 7 лет",
-      "days": [5, 6],
+      "days": [
+        5,
+        6
+      ],
       "time_from": "10:00",
       "time_to": "17:00",
       "duration_min": 30,
-      "interests": ["животные", "природа"],
+      "interests": [
+        "животные",
+        "природа"
+      ],
       "why": "Ребёнок рассматривает животное и вместе со взрослым находит объяснение его особенностей.",
       "source_url": "https://www.darwinmuseum.ru/pages/detskie-etiketki-v-ekspozicii",
       "terms_url": "https://www.darwinmuseum.ru/price",
-      "verified_at": "2026-11-23",
-      "valid_until": "2026-11-30"
+      "verified_at": "2026-12-01",
+      "valid_until": "2026-12-07",
+      "review_status": "verified",
+      "source_checks": {
+        "source_url": [
+          "уровне глаз 5-6 летнего ребенка"
+        ],
+        "terms_url": [
+          "взрослый — 600 руб.",
+          "дошкольники (дети до 7 лет) — бесплатно",
+          "до 17:30",
+          "с 10:00 до 18:00 ежедневно, кроме понедельника"
+        ]
+      }
+    },
+    {
+      "id": "darwin-records-2026-12-05-1015",
+      "kind": "place",
+      "is_demo": false,
+      "title": "Самые-самые",
+      "description": "Семейная экскурсия об особенностях животных. Дети ищут ответы на загадки и рассматривают экспонаты в зале «Многообразие жизни на Земле».",
+      "address": "Москва, ул. Вавилова, 57",
+      "osm_id": "node/288506766",
+      "lat": 55.6907141,
+      "lon": 37.5614951,
+      "age_min": 3,
+      "age_max": 6,
+      "price_rub": 1600,
+      "price_basis": "билет на одного ребёнка и одного взрослого, вход в музей включён",
+      "days": [
+        5
+      ],
+      "time_from": "10:15",
+      "time_to": "10:15",
+      "duration_min": 45,
+      "interests": [
+        "животные",
+        "природа"
+      ],
+      "why": "Ребёнок сравнивает животных и обсуждает с ведущим, как особенности тела помогают им в природе.",
+      "source_url": "https://www.darwinmuseum.ru/projects/constant%E2%80%93exp/zanyatie-dlya-doshkol-nikov-samye-samye",
+      "terms_url": "https://www.darwinmuseum.ru/price",
+      "verified_at": "2026-12-01",
+      "valid_until": "2026-12-05",
+      "review_status": "verified",
+      "source_checks": {
+        "source_url": [
+          "от 3 до 6 лет",
+          "5 декабря (сб.) в 10:15"
+        ],
+        "terms_url": [
+          "1600 рублей - в выходной день",
+          "ребенок + взрослый",
+          "45 минут"
+        ]
+      },
+      "schedule_type": "session",
+      "event_date": "2026-12-05",
+      "source_alerts": [
+        "5 декабря (сб.) в 10:15 отменено",
+        "занятие 5 декабря отменено"
+      ]
     }
   ]
 }

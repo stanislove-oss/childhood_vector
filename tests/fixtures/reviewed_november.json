@@ -1,0 +1,30 @@
+{
+  "cards": [
+    {
+      "id": "darwin-animal-labels",
+      "kind": "place",
+      "is_demo": false,
+      "title": "Детские этикетки в Дарвиновском музее",
+      "description": "Самостоятельная прогулка по постоянной экспозиции. Найдите с ребёнком рисунок животного на витрине, прочитайте подпись и предложите отыскать следующего героя.",
+      "address": "Москва, ул. Вавилова, 57",
+      "osm_id": "node/288506766",
+      "lat": 55.6907141,
+      "lon": 37.5614951,
+      "age_min": 5,
+      "age_max": 6,
+      "price_rub": 600,
+      "price_basis": "1 взрослый и 1 ребёнок до 7 лет",
+      "days": [5, 6],
+      "time_from": "10:00",
+      "time_to": "17:00",
+      "duration_min": 30,
+      "interests": ["животные", "природа"],
+      "why": "Ребёнок рассматривает животное и вместе со взрослым находит объяснение его особенностей.",
+      "source_url": "https://www.darwinmuseum.ru/pages/detskie-etiketki-v-ekspozicii",
+      "terms_url": "https://www.darwinmuseum.ru/price",
+      "review_status": "verified",
+      "verified_at": "2026-11-23",
+      "valid_until": "2026-11-30"
+    }
+  ]
+}

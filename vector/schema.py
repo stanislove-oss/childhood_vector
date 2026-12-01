@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+from datetime import date
 from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
@@ -63,6 +64,11 @@ class Card(BaseModel):
     source_url: Optional[str] = None
     terms_url: Optional[str] = None
     osm_id: Optional[str] = None
+    review_status: Literal["pending", "verified", "withdrawn"] = "pending"
+    schedule_type: Literal["weekly", "session"] = "weekly"
+    event_date: date | None = None
+    source_checks: dict[Literal["source_url", "terms_url"], list[str]] = Field(default_factory=dict)
+    source_alerts: list[str] = Field(default_factory=list)  # признаки отмены на странице программы
     verified_at: Optional[str] = None
     valid_until: Optional[str] = None
     is_demo: bool = True

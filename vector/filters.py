@@ -19,13 +19,19 @@ def _hhmm(s: str) -> int:
     return int(h) * 60 + int(m)
 
 
+def moscow_now() -> datetime:
+    return datetime.now(ZoneInfo("Europe/Moscow"))
+
+
 def moscow_today() -> date:
-    return datetime.now(ZoneInfo("Europe/Moscow")).date()
+    return moscow_now().date()
 
 
-def review_problem(card: Card, fam: Family, week_start: date | None = None) -> str | None:
-    if card.is_demo or card.kind == "home":
-        return None
+def review_record_problem(card: Card, now: datetime) -> str | None:
+    if card.review_status == "withdrawn":
+        return "снято с публикации"
+    if card.review_status != "verified":
+        return "ожидает сверки"
     # У старых карточек возраст 4–6 и нулевая цена могли появиться из значений по умолчанию.
     required = {"age_min", "age_max", "price_rub", "duration_min"}
     if (not required <= card.model_fields_set or not card.address or not card.days or not card.price_basis
@@ -44,15 +50,42 @@ def review_problem(card: Card, fam: Family, week_start: date | None = None) -> s
             return "неполные условия"
     except ValueError:
         return "неполные условия"
-    today = moscow_today()
+    today = now.date()
+    if card.schedule_type == "session":
+        if (card.kind != "place" or not card.event_date or card.days != [card.event_date.weekday()]
+                or card.time_from != card.time_to):
+            return "неполные условия сеанса"
+        if (card.event_date, card.time_from) <= (today, now.strftime("%H:%M")):
+            return "сеанс начался"
+    elif card.event_date is not None:
+        return "не указан тип сеанса"
     if not verified <= today <= until:
         return "вне срока проверки"
+    return None
+
+
+def review_problem(card: Card, fam: Family, week_start: date | None = None) -> str | None:
+    if card.is_demo or card.kind == "home":
+        return None
+    now = moscow_now()
+    problem = review_record_problem(card, now)
+    if problem:
+        return problem
+    until = date.fromisoformat(card.valid_until)
+    if card.event_date:
+        if card.event_date > until or (week_start is not None and
+                not week_start <= card.event_date <= week_start + timedelta(days=6)):
+            return "нет подтверждённого сеанса на эту неделю"
     if week_start is not None:
-        first = max(today, week_start)
+        first = max(now.date(), week_start)
         last = min(until, week_start + timedelta(days=6))
         days = set(card.days)
         if card.kind == "place" and fam.day is not None:
             days.intersection_update([fam.day])
+        # В текущий день должно оставаться время для старта.
+        latest = fam.time if card.kind == "place" and fam.time else card.time_to
+        if first == now.date() and now.strftime("%H:%M") > latest:
+            first += timedelta(days=1)
         if not any(first + timedelta(days=(d - first.weekday()) % 7) <= last for d in days):
             return "нет подтверждённого дня на этой неделе"
     return None

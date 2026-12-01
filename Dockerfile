@@ -5,8 +5,9 @@ COPY requirements.txt .
 RUN --mount=type=secret,id=build_ca,target=/etc/ssl/certs/ca-certificates.crt PIP_CERT=/etc/ssl/certs/ca-certificates.crt pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY vector ./vector
+COPY scripts/__init__.py scripts/review_venues.py ./scripts/
 COPY data ./data
-RUN chmod -R a+rX app vector data && groupadd --gid 10001 vector && useradd --no-create-home --uid 10001 --gid vector vector && mkdir -p /data && chown vector:vector /data
+RUN chmod -R a+rX app vector data scripts && groupadd --gid 10001 vector && useradd --no-create-home --uid 10001 --gid vector vector && mkdir -p /data && chown vector:vector /data
 USER vector
 VOLUME ["/data"]
 EXPOSE 8000

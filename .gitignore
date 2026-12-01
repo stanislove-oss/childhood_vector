@@ -8,3 +8,4 @@ __pycache__/
 catboost_info/
 bench/labeling/filled/*.xlsx
 !bench/labeling/filled/.gitkeep
+/venue-holds/

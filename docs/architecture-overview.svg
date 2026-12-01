@@ -42,7 +42,7 @@
     <text x="63" y="633" fill="#324F58" font-size="16.5">OpenStreetMap по всей Москве</text>
     <text x="63" y="658" fill="#324F58" font-size="17">→ CSV кандидатов → сверка</text>
     <text x="63" y="683" fill="#324F58" font-size="17">командой → карточки в JSON.</text>
-    <text x="63" y="705" fill="#12675E" font-size="15">Режим проверенных площадок.</text>
+    <text x="63" y="705" fill="#12675E" font-size="14">Сверка источников раз в 6 ч в пилоте.</text>
   </g>
   <g id="backend">
     <rect x="442" y="173" width="510" height="544" rx="12" fill="#FBFDFC" stroke="#AFC9C5" stroke-width="1.5" />
