@@ -1,0 +1,148 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1400 990" role="img">
+  <title id="title">Архитектура «Вектора детства»</title>
+  <desc id="desc">Мобильное приложение обращается к FastAPI. Сервер читает каталог JSON, проверяет ограничения, ранжирует места, сохраняет планы и действия в SQLite. Дополнительные сервисы подключаются по ключу или номеру счётчика. Внизу приведён проверенный путь семьи через API.</desc>
+  <rect x="0" y="0" width="1400" height="990" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5" />
+  <g id="heading">
+    <text x="44" y="64" fill="#162F37" font-size="45" font-weight="700">Архитектура «Вектора детства»</text>
+    <text x="46" y="100" fill="#324F58" font-size="21">Как мобильное приложение собирает семейный план и учитывает выбор родителя</text>
+    <text x="1120" y="60" fill="#162F37" font-size="23" font-weight="700">Прототип · НИР-3</text>
+    <text x="1120" y="93" fill="#324F58" font-size="16">Пилот · 2 декабря 2026</text>
+    <line x1="44" y1="121" x2="1356" y2="121" stroke="#AFC9C5" stroke-width="1.25" />
+  </g>
+  <g id="legend">
+    <line x1="45" y1="145" x2="83" y2="145" stroke="#12675E" stroke-width="2.3" />
+    <text x="95" y="150" fill="#324F58" font-size="16">основной поток</text>
+    <line x1="285" y1="145" x2="323" y2="145" stroke="#674991" stroke-width="2.3" stroke-dasharray="5 4" />
+    <text x="335" y="150" fill="#324F58" font-size="16">внешний сервис по настройке</text>
+    <text x="797" y="150" fill="#324F58" font-size="17">Конфигурация для VPS · Docker Compose</text>
+  </g>
+  <g id="frontend">
+    <rect x="44" y="173" width="330" height="193" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
+    <text x="63" y="201" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">КЛИЕНТ В БРАУЗЕРЕ</text>
+    <text x="63" y="237" fill="#162F37" font-size="27" font-weight="700">Мобильная бета</text>
+    <text x="63" y="266" fill="#324F58" font-size="17">/app  ·  PWA на JavaScript</text>
+    <text x="63" y="297" fill="#324F58" font-size="18">Анкета, план, карточки, отзыв.</text>
+    <text x="63" y="327" fill="#324F58" font-size="17">В localStorage хранится ID</text>
+    <text x="63" y="350" fill="#324F58" font-size="17">анонимного профиля семьи.</text>
+  </g>
+  <g id="analytics">
+    <rect x="44" y="395" width="330" height="75" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
+    <text x="63" y="424" fill="#674991" font-size="20" font-weight="700">Яндекс Метрика</text>
+    <text x="63" y="452" fill="#324F58" font-size="17">События по номеру счётчика.</text>
+    <line x1="213" y1="367" x2="213" y2="394" stroke="#674991" stroke-width="2" stroke-dasharray="5 4" />
+    <polygon points="213.0,394.0 217.0,386.0 209.0,386.0" fill="#674991" />
+  </g>
+  <g id="catalog">
+    <rect x="44" y="500" width="330" height="217" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
+    <text x="63" y="530" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">ДАННЫЕ ПРИЛОЖЕНИЯ</text>
+    <text x="63" y="563" fill="#162F37" font-size="23" font-weight="700">Каталог и шаблоны</text>
+    <text x="63" y="592" fill="#324F58" font-size="17">Демокарточки и три цепочки.</text>
+    <line x1="63" y1="609" x2="352" y2="609" stroke="#AFC9C5" stroke-width="1.25" />
+    <text x="63" y="633" fill="#324F58" font-size="16.5">OpenStreetMap по всей Москве</text>
+    <text x="63" y="658" fill="#324F58" font-size="17">→ CSV кандидатов → сверка</text>
+    <text x="63" y="683" fill="#324F58" font-size="17">командой → карточки в JSON.</text>
+    <text x="63" y="705" fill="#12675E" font-size="15">Режим проверенных площадок.</text>
+  </g>
+  <g id="backend">
+    <rect x="442" y="173" width="510" height="544" rx="12" fill="#FBFDFC" stroke="#AFC9C5" stroke-width="1.5" />
+    <rect x="442" y="173" width="510" height="107" rx="12" fill="#183E44" stroke="none" stroke-width="1.5" />
+    <rect x="442" y="263" width="510" height="17" rx="0" fill="#183E44" stroke="none" stroke-width="1.5" />
+    <text x="464" y="201" fill="#C9E9D9" font-size="14" font-weight="700" letter-spacing="1.1">СЕРВЕР ПРИЛОЖЕНИЯ</text>
+    <text x="464" y="237" fill="#FFFFFF" font-size="32" font-weight="700">FastAPI</text>
+    <text x="464" y="266" fill="#DEF0EB" font-size="18">Caddy (HTTPS) → Uvicorn · Python 3.12</text>
+    <line x1="472" y1="316" x2="472" y2="624" stroke="#9CBFB7" stroke-width="2" />
+    <circle cx="472" cy="310" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
+    <text x="492" y="317" fill="#162F37" font-size="21" font-weight="700">Сборка цепочки</text>
+    <text x="492" y="343" fill="#324F58" font-size="17">Ритм и недели задаёт шаблон. Домашние игры</text>
+    <text x="492" y="366" fill="#324F58" font-size="17">подбираются по цели семьи.</text>
+    <circle cx="472" cy="399" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
+    <text x="492" y="406" fill="#162F37" font-size="21" font-weight="700">Допуск площадок</text>
+    <text x="492" y="432" fill="#324F58" font-size="17">Возраст, заданные бюджет и расписание.</text>
+    <text x="492" y="455" fill="#324F58" font-size="17">Для реальных мест — источник и срок сверки.</text>
+    <circle cx="472" cy="489" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
+    <text x="492" y="496" fill="#162F37" font-size="21" font-weight="700">Время в пути</text>
+    <text x="492" y="522" fill="#324F58" font-size="17">От точки семьи или центра района. В пилоте —</text>
+    <text x="492" y="545" fill="#324F58" font-size="17">оценка по расстоянию, затем проверка лимита.</text>
+    <circle cx="472" cy="578" r="5" fill="#FFFFFF" stroke="#12675E" stroke-width="2.5" />
+    <text x="492" y="585" fill="#162F37" font-size="21" font-weight="700">Ранжирование мест</text>
+    <text x="492" y="611" fill="#324F58" font-size="17">По умолчанию — формула. CatBoost требует</text>
+    <text x="492" y="634" fill="#324F58" font-size="17">обучения. В гибриде LLM получает до 10 мест.</text>
+    <rect x="460" y="659" width="472" height="42" rx="6" fill="#DDEFE8" stroke="none" stroke-width="1.5" />
+    <text x="477" y="686" fill="#12675E" font-size="17" font-weight="700">До трёх подходящих мест на один выход</text>
+  </g>
+  <g id="database">
+    <rect x="1022" y="173" width="334" height="241" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
+    <text x="1042" y="201" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">ХРАНИЛИЩЕ</text>
+    <text x="1042" y="236" fill="#162F37" font-size="27" font-weight="700">SQLite</text>
+    <text x="1042" y="263" fill="#324F58" font-size="15" font-family="DejaVu Sans Mono, monospace">/data/vector.db  ·  том app_data</text>
+    <line x1="1042" y1="276" x2="1336" y2="276" stroke="#AFC9C5" stroke-width="1.25" />
+    <text x="1042" y="305" fill="#12675E" font-size="16" font-weight="700" font-family="DejaVu Sans Mono, monospace">users</text>
+    <text x="1129" y="305" fill="#324F58" font-size="14.3">профиль и план в JSON</text>
+    <text x="1042" y="342" fill="#12675E" font-size="16" font-weight="700" font-family="DejaVu Sans Mono, monospace">events</text>
+    <text x="1129" y="342" fill="#324F58" font-size="14.3">отзывы, отметки о шагах</text>
+    <text x="1042" y="379" fill="#12675E" font-size="16" font-weight="700" font-family="DejaVu Sans Mono, monospace">waitlist</text>
+    <text x="1129" y="379" fill="#324F58" font-size="14.3">заявки с лендинга</text>
+    <text x="1042" y="400" fill="#324F58" font-size="14" font-family="DejaVu Sans Mono, monospace">events.user_id → users.id</text>
+  </g>
+  <g id="planned-routing">
+    <rect x="1022" y="439" width="334" height="106" rx="12" fill="#F8F9F7" stroke="#C9D5CE" stroke-width="1.5" />
+    <text x="1042" y="468" fill="#324F58" font-size="21" font-weight="700">Следующий этап</text>
+    <text x="1042" y="496" fill="#324F58" font-size="16">Маршруты по сети улиц.</text>
+    <text x="1042" y="520" fill="#324F58" font-size="16">Для транспорта нужны расписания.</text>
+  </g>
+  <g id="llm">
+    <rect x="1022" y="564" width="334" height="115" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
+    <text x="1042" y="592" fill="#674991" font-size="21" font-weight="700">API языковой модели</text>
+    <text x="1042" y="619" fill="#324F58" font-size="16">GigaChat 2 Lite или другой</text>
+    <text x="1042" y="642" fill="#324F58" font-size="16">провайдер с совместимым API.</text>
+    <text x="1042" y="664" fill="#324F58" font-size="16">Ответ — упорядоченный список ID.</text>
+  </g>
+  <g id="connections">
+    <line x1="376" y1="241" x2="440" y2="241" stroke="#12675E" stroke-width="2" />
+    <polygon points="440.0,241.0 432.0,237.0 432.0,245.0" fill="#12675E" />
+    <polygon points="376.0,241.0 384.0,245.0 384.0,237.0" fill="#12675E" />
+    <text x="387" y="229" fill="#12675E" font-size="14" font-weight="700">HTTPS</text>
+    <text x="386" y="264" fill="#12675E" font-size="14">JSON</text>
+    <line x1="954" y1="242" x2="1020" y2="242" stroke="#12675E" stroke-width="2" />
+    <polygon points="1020.0,242.0 1012.0,238.0 1012.0,246.0" fill="#12675E" />
+    <polygon points="954.0,242.0 962.0,246.0 962.0,238.0" fill="#12675E" />
+    <text x="973" y="228" fill="#12675E" font-size="14" font-weight="700">SQL</text>
+    <line x1="376" y1="575" x2="440" y2="575" stroke="#12675E" stroke-width="2" />
+    <polygon points="440.0,575.0 432.0,571.0 432.0,579.0" fill="#12675E" />
+    <text x="385" y="560" fill="#12675E" font-size="14">JSON</text>
+    <line x1="954" y1="588" x2="1020" y2="588" stroke="#674991" stroke-width="2" stroke-dasharray="5 4" />
+    <polygon points="1020.0,588.0 1012.0,584.0 1012.0,592.0" fill="#674991" />
+    <polygon points="954.0,588.0 962.0,592.0 962.0,584.0" fill="#674991" />
+  </g>
+  <g id="example">
+    <rect x="44" y="744" width="1312" height="203" rx="12" fill="#F8F9F7" stroke="#D3DCD7" stroke-width="1.5" />
+    <text x="65" y="777" fill="#162F37" font-size="24" font-weight="700">Путь одной семьи через API</text>
+    <text x="490" y="777" fill="#324F58" font-size="17">5 лет  ·  Зюзино  ·  цель семьи — любознательность  ·  демокаталог</text>
+    <line x1="65" y1="794" x2="1335" y2="794" stroke="#C9D5CE" stroke-width="1.25" />
+    <text x="65" y="826" fill="#162F37" font-size="20" font-weight="700">Создать профиль</text>
+    <text x="65" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">POST /api/users</text>
+    <text x="65" y="887" fill="#324F58" font-size="15.5">Три ответа сохраняются</text>
+    <text x="65" y="911" fill="#324F58" font-size="15.5">в users. Браузер получает ID.</text>
+    <text x="390" y="826" fill="#162F37" font-size="20" font-weight="700">Выбрать цепочку</text>
+    <text x="390" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">GET …/chains  ·  POST …/chain</text>
+    <text x="390" y="887" fill="#324F58" font-size="15.5">Семья выбирает «Дом + выходные».</text>
+    <text x="390" y="911" fill="#324F58" font-size="15.5">Сервер сохраняет план на 4 недели.</text>
+    <text x="723" y="826" fill="#162F37" font-size="20" font-weight="700">Открыть план</text>
+    <text x="723" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">GET …/plan</text>
+    <text x="723" y="887" fill="#324F58" font-size="15.5">В первом выходе три варианта.</text>
+    <text x="723" y="911" fill="#324F58" font-size="15.5">Семья выбирает музей (демо).</text>
+    <text x="1039" y="826" fill="#162F37" font-size="20" font-weight="700">Отметить результат</text>
+    <text x="1039" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">POST …/feedback  ·  …/steps/done</text>
+    <text x="1039" y="887" fill="#324F58" font-size="15.5">В events записываются оценка</text>
+    <text x="1039" y="911" fill="#324F58" font-size="15.5">и выполнение. План обновляется.</text>
+    <line x1="357" y1="820" x2="374" y2="820" stroke="#12675E" stroke-width="2" />
+    <polygon points="374.0,820.0 366.0,816.0 366.0,824.0" fill="#12675E" />
+    <line x1="689" y1="820" x2="706" y2="820" stroke="#12675E" stroke-width="2" />
+    <polygon points="706.0,820.0 698.0,816.0 698.0,824.0" fill="#12675E" />
+    <line x1="1006" y1="820" x2="1023" y2="820" stroke="#12675E" stroke-width="2" />
+    <polygon points="1023.0,820.0 1015.0,816.0 1015.0,824.0" fill="#12675E" />
+    <text x="65" y="932" fill="#324F58" font-size="14">… в путях API обозначает /api/users/{uid}.</text>
+  </g>
+  <text x="45" y="974" fill="#536969" font-size="14">Файлы проекта   app/main.py, app/db.py, vector/chains.py, vector/filters.py, vector/routing.py, vector/pipeline.py, compose.yaml</text>
+</svg>

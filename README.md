@@ -11,7 +11,7 @@
 | Каталог карточек | `data/catalog.json` | **демо** (заменяется проверенными карточками) |
 | База мест по всей Москве | [CSV и инструкция по обновлению](data/candidates/README.md) | кандидаты OSM для проверки командой |
 | Подбор по проверенным источникам | [Контрольный пример с Дарвиновским музеем](docs/verified-venues.md) | режим `VENUE_CATALOG=reviewed` |
-| Дорога до площадки | [Настройка расчёта](docs/deploy.md#дорога-до-места) | Яндекс Матрица расстояний по ключу или автономная оценка |
+| Дорога до площадки | [Настройка расчёта](docs/deploy.md#дорога-до-места) | в пилоте используется локальная оценка времени от выбранной точки или центра района |
 | Бенчмарк formula / CatBoost / LLM / hybrid | `bench/` | стенд готов; ждёт разметки и API-ключа |
 | Техстоимость для юнит-экономики | `bench/results/cost.md` | посчитано (оценка) |
 
@@ -31,25 +31,9 @@ uvicorn app.main:app --reload
 
 ## Как устроено
 
-```
-Родитель (телефон)
-   │  3 вопроса: возраст · район · какое качество развивать
-   ▼
-FastAPI (app/main.py) ──► SQLite (users, events, waitlist)
-   │
-   ▼
-vector/chains.py   — 3 шаблона цепочек (data/chains.json): ритм × длительность
-   │  для каждого «выхода» в цепочке:
-   ▼
-vector/filters.py  — жёсткие фильтры КОДОМ: возраст, бюджет, день, время, расстояние
-   ▼
-vector/rankers/*   — ранжирование оставшихся: formula (по умолчанию) | catboost | llm | hybrid
-   ▼
-vector/pipeline.py — top-3 + «почему подходит» из фактов карточки (trust layer)
-```
+[Архитектурная схема в PDF, один лист A4](docs/architecture-overview.pdf) · [Пояснения и пример пути семьи через API](docs/architecture.md)
 
-Подробно, простыми словами: [docs/architecture.md](docs/architecture.md).
-Бенчмарк и разметка: [bench/README.md](bench/README.md). Деплой: [docs/deploy.md](docs/deploy.md).
+[Бенчмарк и разметка](bench/README.md) · [Размещение на сервере](docs/deploy.md)
 
 ## Принципы MVP
 

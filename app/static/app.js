@@ -111,7 +111,7 @@
       '<p class="muted small">День и время учитываются для разовых выходов. Расписание кружка уточняется отдельно.</p>' +
       '<label>Точка отправления (необязательно)<input name="route_origin" placeholder="Широта, долгота"></label>' +
       '<p class="small muted">Можно вставить координаты ближайшего метро из карты. Пустое поле означает центр района.' +
-      ' В режиме Яндекс Карт выбранная точка передаётся Яндексу.</p>' +
+      (plan.routing_provider === "yandex" ? ' В режиме Яндекс Карт выбранная точка передаётся Яндексу.' : '') + '</p>' +
       (navigator.geolocation ? '<button type="button" class="back" id="locate">Подставить моё местоположение</button>' : '') +
       '<label>Как добираться<select name="transport"><option value="">По умолчанию — общественный транспорт</option>' +
       Object.keys(transportNames).map(function (k) { return '<option value="' + k + '">' + transportNames[k] + '</option>'; }).join("") + '</select></label>' +
