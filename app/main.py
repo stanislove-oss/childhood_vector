@@ -26,7 +26,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
 
 from vector import chains
-from vector.catalog import DATA, load_app_cards as load_cards, reviewed_venue_mode
+from vector.catalog import DATA, load_app_cards as load_cards, reviewed_revision, reviewed_venue_mode
 from vector.geo import DISTRICTS
 from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
@@ -324,19 +324,20 @@ def plan(uid: str):
         done = _done_steps(uid, c)
     if not row["chain_id"]:
         raise HTTPException(409, "цепочка ещё не выбрана")
+    cards = list(load_cards())
     if row["plan"]:
         p = json.loads(row["plan"])
-        if chains.routes_need_refresh(p, done):
+        if chains.routes_need_refresh(p, done) or p.get("reviewed_revision") != reviewed_revision(cards):
             _refresh_saved_plan(uid)
             return plan(uid)
     else:  # пользователь из старой версии без сохранённого плана
-        p = chains.build_plan(_family(row), list(load_cards()), row["chain_id"])
+        p = chains.build_plan(_family(row), cards, row["chain_id"])
         with db.conn() as c:
             saved = c.execute("UPDATE users SET plan=? WHERE id=? AND plan IS ? AND chain_id=? AND profile=?",
                               (json.dumps(p, ensure_ascii=False), uid, row["plan"], row["chain_id"], row["profile"]))
         if not saved.rowcount:
             return plan(uid)
-    chains.check_saved_options(p, _family(row), list(load_cards()), done, reviewed_venue_mode())
+    chains.check_saved_options(p, _family(row), cards, done, reviewed_venue_mode())
     for wk in p["weeks"]:
         for s in wk["steps"]:
             s["done"] = s["id"] in done
@@ -351,7 +352,7 @@ def plan(uid: str):
     return p
 
 
-def _selectable_step(uid: str, step_id: str, card_id: str) -> dict:
+def _selectable_step(uid: str, step_id: str, card_id: str, review_version: str | None = None) -> dict:
     p = plan(uid)
     for wk in p["weeks"]:
         for step in wk["steps"]:
@@ -363,8 +364,12 @@ def _selectable_step(uid: str, step_id: str, card_id: str) -> dict:
             elif step["kind"] == "home":
                 if card_id == step["card_id"]:
                     return step
-            elif any(o["card_id"] == card_id for o in step["options"]):
-                return step
+            else:
+                for option in step["options"]:
+                    if option["card_id"] == card_id:
+                        if review_version is not None and review_version != option.get("review_version"):
+                            raise HTTPException(409, "Условия посещения изменились. Откройте обновлённый план.")
+                        return step
     raise HTTPException(409, "Вариант больше недоступен. Откройте обновлённый план.")
 
 
@@ -372,6 +377,7 @@ class StepDoneIn(BaseModel):
     step_id: str
     card_id: str
     liked: bool | None = None
+    review_version: str | None = None
 
 
 def _complete_home(uid: str, data: StepDoneIn) -> dict:
@@ -385,7 +391,7 @@ def _complete_home(uid: str, data: StepDoneIn) -> dict:
         done = _done_steps(uid, c)
         if data.step_id in done:
             return {"ok": True}
-        payload = data.model_dump()
+        payload = data.model_dump(exclude={"review_version"})
         if data.liked is False:
             change = chains.adapt_next_home(saved, _family(row), list(load_cards()), data.step_id, done)
             if change:
@@ -397,12 +403,12 @@ def _complete_home(uid: str, data: StepDoneIn) -> dict:
 
 @app.post("/api/users/{uid}/steps/done")
 def step_done(uid: str, data: StepDoneIn):
-    step = _selectable_step(uid, data.step_id, data.card_id)
+    step = _selectable_step(uid, data.step_id, data.card_id, data.review_version)
     if step["done"]:
         return {"ok": True}
     if step["kind"] == "home":
         return _complete_home(uid, data)
-    payload = data.model_dump()
+    payload = data.model_dump(exclude={"review_version"})
     chosen = next(o for o in step["options"] if o["card_id"] == data.card_id)
     if not chosen["is_demo"]:
         payload["chosen_option"] = chosen
@@ -413,6 +419,7 @@ def step_done(uid: str, data: StepDoneIn):
 
 class FeedbackIn(BaseModel):
     step_id: str | None = None
+    review_version: str | None = None
     ratings: dict[str, int] = Field(default_factory=dict)  # card_id -> 1..5 (насколько подходит)
     chosen: str | None = None  # card_id или "none"
     skills_useful: int | None = Field(default=None, ge=1, le=5)
@@ -423,8 +430,8 @@ class FeedbackIn(BaseModel):
 def feedback(uid: str, data: FeedbackIn):
     _get_user(uid)
     if data.step_id and data.chosen and data.chosen != "none":
-        _selectable_step(uid, data.step_id, data.chosen)
-    db.log(uid, "feedback", data.model_dump())
+        _selectable_step(uid, data.step_id, data.chosen, data.review_version)
+    db.log(uid, "feedback", data.model_dump(exclude={"review_version"}))
     return {"ok": True}
 
 

@@ -258,6 +258,7 @@
     if (s.done || !s.options.length) {
       var message = s.done ? chosenLabel(s) : (s.routes_unknown ?
         "Для части мест не удалось подтвердить время в пути по Яндекс Картам. Попробуйте открыть план позже." :
+        plan.reviewed_revision ? "Пока нет подтверждённого варианта на эту неделю с вашими условиями." :
         "Для этой недели и вашего профиля пока нет доступного варианта.");
       h('<button class="back" id="b">← к плану</button><h2>' +
         (s.kind === "club" ? "Пробное занятие в кружке" : "Куда сходить") + '</h2><p>' + message + '</p>' +
@@ -282,8 +283,11 @@
           '</p><ul class="reasons">' + o.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
           '<div class="why">' + esc(o.why) + "</div>" +
           (o.is_demo ? "" : '<p>' + esc(o.address) + (o.osm_id ? ' · <a href="https://www.openstreetmap.org/' +
-            esc(o.osm_id) + '">© OpenStreetMap contributors</a>' : '') + ' · ' + esc(o.visit_days) + ', начало с ' +
-            esc(o.time_from) + ' до ' + esc(o.time_to) + '</p><p class="small"><a href="' + esc(o.source_url) + '">Описание у организатора</a> · ' +
+            esc(o.osm_id) + '">© OpenStreetMap contributors</a>' : '') + ' · ' +
+            (o.event_date ? 'Сеанс ' + esc(o.event_date.split("-").reverse().join(".")) + ' в ' + esc(o.time_from) +
+              ' (МСК). Наличие билетов уточните у организатора.' :
+              esc(o.visit_days) + ', начало с ' + esc(o.time_from) + ' до ' + esc(o.time_to)) +
+            '</p><p class="small"><a href="' + esc(o.source_url) + '">Описание у организатора</a> · ' +
             '<a href="' + esc(o.terms_url) + '">Цены и часы работы</a></p><p class="small muted">Проверено ' +
             esc(o.verified_at) + '. Карточка действует до ' + esc(o.valid_until) + ' включительно.</p>') +
           '<p class="small muted">Насколько подходит вашей ситуации?</p>' + stars("rate", o.card_id) +
@@ -306,14 +310,16 @@
       document.getElementById("send").disabled = false;
     });
     on("#send", "click", function () {
+      var selected = s.options.find(function (o) { return o.card_id === fb.chosen; });
+      fb.review_version = selected && selected.review_version;
       fb.step_id = s.id; fb.comment = document.getElementById("cm").value || null;
       api("POST", "/api/users/" + uid + "/feedback", fb).then(function () {
         g("feedback_sent", { chosen: fb.chosen === "none" ? "none" : "option" });
         if (fb.chosen && fb.chosen !== "none")
-          return api("POST", "/api/users/" + uid + "/steps/done", { step_id: s.id, card_id: fb.chosen });
+          return api("POST", "/api/users/" + uid + "/steps/done", { step_id: s.id, card_id: fb.chosen, review_version: fb.review_version });
       }).then(planScreen).catch(function (r) {
         if (r.status === 409) {
-          alert("Этот вариант больше недоступен. План обновлён.");
+          alert("Условия посещения изменились. Проверьте обновлённый план.");
           return planScreen();
         }
         alert("Не удалось сохранить ответ. Попробуйте ещё раз.");

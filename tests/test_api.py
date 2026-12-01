@@ -115,22 +115,23 @@ def test_micro_answer_refreshes_only_unfinished_steps(client):
 @pytest.fixture()
 def reviewed_catalog(monkeypatch, tmp_path):
     import json
-    from datetime import date
+    from datetime import datetime
+    from pathlib import Path
     from vector import catalog, filters
 
     monkeypatch.setenv("VENUE_CATALOG", "reviewed")
-    source = catalog.DATA / "reviewed_venues.json"
-    path = tmp_path / source.name
+    source = Path(__file__).parent / "fixtures" / "reviewed_november.json"
+    path = tmp_path / "reviewed_venues.json"
     path.write_bytes(source.read_bytes())
     # Демо-каталог домашних занятий загружается из того же каталога.
     (tmp_path / "catalog.json").write_bytes((catalog.DATA / "catalog.json").read_bytes())
     monkeypatch.setattr(catalog, "DATA", tmp_path)
-    monkeypatch.setattr(filters, "moscow_today", lambda: date(2026, 11, 24))
+    monkeypatch.setattr(filters, "moscow_now", lambda: datetime(2026, 11, 24, 9))
     return path, json.loads(path.read_text())["cards"][0]
 
 
 def test_reviewed_museum_visit_then_expiry(client, reviewed_catalog, monkeypatch):
-    from datetime import date
+    from datetime import datetime
     from vector import filters
 
     _, card = reviewed_catalog
@@ -144,7 +145,7 @@ def test_reviewed_museum_visit_then_expiry(client, reviewed_catalog, monkeypatch
     action = {"step_id": step["id"], "card_id": card["id"]}
     assert client.post(f"/api/users/{completed_uid}/steps/done", json=action).status_code == 200
 
-    monkeypatch.setattr(filters, "moscow_today", lambda: date(2026, 12, 1))
+    monkeypatch.setattr(filters, "moscow_now", lambda: datetime(2026, 12, 1, 9))
     assert all(not s["options"] for s in _place_steps(client.get(f"/api/users/{uid}/plan").json()))
     assert client.post(f"/api/users/{uid}/steps/done", json=action).status_code == 409
     response = client.post(f"/api/users/{uid}/feedback", json={"step_id": step["id"], "chosen": card["id"]})
@@ -418,3 +419,106 @@ def test_unavailable_matrix_recovers_on_next_due_read(client, reviewed_catalog, 
         c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(stored), uid))
     restored = _place_steps(client.get(url).json())[0]
     assert not restored["routes_unknown"] and restored["options"][0]["travel_min"] == 20
+
+
+def test_session_date_and_start_apply_to_new_and_saved_plans(client, reviewed_catalog, monkeypatch):
+    import json
+    from datetime import datetime
+    from vector import filters
+
+    path, card = reviewed_catalog
+    card.update(schedule_type="session", event_date="2026-11-28", days=[5], time_from="10:15", time_to="10:15",
+                valid_until="2026-12-20")
+    path.write_text(json.dumps({"cards": [card]}))
+    uid = _start(client)
+    url = f"/api/users/{uid}"
+    slots = _place_steps(client.get(url + "/plan").json())
+    assert slots[0]["options"][0]["event_date"] == "2026-11-28"
+    assert not any(s["options"] for s in slots[1:])
+    action = {"step_id": slots[0]["id"], "card_id": card["id"]}
+    before = datetime(2026, 11, 28, 10, 14, 59)
+    monkeypatch.setattr(filters, "moscow_now", lambda: before)
+    assert _place_steps(client.get(url + "/plan").json())[0]["options"]
+    monkeypatch.setattr(filters, "moscow_now", lambda: before.replace(minute=15, second=0))
+    for key in (uid, _start(client)):
+        assert not any(s["options"] for s in _place_steps(client.get(f"/api/users/{key}/plan").json()))
+    assert client.post(url + "/steps/done", json=action).status_code == 409
+
+
+@pytest.mark.parametrize("change", [{"review_status": "pending"}, {"review_status": "withdrawn"},
+                                    {"schedule_type": "session"}, {"event_date": "2026-11-28"}])
+def test_unconfirmed_or_incomplete_session_disappears(client, reviewed_catalog, change):
+    import json
+
+    path, card = reviewed_catalog
+    uid = _start(client)
+    card.update(change)
+    path.write_text(json.dumps({"cards": [card]}))
+    assert client.get(f"/api/users/{uid}/plan").json()["counts"]["place"] == 0
+    assert client.post(f"/api/users/{uid}/feedback", json={"step_id": "w1p1", "chosen": card["id"]}).status_code == 409
+
+
+def test_changed_conditions_require_new_choice_in_beta(client, reviewed_catalog):
+    import json
+
+    path, card = reviewed_catalog
+    url = f"/api/users/{_start(client)}"
+    def option():
+        return _place_steps(client.get(url + "/plan").json())[0]["options"][0]
+
+    version = option()["review_version"]
+    card["price_rub"] += 150
+    path.write_text(json.dumps({"cards": [card]}))
+    latest = option()
+    assert latest["price_rub"] == 750 and latest["review_version"] != version
+    action = {"step_id": "w1p1", "review_version": version}
+    assert client.post(url + "/feedback", json={**action, "chosen": card["id"]}).status_code == 409
+    assert client.post(url + "/steps/done", json={**action, "card_id": card["id"]}).status_code == 409
+    action["review_version"] = latest["review_version"]
+    assert client.post(url + "/steps/done", json={**action, "card_id": card["id"]}).is_success
+    card["review_status"] = "withdrawn"
+    path.write_text(json.dumps({"cards": [card]}))
+    assert option()["price_rub"] == 750
+
+
+def test_source_hold_blocks_pending_choices_until_editor_releases_them(client, reviewed_catalog, monkeypatch):
+    import json
+    from datetime import datetime
+    import httpx
+    from scripts.review_venues import main, report
+
+    path, card = reviewed_catalog
+    monkeypatch.setenv("DB_PATH", str(path.parent / "pilot.db"))
+    url = f"/api/users/{_start(client)}"
+    frozen = f"/api/users/{_start(client)}"
+    action = {"step_id": "w1p1", "card_id": card["id"]}
+    assert client.post(frozen + "/steps/done", json=action).is_success
+    card["source_checks"] = {"source_url": ["программа"], "terms_url": ["600 ₽"]}
+    path.write_text(json.dumps({"cards": [card]}))
+    page = "<p>программа</p><del>600 ₽</del>"
+    transport = httpx.MockTransport(lambda req: httpx.Response(200, text=page))
+    with httpx.Client(transport=transport) as web:
+        at = datetime(2026, 11, 24, 12)
+        assert report([card], at, web, hold=True) == 1
+        assert client.get(url + "/plan").json()["counts"]["place"] == 0
+        assert client.post(url + "/steps/done", json=action).status_code == 409
+        created_during_hold = f"/api/users/{_start(client)}/plan"
+        assert client.get(created_during_hold).json()["counts"]["place"] == 0
+        assert _place_steps(client.get(frozen + "/plan").json())[0]["options"][0]["price_rub"] == 600
+        page = "<p>программа</p><p>600&nbsp;₽</p>"
+        assert report([card], at, web, hold=True) == 1  # автоматическая проверка не возвращает карточку
+        assert main(["--catalog", str(path), "--release", card["id"]]) == 0
+        assert report([card], at, web, hold=True) == 0
+        assert client.get(url + "/plan").json()["counts"]["place"] == 1
+        assert client.get(created_during_hold).json()["counts"]["place"] == 1
+
+
+@pytest.mark.parametrize("contents", ["{", '{"cards": {}}', "duplicate"])
+def test_broken_catalog_keeps_home_steps_available(client, reviewed_catalog, contents):
+    import json
+
+    path, card = reviewed_catalog
+    uid = _start(client)
+    path.write_text(json.dumps({"cards": [card, card]}) if contents == "duplicate" else contents)
+    plan = client.get(f"/api/users/{uid}/plan").json()
+    assert plan["counts"]["place"] == 0 and plan["counts"]["home"] > 0

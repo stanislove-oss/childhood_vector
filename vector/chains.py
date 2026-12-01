@@ -6,13 +6,14 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import time
 from datetime import date, timedelta
 from functools import lru_cache
 
 from . import filters
-from .catalog import DATA
+from .catalog import DATA, reviewed_revision
 from .pipeline import reasons, recommend
 from .rankers import Ranker
 from .routing import UNKNOWN_ROUTE, RouteTimes, routing_provider
@@ -66,10 +67,18 @@ def _options(rec, provider: str) -> list[dict]:
 
 
 def _review_details(card: Card) -> dict:
+    # Дата очередной сверки может меняться без изменения условий для родителя.
+    terms = card.model_dump(mode="json", include={
+        "id", "title", "address", "lat", "lon", "age_min", "age_max", "price_rub", "price_basis",
+        "days", "time_from", "time_to", "duration_min", "schedule_type", "event_date", "source_url", "terms_url",
+    })
+    version = hashlib.sha256(json.dumps(terms, sort_keys=True).encode()).hexdigest()
     return {
+        "review_version": version,
         "source_url": card.source_url, "terms_url": card.terms_url,
         "verified_at": card.verified_at, "valid_until": card.valid_until,
         "price_basis": card.price_basis, "osm_id": card.osm_id,
+        "event_date": card.event_date.isoformat() if card.event_date else None,
         "visit_days": ", ".join(DAYS_RU[d] for d in card.days),
         "time_from": card.time_from, "time_to": card.time_to,
     }
@@ -110,6 +119,7 @@ def build_plan(fam: Family, cards: list[Card], chain_id: str, ranker: Ranker | N
     counts = {k: sum(s["kind"] == k for s in available) for k in ("home", "place", "club")}
     return {
         "starts_on": starts_on.isoformat(),
+        "reviewed_revision": reviewed_revision(cards),
         "routing_provider": routes.provider, "routing_checked_at": int(time.time()),
         "chain_id": t["id"],
         "title": t["title"],
@@ -189,7 +199,7 @@ def refresh_plan(plan: dict, fam: Family, cards: list[Card], done: dict[str, str
             s["routes_unknown"] = rec.rejected.get(UNKNOWN_ROUTE, 0)
             if s["options"]:
                 used.add(s["options"][0]["card_id"])
-    plan.update(routing_provider=routes.provider, routing_checked_at=int(time.time()))
+    plan.update(routing_provider=routes.provider, routing_checked_at=int(time.time()), reviewed_revision=reviewed_revision(cards))
     return plan
 
 

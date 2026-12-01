@@ -10,6 +10,15 @@ services:
     volumes:
       - app_data:/data
       - ./models:/srv/models:ro
+  venue-review:
+    profiles: [reviewed]
+    build: .
+    restart: unless-stopped
+    environment:
+      DB_PATH: /data/vector.db
+    volumes:
+      - app_data:/data
+    command: ["sh", "-c", "while :; do python -m scripts.review_venues --hold-on-error; sleep 21600; done"]
   web:
     image: caddy:2-alpine
     environment:

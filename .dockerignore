@@ -10,3 +10,4 @@ bench/labeling/filled
 models/
 .pytest_cache/
 catboost_info/
+venue-holds/
