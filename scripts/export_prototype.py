@@ -11,8 +11,10 @@ def embedded(name: str, mime: str) -> str:
     return f"data:{mime};base64,{data}"
 
 
-def export(target: Path) -> None:
+def export(target: Path, *, offline: bool = True) -> None:
     html = (PROTOTYPE / "index.html").read_text()
+    if offline:
+        html = html.replace("<head>", '<head><meta name="local-copy" content="offline">')
     css = (PROTOTYPE / "guide.css").read_text().replace("./nunito.ttf", embedded("nunito.ttf", "font/ttf"))
     html = html.replace('<link rel="stylesheet" href="./guide.css">', f"<style>{css}</style>")
     scripts = []

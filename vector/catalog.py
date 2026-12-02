@@ -27,7 +27,7 @@ def by_id(cards) -> dict[str, Card]:
 
 
 def reviewed_venue_mode() -> bool:
-    mode = os.getenv("VENUE_CATALOG", "demo")
+    mode = os.getenv("VENUE_CATALOG", "reviewed")
     if mode not in ("reviewed", "demo"):
         raise ValueError(f"Неизвестный VENUE_CATALOG={mode}")
     return mode == "reviewed"
@@ -76,6 +76,10 @@ def venue_is_held(card_id: str) -> bool:
 def load_app_cards() -> tuple[Card, ...]:
     if not reviewed_venue_mode():
         return load_cards()
+    return load_reviewed_cards()
+
+
+def load_reviewed_cards() -> tuple[Card, ...]:
     homes = tuple(c for c in load_cards() if c.kind == "home")
     venues = []
     try:

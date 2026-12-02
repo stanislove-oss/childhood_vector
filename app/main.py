@@ -19,7 +19,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -31,7 +31,7 @@ from vector.geo import DISTRICTS
 from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
 
-from . import db
+from . import accounts, db
 from .outing import OutingPreferences, outing_details, update_preferences
 
 ROOT = Path(__file__).resolve().parent
@@ -44,7 +44,8 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan, dependencies=[Depends(accounts.guard_beta)])
+app.include_router(accounts.router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.mount("/prototype", StaticFiles(directory=ROOT / "static" / "prototype", html=True), name="prototype")
 templates = Jinja2Templates(directory=ROOT / "templates")
@@ -165,15 +166,21 @@ def _family(row) -> Family:
 
 
 @app.post("/api/users")
-def create_user(data: OnboardingIn):
+def create_user(data: OnboardingIn, request: Request):
     if data.goal_quality not in QUALITIES:
         raise HTTPException(422, "unknown quality")
     if data.district not in DISTRICTS:
         raise HTTPException(422, "unknown district")
     fam = Family(**data.model_dump())
-    uid = uuid.uuid4().hex[:12]
+    uid = uuid.uuid4().hex
     now = time.time()
     with db.conn() as c:
+        c.execute("BEGIN IMMEDIATE")
+        account = accounts.current(c, request)
+        if account and account["guide_uid"]:
+            return {"user_id": account["guide_uid"]}
+        if account:
+            c.execute("UPDATE family_accounts SET guide_uid=? WHERE id=?", (uid, account["id"]))
         c.execute("INSERT INTO users(id,profile,created_at,last_seen) VALUES (?,?,?,?)",
                   (uid, fam.model_dump_json(), now, now))
     db.log(uid, "onboarding_done", data.model_dump())

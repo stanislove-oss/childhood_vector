@@ -9,6 +9,7 @@
   var uid = null;
   try { uid = localStorage.getItem(KEY); } catch (e) {}
   var plan = null;
+  var signedIn = false;
 
   function api(method, url, body) {
     return fetch(url, {
@@ -37,7 +38,7 @@
           answers[q.id] = q.options[+this.dataset.k].value;
           if (++i < qs.length) return show();
           api("POST", "/api/users", answers).then(function (r) {
-            uid = r.user_id; try { localStorage.setItem(KEY, uid); } catch (e) {}
+            uid = r.user_id; if (!signedIn) { try { localStorage.setItem(KEY, uid); } catch (e) {} }
             g("onboarding_done", answers); chainsScreen();
           });
         });
@@ -192,7 +193,7 @@
           }).join("");
         }).join("") +
         '<p class="small muted" style="margin-top:24px">' + esc(p.result) + "</p>" +
-        '<button class="back" id="restart">Начать заново</button>');
+        (signedIn ? '<a href="/prototype/#profile">Семейный кабинет</a>' : '<button class="back" id="restart">Начать заново</button>'));
       on("#edit-outing", "click", editOuting);
       on(".step", "click", function () { stepScreen(this.dataset.id); });
       on("#restart", "click", function () { if (confirm("Сбросить профиль и начать заново?")) reset(); });
@@ -282,7 +283,9 @@
         return '<div class="card" style="margin-bottom:12px"><h3>' + (i + 1) + ". " + esc(o.title) + "</h3><p>" + esc(o.description) +
           '</p><ul class="reasons">' + o.reasons.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("") + "</ul>" +
           '<div class="why">' + esc(o.why) + "</div>" +
-          (o.is_demo ? "" : '<p>' + esc(o.address) + (o.osm_id ? ' · <a href="https://www.openstreetmap.org/' +
+          (o.is_demo ? "" : '<p>' + esc(o.address) + (Number.isFinite(o.lat) && Number.isFinite(o.lon) ?
+            ' · <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
+            o.lat + ',' + o.lon + '">Построить маршрут</a>' : '') + (o.arrival ? '<br>' + esc(o.arrival) : '') + (o.osm_id ? ' · <a href="https://www.openstreetmap.org/' +
             esc(o.osm_id) + '">© OpenStreetMap contributors</a>' : '') + ' · ' +
             (o.event_date ? 'Сеанс ' + esc(o.event_date.split("-").reverse().join(".")) + ' в ' + esc(o.time_from) +
               ' (МСК). Наличие билетов уточните у организатора.' :
@@ -343,15 +346,20 @@
   }
 
   function reset() {
+    if (signedIn) { h('<p>Не удалось открыть семейный план.</p><a href="/app">Повторить</a> · <a href="/prototype/?from=beta#login">Войти в аккаунт</a>'); return; }
     try { localStorage.removeItem(KEY); } catch (e) {}
     uid = null; onboarding();
   }
 
   // ---------------- старт
-  if (!uid) return onboarding();
-  api("POST", "/api/users/" + uid + "/visit").then(function (v) {
-    var next = v.chain_id ? planScreen : chainsScreen;
-    next();
-    if (v.micro_question && v.visits >= 2) micro(v.micro_question, next);
-  }).catch(reset);
+  api("GET", "/api/family/session").then(function (account) {
+    signedIn = Boolean(account.owner);
+    if (signedIn) uid = account.beta_uid;
+    if (!uid) return onboarding();
+    return api("POST", "/api/users/" + uid + "/visit").then(function (v) {
+      var next = v.chain_id ? planScreen : chainsScreen;
+      next();
+      if (v.micro_question && v.visits >= 2) micro(v.micro_question, next);
+    }).catch(reset);
+  }).catch(function () { h('<p>Не удалось загрузить профиль.</p><a href="/app">Повторить</a>'); });
 })();

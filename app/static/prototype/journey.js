@@ -67,9 +67,144 @@
   }
   let state = sampleMode ? sample : personal;
   let storageOK = true;
+  const online =
+    ["http:", "https:"].includes(location.protocol) && !document.querySelector('meta[name="local-copy"]');
+  const guest = personal;
+  let provider = "offline",
+    owner = null,
+    revision = 0,
+    connected = false,
+    authError = "";
+  let writes = Promise.resolve(),
+    syncFailed = false,
+    saving = 0;
+  const signInUrl = "/signin-with-chatgpt?return_to=%2F",
+    signOutUrl = "/signout-with-chatgpt?return_to=%2F";
+  async function api(path, method = "GET", body) {
+    const result = await fetch("/api/family/" + path, {
+      method,
+      credentials: "same-origin",
+      cache: "no-store",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await result.json();
+    if (!result.ok)
+      throw new Error(typeof data.detail === "string" ? data.detail : "Проверьте введённые данные.");
+    return data;
+  }
+  function synced(data) {
+    provider = data.provider;
+    owner = data.owner;
+    revision = data.revision;
+    connected = Boolean(owner && data.plan);
+    personal = connected ? Object.assign(fresh(), data.plan) : guest;
+    if (!sampleMode) state = personal;
+    syncFailed = false;
+    authError = "";
+  }
+  async function init() {
+    if (online) {
+      try {
+        synced(await api("session"));
+      } catch {
+        provider = "unavailable";
+        authError = "Нет связи с сервером кабинета.";
+      }
+    }
+    render();
+  }
+  function queueSave() {
+    if (syncFailed) return;
+    const payload = JSON.stringify(personal),
+      who = owner;
+    saving++;
+    writes = writes
+      .then(async () => {
+        if (syncFailed || who !== owner) return;
+        const r = await api("plan", "PUT", { owner: who, revision, plan: JSON.parse(payload) });
+        revision = r.revision;
+      })
+      .catch((err) => {
+        syncFailed = true;
+        authError = err.message + " Изменения не сохранены. Загрузите актуальную версию плана.";
+      })
+      .finally(() => {
+        saving--;
+        status();
+      });
+    status();
+  }
+  function status() {
+    const box = document.querySelector("#account-status");
+    if (!box) return;
+    box.textContent =
+      authError ||
+      (connected && !sampleMode ? (saving ? "Сохраняем изменения…" : "План сохранён в аккаунте") : "");
+    if (syncFailed || provider === "unavailable") {
+      const a = document.createElement("button");
+      a.className = "quiet";
+      a.textContent = "Загрузить с сервера";
+      a.onclick = () => location.reload();
+      box.append(" ", a);
+    }
+  }
+  function authScreen(login) {
+    if (provider === "unavailable")
+      return sheet(
+        "Семейный кабинет",
+        "Сервер недоступен",
+        '<p class="lead">Проверьте подключение и попробуйте ещё раз.</p>',
+        back("start", "Главная"),
+      );
+    if (provider === "chatgpt" && !owner)
+      return sheet(
+        "Семейный кабинет",
+        "Вход в семейный план",
+        '<p class="lead">Войдите через ChatGPT, чтобы открыть свой план на другом устройстве.</p><a class="btn" target="_top" href="' +
+          signInUrl +
+          '">Войти через ChatGPT</a>',
+        back("start", "Главная"),
+      );
+    const password = provider === "password";
+    return sheet(
+      "Семейный кабинет",
+      login ? "Войти в аккаунт" : "Создать аккаунт семьи",
+      '<p class="lead">План и отметки будут доступны при следующем входе с телефона или компьютера.</p>' +
+        '<form class="panel form narrow" id="auth-form" data-login="' +
+        login +
+        '">' +
+        (!login
+          ? '<label>Название семьи<input autocomplete="off" maxlength="48" name="name" value="' +
+            esc(guest.name) +
+            '" required></label>'
+          : "") +
+        (password
+          ? '<label>Электронная почта<input name="email" type="email" maxlength="254" autocomplete="username" required></label>' +
+            '<label>Пароль<input name="password" type="password" maxlength="200" minlength="' +
+            (login ? 1 : 10) +
+            '" autocomplete="' +
+            (login ? "current-password" : "new-password") +
+            '" required></label>' +
+            (!login ? '<p class="helper">Не менее 10 символов.</p>' : "")
+          : "<p>Профиль будет привязан к вашему входу через ChatGPT.</p>") +
+        (!login && guest.name
+          ? '<label><input type="checkbox" name="import">Перенести мой локальный план и отметки</label>'
+          : "") +
+        '<button class="btn">' +
+        (login ? "Войти" : "Зарегистрироваться") +
+        '</button><span role="alert"></span></form>' +
+        (password
+          ? link(login ? "register" : "login", login ? "Создать аккаунт" : "Уже есть аккаунт? Войти", "quiet")
+          : ""),
+      back("start", "Главная"),
+    );
+  }
+
   function save() {
     try {
       if (sampleMode) sessionStorage.setItem(key + "-example", JSON.stringify(state));
+      else if (connected) queueSave();
       else localStorage.setItem(key, JSON.stringify(state));
       sessionStorage.setItem(key + "-mode", JSON.stringify(sampleMode));
     } catch {
@@ -99,6 +234,7 @@
     const homes = catalog.home[`${a.child_age}/${a.goal_quality}`];
     let homeIndex = 0;
     state.rhythm = id;
+    state.startsOn = moscowClock().day;
     state.weeks = [];
     state.done = {};
     state.chosen = {};
@@ -113,6 +249,81 @@
       state.weeks.push(slots);
     }
     save();
+  }
+  function moscowClock() {
+    const parts = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "Europe/Moscow",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(new Date());
+    const v = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return { day: `${v.year}-${v.month}-${v.day}`, time: `${v.hour}:${v.minute}` };
+  }
+  function availableThisWeek(c, slot) {
+    const clock = moscowClock();
+    const w = Number(slot.id.match(/^w(\d+)/)[1]);
+    const anchor = state.startsOn || clock.day;
+    const start = Date.parse(anchor + "T12:00:00Z") + (w - 1) * 7 * 86400000;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(start + i * 86400000),
+        day = d.toISOString().slice(0, 10),
+        dow = (d.getUTCDay() + 6) % 7;
+      const p = state.preferences;
+      if (
+        day < clock.day ||
+        day < c.verified_at ||
+        day > c.valid_until ||
+        (c.event_date && day !== c.event_date) ||
+        !c.days.includes(dow) ||
+        (c.kind === "place" && p.day !== "" && Number(p.day) !== dow)
+      )
+        continue;
+      if (day === clock.day && clock.time >= (p.time && c.kind === "place" ? p.time : c.time_to)) continue;
+      return true;
+    }
+    return false;
+  }
+  function venueLocation(c) {
+    const point = `${c.lat},${c.lon}`,
+      travel = { walk: "walking", car: "driving", transit: "transit" }[state.preferences.transport];
+    const external = (url, label) =>
+      `<a class="quiet" target="_blank" rel="noopener noreferrer" href="${esc(url)}">${label}</a>`;
+    return `<p><strong>${esc(c.address)}</strong></p>${c.arrival ? `<p>${esc(c.arrival)} ${external(c.arrival_url, "Как пройти")}</p>` : ""}<div class="pills">${external("https://www.openstreetmap.org/" + c.osm_id, "На карте")} ${external("https://www.google.com/maps/dir/?api=1&destination=" + point + "&travelmode=" + travel, "Построить маршрут")}</div>`;
+  }
+  function directory() {
+    const query = new URLSearchParams(location.hash.split("?")[1] || "").get("q") || "";
+    const norm = (s) => s.toLocaleLowerCase("ru").replace(/ё/g, "е");
+    const terms = norm(query).trim().split(/\s+/).filter(Boolean);
+    const rows = catalog.directory.filter((c) =>
+      terms.every((t) => norm(c.name + " " + c.address + " " + c.kind).includes(t)),
+    );
+    const page = Math.max(
+      1,
+      Math.min(
+        Math.ceil(rows.length / 12),
+        Number(new URLSearchParams(location.hash.split("?")[1] || "").get("page")) || 1,
+      ),
+    );
+    const pageLink = (n) => "places?q=" + encodeURIComponent(query) + "&page=" + n;
+    return sheet(
+      "Справочник площадок",
+      "Места Москвы",
+      `<p class="lead">Найдите площадку по названию, улице или типу. Возраст, цены и расписание занятий уточняйте у организатора.</p>
+<form class="panel form" id="place-search"><label>Поиск по Москве<input name="q" type="search" value="${esc(query)}" placeholder="Например, библиотека или улица Вавилова"></label><button class="btn">Найти</button></form><p>Найдено площадок: ${rows.length}. Данные карты © <a class="quiet" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+${rows
+  .slice((page - 1) * 12, page * 12)
+  .map(
+    (c) =>
+      `<article class="panel"><div class="type">${esc(c.kind)}</div><h3>${esc(c.name)}</h3>${venueLocation(c)}</article>`,
+  )
+  .join("")}
+${!rows.length ? "<p>Попробуйте написать только название улицы или площадки.</p>" : ""}<div class="actions">${page > 1 ? link(pageLink(page - 1), "Предыдущие", "secondary") : ""}${page * 12 < rows.length ? link(pageLink(page + 1), "Следующие", "secondary") : ""}</div>`,
+      back("start", "Главная"),
+    );
   }
   function eligible(kind) {
     const p = state.preferences,
@@ -142,7 +353,7 @@
     );
     const list = eligible(slot.kind);
     for (const s of state.weeks.flat().filter((s) => s.kind === slot.kind)) {
-      const candidates = list.filter((c) => !used.has(c.id)).slice(0, 3);
+      const candidates = list.filter((c) => !used.has(c.id) && availableThisWeek(c, s)).slice(0, 3);
       if (s.id === slot.id) return candidates;
       if (!state.chosen[s.id] && candidates.length) used.add(candidates[0].id);
     }
@@ -188,24 +399,32 @@
     return `<div class="rhythms">${catalog.chains.map((c) => `<button class="rhythm" data-action="${example ? "example" : "rhythm"}" data-value="${c.id}"><span class="rh-top"><span class="icon-tile">${icon(rhythmIcons[c.id])}</span><span class="tag">${c.weeks} недели</span></span><h3>${c.title}</h3><p>${c.tagline}.</p><span class="linkline">${example ? "Посмотреть пример" : "Выбрать ритм"}</span></button>`).join("")}</div>`;
   }
   function start() {
-    return `<section class="hero"><div><span class="age">${icon("leaf")} Для семей с детьми 4–6 лет</span><h1>Что откроем<br><em>вместе?</em></h1><p>Домашние игры, прогулки и кружки в одном семейном плане. Выберите, что хотите развить у ребёнка и сколько времени есть на занятия.</p><div class="actions">${button("personal", personal.name ? "Продолжить свой план" : "Создать профиль")}${button("example", "Посмотреть пример", "secondary", "balance")}</div></div><figure class="hero-art"><img src="./family.webp" width="1080" height="810" alt="Ребёнок с мамой рассматривают бабочку через лупу на лесной поляне"></figure></section><div class="section-head"><h2>Три ритма для вашей семьи</h2><p>Посмотрите пример каждого плана</p></div>${rhythmCards(true)}`;
+    return `<section class="hero"><div><span class="age">${icon("leaf")} Для семей с детьми 4–6 лет</span><h1>Что откроем<br><em>вместе?</em></h1><p>Домашние игры, прогулки и кружки в одном семейном плане. Выберите, что хотите развить у ребёнка и сколько времени есть на занятия.</p><div class="actions">${button("personal", personal.name ? "Продолжить свой план" : online ? "Создать аккаунт" : "Создать локальный профиль")}${button("example", "Посмотреть пример", "secondary", "balance")}</div></div><figure class="hero-art"><img src="./family.webp" width="1080" height="810" alt="Ребёнок с мамой рассматривают бабочку через лупу на лесной поляне"></figure></section><div class="section-head"><h2>Три ритма для вашей семьи</h2><p>Посмотрите пример каждого плана</p></div>${rhythmCards(true)}`;
   }
   function profile() {
+    if (online && !sampleMode && !state.name) return authScreen(false);
     if (state.name) {
-      return sheet(
-        sampleMode ? "Демонстрационная семья" : "Мой профиль",
-        esc(state.name),
-        `<p class="lead profile-line">${
-          questions
-            .map((q) => esc(qLabel(q.id)))
-            .filter(Boolean)
-            .join(" · ") || "Осталось ответить на три вопроса."
-        }</p><div class="actions">${link(state.rhythm ? "plan" : incomplete(), state.rhythm ? "Открыть план" : "Продолжить настройку")}${sampleMode ? button("personal", personal.name ? "Мой профиль" : "Создать свой профиль", "secondary") : link("start", "На главную", "secondary")}</div>`,
-        back("start", "Главная"),
+      return (
+        sheet(
+          sampleMode ? "Демонстрационная семья" : "Мой профиль",
+          esc(state.name),
+          `<p class="lead profile-line">${
+            questions
+              .map((q) => esc(qLabel(q.id)))
+              .filter(Boolean)
+              .join(" · ") || "Осталось ответить на три вопроса."
+          }</p><div class="actions">${link(state.rhythm ? "plan" : incomplete(), state.rhythm ? "Открыть план" : "Продолжить настройку")}${sampleMode ? button("personal", personal.name ? "Мой профиль" : "Создать свой профиль", "secondary") : link("start", "На главную", "secondary")}</div>`,
+          back("start", "Главная"),
+        ) +
+        (online && !sampleMode
+          ? connected
+            ? button("logout", "Выйти из аккаунта", "quiet")
+            : link("register", "Создать аккаунт", "secondary") + " " + link("login", "Войти", "quiet")
+          : "")
       );
     }
     return sheet(
-      "Регистрация",
+      "Локальный профиль",
       "Создадим профиль семьи",
       `<p class="lead">Придумайте, как подписать ваш план. Профиль и отметки сохраняются в этом браузере.</p><form id="registration" class="panel form narrow"><label>Название семьи<input name="name" maxlength="48" placeholder="Например, Семья исследователей" autocomplete="off" required></label><p class="helper">Можно использовать вымышленное название.</p><button class="btn">Создать профиль</button></form>`,
       back("start", "Главная"),
@@ -251,7 +470,9 @@
             kind === "home"
               ? title(catalog.cards[s.card])
               : selected
-                ? title(catalog.cards[selected])
+                ? catalog.cards[selected]
+                  ? title(catalog.cards[selected])
+                  : "Выбор из прежнего каталога"
                 : kind === "place"
                   ? "Куда сходить на выходных"
                   : "Пробное занятие в кружке";
@@ -307,13 +528,21 @@
     }
     const p = state.preferences,
       chosen = state.chosen[s.id],
-      list = chosen ? [catalog.cards[chosen]] : options(s),
+      list =
+        chosen &&
+        catalog.cards[chosen] &&
+        (state.done[s.id] ||
+          (availableThisWeek(catalog.cards[chosen], s) && eligible(s.kind).some((c) => c.id === chosen)))
+          ? [catalog.cards[chosen]]
+          : state.done[s.id]
+            ? []
+            : options(s),
       kind = s.kind === "club" ? "Пробное занятие" : "Семейный выход";
     const times = catalog.travel[`${state.answers.district}/${p.transport}`];
     return sheet(
       `${kind} · Неделя ${week}`,
       s.kind === "club" ? "Выбираем кружок" : "Куда сходить вместе",
-      `<p class="lead">Демонстрационные места. Цены, адреса и расписание условные.</p><div class="pills"><span class="pill">${esc(state.answers.district)}</span><span class="pill">${p.budget === "" ? "Бюджет не указан" : "До " + esc(p.budget) + " ₽"}</span><span class="pill">${modes[p.transport]} · до ${esc(p.limit || limits[p.transport])} мин</span></div>${state.done[s.id] ? "" : link("settings/" + s.id, "Уточнить условия", "quiet")}${list.map((c) => `<article class="panel"><div class="type">${icon(s.kind === "club" ? "club" : "pin")} ${esc(c.district)} · ${c.age_min}–${c.age_max} лет</div><h2>${esc(title(c))}</h2><p>${esc(c.description)}</p><div class="pills"><span class="pill">${c.price_rub ? c.price_rub + " ₽" : "Бесплатно"}</span><span class="pill">≈ ${times[c.id]} мин от центра района</span></div><p><b>Почему подходит</b> · ${esc(c.why)}</p><p class="helper">${c.days.map((i) => days[i]).join(", ")} · ${esc(c.time_from)}–${esc(c.time_to)}</p><div class="actions">${state.done[s.id] ? "Посещение отмечено" : chosen ? button("visited", "Мы сходили") + button("unchoose", "Изменить выбор", "secondary") : button("choose", "Выбрать это место", "btn", c.id)}</div></article>`).join("")}${!list.length ? `<div class="notice"><strong>Подходящих вариантов пока нет.</strong><p>Проверьте бюджет, день и время или измените допустимое время в пути.</p></div>` : ""}${!chosen && list.length ? button("none", "Ни один вариант не подходит", "quiet") : ""}${state.done[s.id] ? link(to, "К плану") : ""}`,
+      `<p class="lead">Здесь появляются занятия с проверенными условиями посещения. ${link("places", "Найти другие площадки на карте", "quiet")}.</p><div class="pills"><span class="pill">${esc(state.answers.district)}</span><span class="pill">${p.budget === "" ? "Бюджет не указан" : "До " + esc(p.budget) + " ₽"}</span><span class="pill">${modes[p.transport]} · до ${esc(p.limit || limits[p.transport])} мин</span></div>${state.done[s.id] ? "" : link("settings/" + s.id, "Уточнить условия", "quiet")}${list.map((c) => `<article class="panel"><div class="type">${icon(s.kind === "club" ? "club" : "pin")} ${c.event_date ? esc(c.event_date.split("-").reverse().join(".")) + " · " : ""}${c.age_min}–${c.age_max} лет</div><h2>${esc(title(c))}</h2><p>${esc(catalog.directory.find((v) => v.osm_id === c.osm_id)?.name || "")}</p><p>${esc(c.description)}</p>${venueLocation(c)}<div class="pills"><span class="pill">${c.price_rub ? c.price_rub + " ₽ · " + esc(c.price_basis) : "Бесплатно"}</span><span class="pill">≈ ${times[c.id]} мин от центра района</span></div><p><b>Почему подходит</b> · ${esc(c.why)}</p><p class="helper">${c.days.map((i) => days[i]).join(", ")} · ${esc(c.time_from)}–${esc(c.time_to)}</p><p class="helper"><a class="quiet" href="${esc(c.source_url)}" target="_blank" rel="noopener noreferrer">У организатора</a> · <a class="quiet" href="${esc(c.terms_url)}" target="_blank" rel="noopener noreferrer">Условия и цены</a>. Проверено ${esc(c.verified_at)}, действует до ${esc(c.valid_until)}.</p><div class="actions">${state.done[s.id] ? "Посещение отмечено" : chosen === c.id ? button("visited", "Мы сходили") + button("unchoose", "Изменить выбор", "secondary") : button("choose", "Выбрать это место", "btn", c.id)}</div></article>`).join("")}${!list.length && state.done[s.id] ? "Посещение сохранено в истории. Карточка больше недоступна." : !list.length ? `<div class="notice"><strong>Подходящих вариантов пока нет.</strong><p>Проверьте бюджет, день и время или измените допустимое время в пути.</p></div>` : ""}${!chosen && list.length ? button("none", "Ни один вариант не подходит", "quiet") : ""}${state.done[s.id] ? link(to, "К плану") : ""}`,
       top,
     );
   }
@@ -333,8 +562,16 @@
   }
   function render() {
     const [page, arg] = current();
+    for (const [id, selected] of Object.entries(state.chosen)) {
+      const c = catalog.cards[selected],
+        slot = stepBy(id);
+      if (!state.done[id] && (!c || !slot || !availableThisWeek(c, slot))) delete state.chosen[id];
+    }
     let view;
     if (page === "start" || page === "" || page === "main") view = start();
+    else if (page.split("?")[0] === "places") view = directory();
+    else if (online && !connected && (page === "register" || page === "login"))
+      view = authScreen(page === "login" && provider === "password");
     else if (page === "profile" || !state.name) view = profile();
     else if (
       page === "question" &&
@@ -362,16 +599,38 @@
         ? '<div class="notice">Хранилище браузера недоступно. Прогресс сохранится только до закрытия страницы.</div>'
         : "");
     document.title = (main.querySelector("h1")?.textContent || "Семейный план") + " · Вектор детства";
+    status();
     main.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-  main.addEventListener("click", (e) => {
+  main.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-action]");
     if (!b) return;
     const val = b.dataset.value,
       [page, arg] = current(),
       s = stepBy(arg);
+    if (syncFailed && !sampleMode && !["logout", "example"].includes(b.dataset.action)) {
+      status();
+      return;
+    }
     switch (b.dataset.action) {
+      case "logout":
+        b.disabled = true;
+        try {
+          await writes;
+          if (provider === "chatgpt") {
+            window.top.location.href = signOutUrl;
+            return;
+          }
+          await api("logout", "POST", {});
+          synced({ provider: "password", owner: null, revision: 0, plan: null });
+          go("start");
+        } catch (err) {
+          authError = err.message;
+          status();
+          b.disabled = false;
+        }
+        break;
       case "personal":
         sampleMode = false;
         state = personal;
@@ -415,7 +674,7 @@
         }
         break;
       case "visited":
-        if (s && state.chosen[s.id]) {
+        if (s && state.chosen[s.id] && options(s).some((c) => c.id === state.chosen[s.id])) {
           state.done[s.id] = "visited";
           save();
           go("plan/" + s.id.match(/^w(\d+)/)[1]);
@@ -426,10 +685,47 @@
         break;
     }
   });
-  main.addEventListener("submit", (e) => {
+  main.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = e.target,
       v = new FormData(f);
+    if (f.id === "auth-form") {
+      const login = f.dataset.login === "true",
+        submit = f.querySelector("button");
+      submit.disabled = true;
+      try {
+        const credentials =
+          provider === "password" ? { email: v.get("email"), password: v.get("password") } : {};
+        if (!login) {
+          const initial = v.get("import") ? structuredClone(guest) : fresh();
+          initial.name = v.get("name").trim();
+          credentials.plan = initial;
+        }
+        const data = await api(login ? "login" : "register", "POST", credentials);
+        sampleMode = false;
+        try {
+          sessionStorage.removeItem(key + "-mode");
+        } catch {}
+        synced(data);
+        if (provider === "password" && new URLSearchParams(location.search).get("from") === "beta") {
+          location.assign("/app");
+          return;
+        }
+        go(personal.rhythm ? "plan" : incomplete(), true);
+      } catch (err) {
+        f.querySelector("[role=alert]").textContent = err.message;
+        submit.disabled = false;
+      }
+      return;
+    }
+    if (syncFailed && !sampleMode && f.id !== "place-search") {
+      status();
+      return;
+    }
+    if (f.id === "place-search") {
+      go("places?q=" + encodeURIComponent(v.get("q").trim()));
+      return;
+    }
     if (f.id === "registration") {
       const name = v.get("name").trim();
       if (!name) {
@@ -453,12 +749,18 @@
     if (f.id === "reflection") {
       state.reflection = v.get("reflection").trim();
       save();
-      document.querySelector("#saved").textContent = "Наблюдение сохранено.";
+      document.querySelector("#saved").textContent = connected && !sampleMode ? "" : "Наблюдение сохранено.";
     }
   });
   main.addEventListener("input", (e) => {
     if (e.target.name === "name") e.target.setCustomValidity("");
   });
+  window.addEventListener("beforeunload", (event) => {
+    if (saving) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+  });
   window.addEventListener("hashchange", render);
-  render();
+  init();
 })();

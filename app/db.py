@@ -31,6 +31,16 @@ CREATE TABLE IF NOT EXISTS users (
   visits INTEGER NOT NULL DEFAULT 1,
   created_at REAL NOT NULL, last_seen REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS family_accounts (
+  id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, salt BLOB NOT NULL, verifier BLOB NOT NULL,
+  guide_uid TEXT UNIQUE, plan TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE IF NOT EXISTS family_auth_windows (
+  source TEXT PRIMARY KEY, window INTEGER NOT NULL, attempts INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS family_sessions (
+  digest TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES family_accounts(id), expires REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT, type TEXT NOT NULL, payload TEXT, created_at REAL NOT NULL

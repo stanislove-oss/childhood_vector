@@ -78,6 +78,7 @@ def _review_details(card: Card) -> dict:
         "source_url": card.source_url, "terms_url": card.terms_url,
         "verified_at": card.verified_at, "valid_until": card.valid_until,
         "price_basis": card.price_basis, "osm_id": card.osm_id,
+        "lat": card.lat, "lon": card.lon, "arrival": card.arrival, "arrival_url": card.arrival_url,
         "event_date": card.event_date.isoformat() if card.event_date else None,
         "visit_days": ", ".join(DAYS_RU[d] for d in card.days),
         "time_from": card.time_from, "time_to": card.time_to,
