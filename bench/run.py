@@ -21,10 +21,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import random
 import statistics
 import time
+from datetime import datetime, timezone
+from pathlib import Path
 
 from vector.catalog import load_cards
 from vector.filters import apply
@@ -132,8 +135,11 @@ def decide(summaries):
         gain = best_smart["P@3"] - best_cheap["P@3"]
         lines.append(f"Лучший дешёвый метод: {best_cheap['method']} (P@3 = {best_cheap['P@3']:.2f}); "
                      f"лучший LLM-метод: {best_smart['method']} (P@3 = {best_smart['P@3']:.2f}); разница {gain * 100:+.1f} п.п.")
-        if gain >= MARGIN and ok(best_smart):
-            choice = best_smart
+        for candidate in sorted(smart, key=lambda s: s["P@3"], reverse=True):
+            margin = candidate["P@3"] - best_cheap["P@3"]
+            if ok(candidate) and (margin >= MARGIN or math.isclose(margin, MARGIN)):
+                choice = candidate
+                break
     else:
         lines.append("LLM-ветки не запускались (нет LLM_API_KEY) — решение предварительное, только среди дешёвых методов.")
     lines.append(f"В MVP: **{choice['method']}**")
@@ -158,6 +164,7 @@ def main():
     ap.add_argument("--latency-only", action="store_true")
     ap.add_argument("--repeats", type=int, default=100)
     ap.add_argument("--llm-repeats", type=int, default=1)
+    ap.add_argument("--output-dir", type=Path, default=RESULTS, help="каталог отчётов этого прогона")
     args = ap.parse_args()
 
     G = groups()
@@ -178,10 +185,11 @@ def main():
     ]
     cb_fn, models = catboost_cv(G, ref, pseudo=args.latency_only)
     methods.append(("catboost", cb_fn, args.repeats))
+    llm = None
     if os.getenv("LLM_API_KEY"):
-        from vector.rankers.llm import HybridRanker, LLMRanker
+        from vector.rankers.llm import HybridRanker, LLMClient, LLMRanker
 
-        llm = LLMRanker(fallback=formula)
+        llm = LLMRanker(client=LLMClient(require_accounting=True), fallback=formula)
         hyb = HybridRanker(formula, llm, n=10)
         methods.append(("llm", lambda pid, f, c, t, a: online_path(llm, f, c, t, a), args.llm_repeats))
         methods.append(("hybrid", lambda pid, f, c, t, a: online_path(hyb, f, c, t, a), args.llm_repeats))
@@ -193,9 +201,18 @@ def main():
         details[name] = rows
         print(name, {k: (round(v, 3) if isinstance(v, float) else v) for k, v in s.items()})
 
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    stamp = time.strftime("%Y-%m-%d %H:%M")
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    configuration = {"finished_at": stamp, "local_repeats": args.repeats, "llm_repeats": args.llm_repeats,
+                     "llm": None}
     md = [f"# Результаты бенчмарка ранжирования ({stamp})", ""]
+    if llm:
+        client = llm.client
+        reported = sorted(client.reported_models)
+        configuration["llm"] = {"provider": client.provider, "requested_model": client.model,
+                                "reported_models": reported, "price_id": client.price_id}
+        md += [f"Модель в запросе `{client.model}`, тариф `{client.price_id}`. "
+               f"В ответах провайдера — {', '.join(reported) or 'идентификатор отсутствует'}.", ""]
     md.append(f"Профилей: {len(G)}; кандидатов на профиль: {min(len(g[2]) for g in G)}–{max(len(g[2]) for g in G)}; "
               f"повторов для замера скорости: {args.repeats}. Каталог: {len(all_cards)} карточек (демо).")
     md.append("")
@@ -220,12 +237,12 @@ def main():
         md.append("")
         md.append(table(summaries, quality=False))
     md.append("")
-    md.append("Задержка = фильтры по всему каталогу + ранжирование кандидатов, на одном ядре, без сети.")
-    out = RESULTS / ("latency.md" if args.latency_only else "results.md")
+    md.append("Задержка включает фильтры по каталогу и ранжирование, для внешних моделей также вызов API.")
+    out = args.output_dir / ("latency.md" if args.latency_only else "results.md")
     out.write_text("\n".join(md) + "\n", encoding="utf-8")
-    (RESULTS / ("latency.json" if args.latency_only else "results.json")).write_text(
-        json.dumps({"summaries": summaries, "details": {k: [{kk: vv for kk, vv in r.items() if kk != "latency_ms"} for r in v]
-                                                         for k, v in details.items()}}, ensure_ascii=False, indent=1),
+    (args.output_dir / ("latency.json" if args.latency_only else "results.json")).write_text(
+        json.dumps({"configuration": configuration, "summaries": summaries, "details": details},
+                   ensure_ascii=False, indent=1),
         encoding="utf-8")
     print("->", out)
 
