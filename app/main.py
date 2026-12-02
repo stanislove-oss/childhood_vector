@@ -46,6 +46,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+app.mount("/prototype", StaticFiles(directory=ROOT / "static" / "prototype", html=True), name="prototype")
 templates = Jinja2Templates(directory=ROOT / "templates")
 QUESTIONS = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
 
