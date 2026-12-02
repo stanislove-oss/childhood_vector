@@ -2,7 +2,7 @@
 
 Провайдер задаётся переменными окружения (см. .env.example):
   LLM_PROVIDER = openai_compat | gigachat
-  LLM_MODEL    = имя модели (например yandexgpt-lite, deepseek-chat)
+  LLM_MODEL    = идентификатор модели у провайдера (например deepseek-flash)
   LLM_BASE_URL = адрес OpenAI-совместимого API
   LLM_API_KEY  = ключ
   LLM_PRICE_ID = ключ из data/llm_prices.json для расчёта стоимости (по умолчанию = LLM_MODEL)
@@ -22,6 +22,7 @@ from ..schema import DAYS_RU, QUALITY_RU, Card, Family
 from .base import Ranker, RankResult
 
 PRICES = json.loads((Path(__file__).resolve().parents[2] / "data" / "llm_prices.json").read_text(encoding="utf-8"))
+TARIFFS = {**PRICES["models"], **PRICES["shortlist"]}
 
 SYSTEM_PROMPT = (
     "Ты помогаешь родителям детей 4–6 лет выбрать занятие. "
@@ -57,9 +58,15 @@ def describe_card(c: Card, travel: int | None) -> str:
     return f"[{c.id}] {c.title} | {t} | {c.price_rub} ₽ | {c.age_min}-{c.age_max} лет | качества: {q} | {c.description[:160]}"
 
 
-def price_rub(price_id: str, tin: int, tout: int) -> float:
-    p = PRICES["models"].get(price_id)
-    if not p:
+def ranking_prompt(fam: Family, cands: list[Card], travel: dict[str, int | None]) -> str:
+    return "Семья: " + describe_family(fam) + "\n\nВарианты:\n" + "\n".join(
+        describe_card(c, travel.get(c.id)) for c in cands
+    )
+
+
+def price_rub(price_id: str, tin: float, tout: float) -> float:
+    p = TARIFFS.get(price_id)
+    if p is None:
         return 0.0
     if "in_usd_per_m" in p:
         rate = PRICES["usd_rub"]
@@ -83,13 +90,15 @@ def parse_top3(text: str, valid: set[str]) -> tuple[list[str], dict[str, str]]:
 class LLMClient:
     """Минимальный клиент для OpenAI-совместимых API и GigaChat."""
 
-    def __init__(self):
+    def __init__(self, *, require_accounting: bool = False):
         self.provider = os.getenv("LLM_PROVIDER", "openai_compat")
         self.model = os.getenv("LLM_MODEL", "")
         self.base_url = os.getenv("LLM_BASE_URL", "").rstrip("/")
         self.api_key = os.getenv("LLM_API_KEY", "")
         self.auth_scheme = os.getenv("LLM_AUTH_SCHEME", "Bearer")  # для Yandex: Api-Key
         self.price_id = os.getenv("LLM_PRICE_ID", self.model)
+        self.require_accounting = require_accounting
+        self.reported_models: set[str] = set()
         self._token, self._token_exp = None, 0.0
         if not self.api_key:
             raise RuntimeError("LLM_API_KEY не задан")
@@ -99,6 +108,8 @@ class LLMClient:
             raise ValueError("Неизвестный LLM_PROVIDER")
         if self.provider == "openai_compat" and not self.base_url:
             raise ValueError("LLM_BASE_URL не задан")
+        if require_accounting and self.price_id not in TARIFFS:
+            raise ValueError(f"Неизвестный тариф {self.price_id!r}. Задайте LLM_PRICE_ID из data/llm_prices.json")
 
     def _gigachat_token(self) -> str:
         if self._token and time.time() < self._token_exp - 60:
@@ -123,6 +134,8 @@ class LLMClient:
         else:
             url = f"{self.base_url}/chat/completions"
             headers = {"Authorization": f"{self.auth_scheme} {self.api_key}"}
+            if self.base_url == "https://ai.api.cloud.yandex.net/v1" and self.model.startswith("gpt://"):
+                headers["OpenAI-Project"] = self.model.split("/")[2]
             verify = True
         body = {
             "model": self.model,
@@ -130,11 +143,20 @@ class LLMClient:
             "temperature": 0,
             "max_tokens": 300,
         }
+        if self.model == "deepseek-flash" and self.base_url in ("https://api.deepseek.com", "https://api.deepseek.com/v1"):
+            body["thinking"] = {"type": "disabled"}
+        if self.base_url == "https://ai.api.cloud.yandex.net/v1" and self.model.endswith("/qwen3.6-35b-a3b"):
+            body["reasoning_effort"] = "none"
         r = httpx.post(url, headers=headers, json=body, timeout=60, verify=verify)
         r.raise_for_status()
         js = r.json()
-        usage = js.get("usage", {})
-        return js["choices"][0]["message"]["content"], usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
+        if js.get("model"):
+            self.reported_models.add(js["model"])
+        usage = js.get("usage") or {}
+        tin, tout = usage.get("prompt_tokens"), usage.get("completion_tokens")
+        if self.require_accounting and (tin is None or tout is None):
+            raise ValueError("Провайдер не вернул расход токенов для расчёта стоимости")
+        return js["choices"][0]["message"]["content"], tin or 0, tout or 0
 
 
 class LLMRanker(Ranker):
@@ -145,9 +167,7 @@ class LLMRanker(Ranker):
         self.fallback = fallback  # чем дополнить, если модель вернула меньше 3 валидных id
 
     def rank(self, fam: Family, cands: list[Card], travel: dict[str, int | None]) -> RankResult:
-        user = "Семья: " + describe_family(fam) + "\n\nВарианты:\n" + "\n".join(
-            describe_card(c, travel.get(c.id)) for c in cands
-        )
+        user = ranking_prompt(fam, cands, travel)
         text, tin, tout = self.client.chat(SYSTEM_PROMPT, user)
         top, why = parse_top3(text, {c.id for c in cands})
         rest = [c.id for c in cands if c.id not in top]

@@ -20,6 +20,8 @@
 
 ## Шаги
 
+Версии GigaChat, DeepSeek, YandexGPT и дополнительный эксперимент с Qwen перечислены в [таблице моделей для сравнения](../docs/ranking-models.md). Команда `python -m bench.cost --shortlist` пересчитывает смету без обращения к API. Для отдельного отчёта по каждой модели укажите свой каталог, например `python -m bench.run --output-dir bench/results/gigachat-lite-run1`.
+
 ```bash
 # 1. Листы разметки (уже сгенерированы в bench/labeling/)
 python -m bench.make_labeling Иван Саша Стас
