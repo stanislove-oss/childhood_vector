@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DB_PATH", str(tmp_path / "t.db"))
     monkeypatch.setenv("ADMIN_TOKEN", "secret")
+    monkeypatch.setenv("VENUE_CATALOG", "demo")
     import app.db
     import app.main
 
@@ -538,3 +539,49 @@ def test_prototype_serves_assets_and_exports_offline(client, tmp_path):
     assert "data:image/webp;base64," in html and "data:font/ttf;base64," in html
     assert '<script src=' not in html and 'href="./guide.css"' not in html
     assert html.index("const catalog =") < html.index("(function journey()")
+
+
+def test_account_across_devices_logout_and_stale_write(client):
+    from fastapi.testclient import TestClient
+    import app.db
+
+    a = TestClient(client.app)
+    b = TestClient(client.app)
+    other = TestClient(client.app)
+    credentials = {"email": "Parent@Example.org", "password": "example passphrase"}
+    plan = {"name": "Семья", "done": {}}
+    first = a.post("/api/family/register", json={**credentials, "plan": plan})
+    assert first.status_code == 201 and "httponly" in first.headers["set-cookie"].lower()
+    owner = first.json()["owner"]
+    assert b.post("/api/family/login", json={**credentials, "password": "incorrect"}).status_code == 401
+    assert b.post("/api/family/login", json={**credentials, "email": "parent@example.org"}).json()["plan"] == plan
+    changed = {**plan, "done": {"w1h1": "liked"}}
+    update = {"owner": owner, "revision": 1, "plan": changed}
+    assert a.put("/api/family/plan", json=update).json() == {"revision": 2}
+    assert b.put("/api/family/plan", json=update).status_code == 409
+    assert b.get("/api/family/session").json()["plan"] == changed
+    assert other.put("/api/family/plan", json=update).status_code == 401
+    other.post("/api/family/register", json={**credentials, "email": "other@example.org", "plan": plan})
+    assert other.put("/api/family/plan", json=update).status_code == 401
+    assert a.post("/api/family/logout", headers={"Origin": "https://unrelated.example"}).status_code == 403
+    assert a.post("/api/family/logout").is_success
+    assert a.get("/api/family/session").json()["owner"] is None
+    assert b.get("/api/family/session").json()["owner"] == owner
+    with app.db.conn() as c:
+        saved = c.execute("SELECT verifier FROM family_accounts WHERE id=?", (owner,)).fetchone()[0]
+        assert isinstance(saved, bytes) and saved != credentials["password"].encode()
+
+
+def test_beta_profile_belongs_to_signed_in_parent(client):
+    from fastapi.testclient import TestClient
+    profile = {"district": "Зюзино", "goal_quality": "curiosity", "child_age": 5}
+    creds = {"email": "beta@example.org", "password": "long example password"}
+    client.post("/api/family/register", json={**creds, "plan": {"name": "Семья"}}).raise_for_status()
+    uid = client.post("/api/users", json=profile).json()["user_id"]
+    second = TestClient(client.app)
+    assert second.get(f"/api/users/{uid}/chains").status_code == 403
+    assert second.post(f"/api/users/{uid}/visit").status_code == 403
+    assert second.post("/api/family/login", json=creds).json()["beta_uid"] == uid
+    assert second.post("/api/users", json=profile).json()["user_id"] == uid
+    assert second.get(f"/api/users/{uid}/chains").is_success
+    assert second.get("/api/family/session").headers["cache-control"] == "no-store"

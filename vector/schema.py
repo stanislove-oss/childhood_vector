@@ -36,6 +36,8 @@ class Card(BaseModel):
     # --- где ---
     district: Optional[str] = None
     address: Optional[str] = None
+    arrival: str | None = None
+    arrival_url: str | None = None
     lat: Optional[float] = None
     lon: Optional[float] = None
     # --- для кого и сколько стоит ---

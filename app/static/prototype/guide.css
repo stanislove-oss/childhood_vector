@@ -744,3 +744,5 @@ button:disabled {
     transition: none !important;
   }
 }
+
+#account-status:not(:empty) { max-width: 800px; margin: 12px auto; padding: 8px 16px; }
