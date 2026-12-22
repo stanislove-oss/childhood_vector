@@ -708,7 +708,7 @@ ${!rows.length ? "<p>Попробуйте написать только назв
         } catch {}
         synced(data);
         if (provider === "password" && new URLSearchParams(location.search).get("from") === "beta") {
-          location.assign("/app");
+          location.assign("/plan");
           return;
         }
         go(personal.rhythm ? "plan" : incomplete(), true);

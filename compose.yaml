@@ -1,12 +1,33 @@
 services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vector
+      POSTGRES_DB: vector
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте пароль Postgres в .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vector -d vector"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
   app:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
-      DB_PATH: /data/vector.db
+      DATA_DIR: /data
+      DATABASE_URL: postgresql://vector@db:5432/vector
+      PGPASSWORD: ${POSTGRES_PASSWORD}
       ROUTING_PROVIDER: estimate
+      # У app нет опубликованного порта, внешний трафик приходит только через Caddy.
+      FORWARDED_ALLOW_IPS: "*"
       PORT: 8000
+    depends_on:
+      db:
+        condition: service_healthy
     volumes:
       - app_data:/data
       - ./models:/srv/models:ro
@@ -15,7 +36,7 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      DB_PATH: /data/vector.db
+      DATA_DIR: /data
     volumes:
       - app_data:/data
     command: ["sh", "-c", "while :; do python -m scripts.review_venues --hold-on-error; sleep 21600; done"]
@@ -24,7 +45,7 @@ services:
     environment:
       NO_PROXY: app,localhost,127.0.0.1
     restart: unless-stopped
-    command: ["caddy", "reverse-proxy", "--from", "${SITE_ADDRESS:?Укажите домен в .env}", "--to", "app:8000"]
+    command: ["caddy", "reverse-proxy", "--from", "${SITE_ADDRESS:-localhost}", "--to", "app:8000"]
     ports:
       - "80:80"
       - "443:443"
@@ -34,6 +55,7 @@ services:
     depends_on:
       - app
 volumes:
+  pg_data:
   app_data:
   caddy_data:
   caddy_config:

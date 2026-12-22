@@ -346,7 +346,7 @@
   }
 
   function reset() {
-    if (signedIn) { h('<p>Не удалось открыть семейный план.</p><a href="/app">Повторить</a> · <a href="/prototype/?from=beta#login">Войти в аккаунт</a>'); return; }
+    if (signedIn) { h('<p>Не удалось открыть семейный план.</p><a href="/plan">Повторить</a> · <a href="/prototype/?from=beta#login">Войти в аккаунт</a>'); return; }
     try { localStorage.removeItem(KEY); } catch (e) {}
     uid = null; onboarding();
   }
@@ -361,5 +361,5 @@
       next();
       if (v.micro_question && v.visits >= 2) micro(v.micro_question, next);
     }).catch(reset);
-  }).catch(function () { h('<p>Не удалось загрузить профиль.</p><a href="/app">Повторить</a>'); });
+  }).catch(function () { h('<p>Не удалось загрузить профиль.</p><a href="/plan">Повторить</a>'); });
 })();

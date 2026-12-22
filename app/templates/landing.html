@@ -5,113 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ c.title }}</title>
   <meta name="description" content="{{ c.hero_subtitle }}">
-  <meta property="og:title" content="{{ c.title }}">
-  <meta property="og:description" content="{{ c.hero_subtitle }}">
-  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css">
+  <meta name="theme-color" content="#ffede0">
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="stylesheet" href="/static/family/style.css">
+  <link rel="stylesheet" href="/static/family/launch.css">
   {% include "_metrika.html" %}
 </head>
-<body class="landing">
-  <header class="top">
-    <div class="wrap row">
-      <span class="logo"><img src="/static/icon.svg" alt="" width="28" height="28"> {{ c.brand }}</span>
-      <a class="btn btn-small" href="#join" onclick="goal('cta_click',{place:'header'})">{{ c.cta_short or "Записаться" }}</a>
-    </div>
+<body class="launch">
+  <header>
+    <a class="brand" href="/"><img src="/static/icon.svg" width="37" height="37" alt="">{{ c.brand }}</a>
+    <a href="/app" class="try pill">Открыть демо <svg class="icon"><use href="/static/family/icons.svg#arrow-up-right"/></svg></a>
   </header>
-
-  <section class="hero">
-    <div class="wrap">
+  <main>
+    <section class="intro">
+      <div class="soon">Скоро запускаемся</div>
       <h1>{{ c.hero_title }}</h1>
-      <p class="lead">{{ c.hero_subtitle }}</p>
-      <a class="btn" href="#join" onclick="goal('cta_click',{place:'hero'})">{{ c.cta }}</a>
-      <p class="muted small">{{ c.districts_note }}</p>
-    </div>
-  </section>
-
-  <section class="wrap cards3">
-    {% for b in c.benefits %}
-    <div class="card">
-      <h3>{{ b.title }}</h3>
-      <p>{{ b.text }}</p>
-    </div>
-    {% endfor %}
-  </section>
-
-  <section class="wrap">
-    <h2>{{ c.how_title }}</h2>
-    <ol class="steps">
-      {% for s in c.how_steps %}<li>{{ s }}</li>{% endfor %}
-    </ol>
-  </section>
-
-  <section class="wrap" id="join">
-    <form class="card form" id="wl" novalidate>
-      <h2>{{ c.form_title }}</h2>
-      <label>Email
-        <input type="email" name="email" required placeholder="you@example.ru" autocomplete="email">
-      </label>
-      <div class="two">
-        <label>Возраст ребёнка
-          <select name="child_age">
-            <option value="">—</option><option>до 4</option><option>4</option><option>5</option><option>6</option><option>старше 6</option>
-          </select>
+      <p>{{ c.hero_subtitle }}</p>
+      <img class="picture" src="/static/prototype/family.webp" alt="Мама и ребёнок изучают бабочку на лесной тропе">
+    </section>
+    <section class="glass signup" id="join">
+      <form id="wl" class="ym-disable-keys">
+        <h2>{{ c.form_title }}</h2>
+        <p>{{ c.form_note }}</p>
+        <label>Электронная почта
+          <input type="email" name="email" placeholder="name@example.ru" required maxlength="254" autocomplete="email">
         </label>
-        <label>Район
-          <select name="district">
-            <option value="">—</option><option>Отрадное</option><option>Зюзино</option><option>Павшинская Пойма</option><option>Другой</option>
-          </select>
-        </label>
+        <div class="two">
+          <label>Возраст ребёнка
+            <select name="child_age">
+              <option value="">Не указывать</option><option>До 4 лет</option><option>4 года</option><option>5 лет</option><option>6 лет</option><option>Старше 6 лет</option>
+            </select>
+          </label>
+          <label>Район
+            <select name="district">
+              <option value="">Не указывать</option><option>Отрадное</option><option>Зюзино</option><option>Павшинская Пойма</option><option>Другой</option>
+            </select>
+          </label>
+        </div>
+        <label class="consent"><input type="checkbox" name="consent" required> {{ c.consent }}</label>
+        <button class="primary full" type="submit">{{ c.cta }}</button>
+        <p id="msg" role="status"></p>
+      </form>
+      <div id="thanks" hidden tabindex="-1">
+        <svg class="icon"><use href="/static/family/icons.svg#circle-check"/></svg>
+        <h2>Вы в списке ожидания</h2>
+        <p>{{ c.thanks }}</p>
+        <a href="/app" class="primary full">Посмотреть приложение</a>
       </div>
-      <fieldset>
-        <legend>{{ c.survey_pain_label }}</legend>
-        {% for o in c.survey_pain_options %}
-        <label class="radio"><input type="radio" name="pain" value="{{ o }}"> {{ o }}</label>
-        {% endfor %}
-      </fieldset>
-      <label class="check"><input type="checkbox" name="consent"> {{ c.consent }}</label>
-      <button class="btn" type="submit">{{ c.cta }}</button>
-      <p class="muted small">{{ c.form_note }}</p>
-      <p class="msg" id="msg" role="status"></p>
-    </form>
-    <div class="card thanks" id="thanks" hidden>
-      <h2>🎉</h2>
-      <p>{{ c.thanks }}</p>
-      <button class="btn btn-ghost" id="share" type="button">Поделиться ссылкой</button>
-    </div>
-  </section>
-
-  <footer class="wrap muted small">{{ c.footer }} · <a href="/prototype/">Попробовать семейный план</a></footer>
-
-<script>
-(function () {
-  var q = new URLSearchParams(location.search), utm = {};
-  ["utm_source", "utm_medium", "utm_campaign", "utm_content"].forEach(function (k) { if (q.get(k)) utm[k] = q.get(k); });
-  var f = document.getElementById("wl"), msg = document.getElementById("msg");
-  f.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var d = new FormData(f);
-    var body = {
-      email: (d.get("email") || "").trim(), child_age: d.get("child_age") || null, district: d.get("district") || null,
-      pain: d.get("pain") || null, consent: !!d.get("consent"), source: utm.utm_source || document.referrer || null, utm: utm
-    };
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) { msg.textContent = "Проверьте email"; return; }
-    if (!body.consent) { msg.textContent = "Отметьте согласие на обработку email"; return; }
-    msg.textContent = "Отправляем…";
-    fetch("/api/waitlist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-      .then(function (r) { if (!r.ok) throw r; return r.json(); })
-      .then(function () {
-        goal("waitlist_submit", { pain: body.pain, district: body.district });
-        f.hidden = true; document.getElementById("thanks").hidden = false;
-      })
-      .catch(function () { msg.textContent = "Не получилось отправить, попробуйте ещё раз"; });
-  });
-  document.getElementById("share").addEventListener("click", function () {
-    var url = location.origin + "/?utm_source=share";
-    if (navigator.share) navigator.share({ title: document.title, url: url });
-    else { navigator.clipboard && navigator.clipboard.writeText(url); this.textContent = "Ссылка скопирована"; }
-    goal("share_click");
-  });
-})();
-</script>
+    </section>
+  </main>
+  <footer><span>{{ c.footer }}</span><a href="/prototype/">Прототип семейного плана</a></footer>
+  <script src="/static/family/launch.js"></script>
 </body>
 </html>

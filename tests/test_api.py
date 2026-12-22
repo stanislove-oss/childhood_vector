@@ -1,21 +1,4 @@
-import importlib
-
 import pytest
-from fastapi.testclient import TestClient
-
-
-@pytest.fixture()
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "t.db"))
-    monkeypatch.setenv("ADMIN_TOKEN", "secret")
-    monkeypatch.setenv("VENUE_CATALOG", "demo")
-    import app.db
-    import app.main
-
-    importlib.reload(app.db)
-    importlib.reload(app.main)
-    with TestClient(app.main.app) as c:
-        yield c
 
 
 def test_landing_and_waitlist(client):
@@ -266,7 +249,7 @@ def test_duplicate_home_feedback_is_atomic(client):
         responses = list(pool.map(lambda _: client.post(url, json=payload), range(2)))
     assert all(r.is_success for r in responses)
     with app.db.conn() as c:
-        rows = c.execute("SELECT payload FROM events WHERE user_id=? AND type='step_done'", (uid,)).fetchall()
+        rows = c.execute("SELECT payload FROM events WHERE user_id=%s AND type='step_done'", (uid,)).fetchall()
     assert len(rows) == 1
     assert json.loads(rows[0]["payload"])["adaptation"]["rule"] == "home_format_v1"
 
@@ -416,9 +399,9 @@ def test_unavailable_matrix_recovers_on_next_due_read(client, reviewed_catalog, 
                               json={"rows": [{"elements": [{"status": "OK", "duration": {"value": 1200}}]}]})
     monkeypatch.setattr(httpx, "get", available)
     with db.conn() as c:
-        stored = json.loads(c.execute("SELECT plan FROM users WHERE id=?", (uid,)).fetchone()[0])
+        stored = json.loads(c.execute("SELECT plan FROM users WHERE id=%s", (uid,)).fetchone()["plan"])
         stored["routing_checked_at"] -= 31
-        c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(stored), uid))
+        c.execute("UPDATE users SET plan=%s WHERE id=%s", (json.dumps(stored), uid))
     restored = _place_steps(client.get(url).json())[0]
     assert not restored["routes_unknown"] and restored["options"][0]["travel_min"] == 20
 
@@ -490,7 +473,7 @@ def test_source_hold_blocks_pending_choices_until_editor_releases_them(client, r
     from scripts.review_venues import main, report
 
     path, card = reviewed_catalog
-    monkeypatch.setenv("DB_PATH", str(path.parent / "pilot.db"))
+    monkeypatch.setenv("DATA_DIR", str(path.parent))
     url = f"/api/users/{_start(client)}"
     frozen = f"/api/users/{_start(client)}"
     action = {"step_id": "w1p1", "card_id": card["id"]}
@@ -568,7 +551,7 @@ def test_account_across_devices_logout_and_stale_write(client):
     assert a.get("/api/family/session").json()["owner"] is None
     assert b.get("/api/family/session").json()["owner"] == owner
     with app.db.conn() as c:
-        saved = c.execute("SELECT verifier FROM family_accounts WHERE id=?", (owner,)).fetchone()[0]
+        saved = c.execute("SELECT verifier FROM family_accounts WHERE id=%s", (owner,)).fetchone()["verifier"]
         assert isinstance(saved, bytes) and saved != credentials["password"].encode()
 
 

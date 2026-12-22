@@ -1,13 +1,13 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1400 990" role="img">
   <title id="title">Архитектура «Вектора детства»</title>
-  <desc id="desc">Мобильное приложение обращается к FastAPI. Сервер читает каталог JSON, проверяет ограничения, ранжирует места, сохраняет планы и действия в SQLite. Дополнительные сервисы подключаются по ключу или номеру счётчика. Внизу приведён проверенный путь семьи через API.</desc>
+  <desc id="desc">Мобильное приложение обращается к FastAPI. Сервер читает каталог JSON, проверяет ограничения, ранжирует места, сохраняет планы и действия в PostgreSQL. Дополнительные сервисы подключаются по ключу или номеру счётчика. Внизу приведён проверенный путь семьи через API.</desc>
   <rect x="0" y="0" width="1400" height="990" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5" />
   <g id="heading">
     <text x="44" y="64" fill="#162F37" font-size="45" font-weight="700">Архитектура «Вектора детства»</text>
     <text x="46" y="100" fill="#324F58" font-size="21">Как мобильное приложение собирает семейный план и учитывает выбор родителя</text>
     <text x="1120" y="60" fill="#162F37" font-size="23" font-weight="700">Прототип · НИР-3</text>
-    <text x="1120" y="93" fill="#324F58" font-size="16">Пилот · 2 декабря 2026</text>
+    <text x="1120" y="93" fill="#324F58" font-size="16">Пилот · декабрь 2026</text>
     <line x1="44" y1="121" x2="1356" y2="121" stroke="#AFC9C5" stroke-width="1.25" />
   </g>
   <g id="legend">
@@ -21,10 +21,10 @@
     <rect x="44" y="173" width="330" height="193" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
     <text x="63" y="201" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">КЛИЕНТ В БРАУЗЕРЕ</text>
     <text x="63" y="237" fill="#162F37" font-size="27" font-weight="700">Мобильная бета</text>
-    <text x="63" y="266" fill="#324F58" font-size="17">/app  ·  PWA на JavaScript</text>
-    <text x="63" y="297" fill="#324F58" font-size="18">Анкета, план, карточки, отзыв.</text>
-    <text x="63" y="327" fill="#324F58" font-size="17">В localStorage хранится ID</text>
-    <text x="63" y="350" fill="#324F58" font-size="17">анонимного профиля семьи.</text>
+    <text x="63" y="266" fill="#324F58" font-size="17">/app  ·  /plan  ·  JavaScript</text>
+    <text x="63" y="297" fill="#324F58" font-size="18">Игры, места, план и отзыв.</text>
+    <text x="63" y="327" fill="#324F58" font-size="17">Cookie для семьи и гостя,</text>
+    <text x="63" y="350" fill="#324F58" font-size="17">локальный ID для плана.</text>
   </g>
   <g id="analytics">
     <rect x="44" y="395" width="330" height="75" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
@@ -37,7 +37,7 @@
     <rect x="44" y="500" width="330" height="217" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
     <text x="63" y="530" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">ДАННЫЕ ПРИЛОЖЕНИЯ</text>
     <text x="63" y="563" fill="#162F37" font-size="23" font-weight="700">Каталог и шаблоны</text>
-    <text x="63" y="592" fill="#324F58" font-size="17">Демокарточки и три цепочки.</text>
+    <text x="63" y="592" fill="#324F58" font-size="17">Игры, программы и цепочки.</text>
     <line x1="63" y1="609" x2="352" y2="609" stroke="#AFC9C5" stroke-width="1.25" />
     <text x="63" y="633" fill="#324F58" font-size="16.5">OpenStreetMap по всей Москве</text>
     <text x="63" y="658" fill="#324F58" font-size="17">→ CSV кандидатов → сверка</text>
@@ -69,13 +69,13 @@
     <text x="492" y="611" fill="#324F58" font-size="17">По умолчанию — формула. CatBoost требует</text>
     <text x="492" y="634" fill="#324F58" font-size="17">обучения. В гибриде LLM получает до 10 мест.</text>
     <rect x="460" y="659" width="472" height="42" rx="6" fill="#DDEFE8" stroke="none" stroke-width="1.5" />
-    <text x="477" y="686" fill="#12675E" font-size="17" font-weight="700">До трёх подходящих мест на один выход</text>
+    <text x="477" y="686" fill="#12675E" font-size="17" font-weight="700">Досуг до 5 мест, план до 3 вариантов</text>
   </g>
   <g id="database">
     <rect x="1022" y="173" width="334" height="241" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
     <text x="1042" y="201" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">ХРАНИЛИЩЕ</text>
-    <text x="1042" y="236" fill="#162F37" font-size="27" font-weight="700">SQLite</text>
-    <text x="1042" y="263" fill="#324F58" font-size="15" font-family="DejaVu Sans Mono, monospace">/data/vector.db  ·  том app_data</text>
+    <text x="1042" y="236" fill="#162F37" font-size="27" font-weight="700">PostgreSQL</text>
+    <text x="1042" y="263" fill="#324F58" font-size="15" font-family="DejaVu Sans Mono, monospace">Postgres 16  ·  том pg_data</text>
     <line x1="1042" y1="276" x2="1336" y2="276" stroke="#AFC9C5" stroke-width="1.25" />
     <text x="1042" y="305" fill="#12675E" font-size="16" font-weight="700" font-family="DejaVu Sans Mono, monospace">users</text>
     <text x="1129" y="305" fill="#324F58" font-size="14.3">профиль и план в JSON</text>
@@ -83,13 +83,13 @@
     <text x="1129" y="342" fill="#324F58" font-size="14.3">отзывы, отметки о шагах</text>
     <text x="1042" y="379" fill="#12675E" font-size="16" font-weight="700" font-family="DejaVu Sans Mono, monospace">waitlist</text>
     <text x="1129" y="379" fill="#324F58" font-size="14.3">заявки с лендинга</text>
-    <text x="1042" y="400" fill="#324F58" font-size="14" font-family="DejaVu Sans Mono, monospace">events.user_id → users.id</text>
+    <text x="1042" y="400" fill="#324F58" font-size="14" font-family="DejaVu Sans Mono, monospace">dashboards · activities</text>
   </g>
   <g id="planned-routing">
     <rect x="1022" y="439" width="334" height="106" rx="12" fill="#F8F9F7" stroke="#C9D5CE" stroke-width="1.5" />
-    <text x="1042" y="468" fill="#324F58" font-size="21" font-weight="700">Следующий этап</text>
-    <text x="1042" y="496" fill="#324F58" font-size="16">Маршруты по сети улиц.</text>
-    <text x="1042" y="520" fill="#324F58" font-size="16">Для транспорта нужны расписания.</text>
+    <text x="1042" y="468" fill="#324F58" font-size="21" font-weight="700">Геокодирование</text>
+    <text x="1042" y="496" fill="#324F58" font-size="16">DaData по запросу или поиск</text>
+    <text x="1042" y="520" fill="#324F58" font-size="16">в локальном справочнике.</text>
   </g>
   <g id="llm">
     <rect x="1022" y="564" width="334" height="115" rx="12" fill="#F8F5FC" stroke="#CBBEDB" stroke-width="1.5" />
@@ -99,6 +99,9 @@
     <text x="1042" y="664" fill="#324F58" font-size="16">Ответ — упорядоченный список ID.</text>
   </g>
   <g id="connections">
+    <line x1="954" y1="492" x2="1020" y2="492" stroke="#674991" stroke-width="2" stroke-dasharray="5 4" />
+    <polygon points="1020.0,492.0 1012.0,488.0 1012.0,496.0" fill="#674991" />
+    <polygon points="954.0,492.0 962.0,496.0 962.0,488.0" fill="#674991" />
     <line x1="376" y1="241" x2="440" y2="241" stroke="#12675E" stroke-width="2" />
     <polygon points="440.0,241.0 432.0,237.0 432.0,245.0" fill="#12675E" />
     <polygon points="376.0,241.0 384.0,245.0 384.0,237.0" fill="#12675E" />
@@ -117,7 +120,7 @@
   </g>
   <g id="example">
     <rect x="44" y="744" width="1312" height="203" rx="12" fill="#F8F9F7" stroke="#D3DCD7" stroke-width="1.5" />
-    <text x="65" y="777" fill="#162F37" font-size="24" font-weight="700">Путь одной семьи через API</text>
+    <text x="65" y="777" fill="#162F37" font-size="24" font-weight="700">План по неделям · /plan</text>
     <text x="490" y="777" fill="#324F58" font-size="17">5 лет  ·  Зюзино  ·  цель семьи — любознательность  ·  демокаталог</text>
     <line x1="65" y1="794" x2="1335" y2="794" stroke="#C9D5CE" stroke-width="1.25" />
     <text x="65" y="826" fill="#162F37" font-size="20" font-weight="700">Создать профиль</text>

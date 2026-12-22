@@ -1,7 +1,8 @@
 """Веб-приложение «Вектор детства» (FastAPI).
 
   /            — лендинг с формой waitlist (тексты: app/content/landing.json)
-  /app         — beta для телефона (PWA): 3 вопроса -> 3 цепочки -> шаги -> feedback
+  /app         — семейный экран, игры и места
+  /plan        — план по неделям
   /api/...     — JSON API, которым пользуется beta
   /docs        — автодокументация API (Swagger), удобно показывать на защите
 
@@ -10,6 +11,7 @@
 from __future__ import annotations
 
 import csv
+import hmac
 import io
 import json
 import os
@@ -23,29 +25,34 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field, StrictBool
 
 from vector import chains
-from vector.catalog import DATA, load_app_cards as load_cards, reviewed_revision, reviewed_venue_mode
+from vector.catalog import DATA, reviewed_revision, reviewed_venue_mode
+from vector.catalog import load_app_cards as load_cards
 from vector.geo import DISTRICTS
 from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
 
-from . import accounts, db
+from . import accounts, dashboard, db
 from .outing import OutingPreferences, outing_details, update_preferences
 
 ROOT = Path(__file__).resolve().parent
-YM_ID = os.getenv("YM_COUNTER_ID", "")  # номер счётчика Яндекс.Метрики
+YM_ID = os.getenv("YM_COUNTER_ID", "") if os.getenv("YM_COUNTER_ID", "").isdigit() else ""  # номер счётчика Яндекс.Метрики
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")  # для выгрузки заявок
 
 @asynccontextmanager
 async def lifespan(_app):
-    db.init()  # создаёт таблицы SQLite при старте, если их нет
-    yield
+    db.init()
+    try:
+        yield
+    finally:
+        db.close()
 
 
 app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan, dependencies=[Depends(accounts.guard_beta)])
 app.include_router(accounts.router)
+app.include_router(dashboard.router)
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 app.mount("/prototype", StaticFiles(directory=ROOT / "static" / "prototype", html=True), name="prototype")
 templates = Jinja2Templates(directory=ROOT / "templates")
@@ -66,53 +73,70 @@ EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class WaitlistIn(BaseModel):
-    email: str
-    child_age: str | None = None
-    district: str | None = None
-    pain: str | None = None
-    consent: bool = False
-    source: str | None = None  # откуда пришёл (utm_source или вручную)
-    utm: dict = Field(default_factory=dict)
+    email: EmailStr = Field(max_length=254)
+    child_age: str | None = Field(None, max_length=15)
+    district: str | None = Field(None, max_length=80)
+    pain: str | None = Field(None, max_length=160)
+    consent: StrictBool = False
+    source: str | None = Field(None, max_length=250)  # откуда пришёл (utm_source или вручную)
+    utm: dict[str, str] = Field(default_factory=dict, max_length=5)
 
 
 @app.post("/api/waitlist")
-def waitlist(data: WaitlistIn):
+def waitlist(data: WaitlistIn, request: Request):
+    accounts.limit_auth(request, "waitlist", 20)
     email = data.email.strip().lower()
-    if not EMAIL_RE.match(email):
+    if not EMAIL_RE.fullmatch(email) or len(json.dumps(data.utm, ensure_ascii=False)) > 1500:
         raise HTTPException(422, "Некорректный email")
     if not data.consent:
         raise HTTPException(422, "Нужно согласие на обработку email")
     with db.conn() as c:
         cur = c.execute(
-            "INSERT OR IGNORE INTO waitlist(email,child_age,district,pain,source,utm,created_at) VALUES (?,?,?,?,?,?,?)",
-            (email, data.child_age, data.district, data.pain, data.source, json.dumps(data.utm, ensure_ascii=False), time.time()),
+            "INSERT INTO waitlist(email,child_age,district,pain,source,utm,created_at,consent_at) "
+            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(email) DO NOTHING",
+            (email, data.child_age, data.district, data.pain, data.source, json.dumps(data.utm, ensure_ascii=False), time.time(), time.time()),
         )
         new = cur.rowcount == 1
     return {"ok": True, "new": new}
 
 
-@app.get("/api/admin/waitlist.csv", response_class=PlainTextResponse)
-def waitlist_csv(token: str):
-    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
+def check_admin(request, token):
+    auth = request.headers.get("authorization", "")
+    supplied = auth[7:] if auth.startswith("Bearer ") else token
+    if not ADMIN_TOKEN or not hmac.compare_digest(supplied.encode(), ADMIN_TOKEN.encode()):
         raise HTTPException(403, "forbidden")
+
+
+def csv_field(value):
+    if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+        return "'" + value
+    return value
+
+
+@app.get("/api/admin/waitlist.csv", response_class=PlainTextResponse)
+def waitlist_csv(request: Request, token: str = ""):
+    check_admin(request, token)
     with db.conn() as c:
         rows = c.execute("SELECT * FROM waitlist ORDER BY id").fetchall()
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["id", "email", "child_age", "district", "pain", "source", "utm", "created_at"])
+    fields = ["id", "email", "child_age", "district", "pain", "source", "utm"]
+    w.writerow(fields + ["created_at", "consent_at"])
     for r in rows:
-        w.writerow([r["id"], r["email"], r["child_age"], r["district"], r["pain"], r["source"], r["utm"],
-                    time.strftime("%Y-%m-%d %H:%M", time.localtime(r["created_at"]))])
-    return buf.getvalue()
+        times = [time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(r[k])) if r[k] else ""
+                 for k in ("created_at", "consent_at")]
+        w.writerow([csv_field(r[key]) for key in fields] + times)
+    return PlainTextResponse(buf.getvalue(), media_type="text/csv", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/api/admin/stats")
-def stats(token: str):
+def stats(request: Request, token: str = ""):
     """Сводка для команды: заявки, пользователи беты, воронка core-flow."""
-    if not ADMIN_TOKEN or token != ADMIN_TOKEN:
-        raise HTTPException(403, "forbidden")
+    check_admin(request, token)
     with db.conn() as c:
-        one = lambda q: c.execute(q).fetchone()[0]  # noqa: E731
+        def one(q):
+            return c.execute(q).fetchone()["count"]
+
         ev = {r["type"]: r["n"] for r in c.execute("SELECT type, COUNT(DISTINCT user_id) n FROM events GROUP BY type")}
         return {
             "waitlist": one("SELECT COUNT(*) FROM waitlist"),
@@ -124,6 +148,11 @@ def stats(token: str):
 
 # ---------------------------------------------------------------- beta
 @app.get("/app", response_class=HTMLResponse)
+def family_app(request: Request):
+    return templates.TemplateResponse(request, "family.html", {})
+
+
+@app.get("/plan", response_class=HTMLResponse)
 def beta(request: Request):
     return templates.TemplateResponse(request, "beta.html", {"ym_id": YM_ID})
 
@@ -154,8 +183,8 @@ def _get_user(uid: str):
         return _read_user(c, uid)
 
 
-def _read_user(c, uid: str):
-    row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+def _read_user(c, uid: str, *, lock=False):
+    row = c.execute("SELECT * FROM users WHERE id=%s" + (" FOR UPDATE" if lock else ""), (uid,)).fetchone()
     if not row:
         raise HTTPException(404, "user not found")
     return row
@@ -175,13 +204,12 @@ def create_user(data: OnboardingIn, request: Request):
     uid = uuid.uuid4().hex
     now = time.time()
     with db.conn() as c:
-        c.execute("BEGIN IMMEDIATE")
-        account = accounts.current(c, request)
+        account = accounts.current(c, request, lock=True)
         if account and account["guide_uid"]:
             return {"user_id": account["guide_uid"]}
         if account:
-            c.execute("UPDATE family_accounts SET guide_uid=? WHERE id=?", (uid, account["id"]))
-        c.execute("INSERT INTO users(id,profile,created_at,last_seen) VALUES (?,?,?,?)",
+            c.execute("UPDATE family_accounts SET guide_uid=%s WHERE id=%s", (uid, account["id"]))
+        c.execute("INSERT INTO users(id,profile,created_at,last_seen) VALUES (%s,%s,%s,%s)",
                   (uid, fam.model_dump_json(), now, now))
     db.log(uid, "onboarding_done", data.model_dump())
     return {"user_id": uid}
@@ -190,9 +218,9 @@ def create_user(data: OnboardingIn, request: Request):
 @app.post("/api/users/{uid}/visit")
 def visit(uid: str):
     """Вызывается при каждом открытии приложения. Возвращает микро-вопрос, если он положен."""
-    row = _get_user(uid)
     with db.conn() as c:
-        c.execute("UPDATE users SET visits=visits+1, last_seen=? WHERE id=?", (time.time(), uid))
+        row = _read_user(c, uid, lock=True)
+        c.execute("UPDATE users SET visits=visits+1, last_seen=%s WHERE id=%s", (time.time(), uid))
     answered = set(json.loads(row["answered"]))
     manual = set(json.loads(row["profile"]).get("outing_manual", []))
     q = next((m for m in QUESTIONS["micro"] if m["id"] not in answered
@@ -221,7 +249,7 @@ def _change_profile(uid: str, edit, event: str, payload: dict) -> dict:
     # Сначала строим результат, затем публикуем профиль, план и событие вместе.
     while True:
         with db.conn() as c:
-            c.execute("BEGIN")
+            c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             row = _read_user(c, uid)
             done = _done_steps(uid, c)
         profile = json.loads(row["profile"])
@@ -234,11 +262,11 @@ def _change_profile(uid: str, edit, event: str, payload: dict) -> dict:
             refreshed = chains.refresh_plan(json.loads(saved), Family.model_validate(profile), list(load_cards()), chosen)
             saved = json.dumps(refreshed, ensure_ascii=False)
         with db.conn() as c:
-            c.execute("BEGIN IMMEDIATE")
+            _read_user(c, uid, lock=True)
             if row["plan"] and _done_steps(uid, c) != done:
                 continue
-            updated = c.execute("""UPDATE users SET profile=?, answered=?, plan=? WHERE id=?
-                                   AND profile=? AND answered=? AND plan IS ?""",
+            updated = c.execute("""UPDATE users SET profile=%s, answered=%s, plan=%s WHERE id=%s
+                                   AND profile=%s AND answered=%s AND plan IS NOT DISTINCT FROM %s""",
                                 (encoded, json.dumps(sorted(answered)), saved, uid,
                                  row["profile"], row["answered"], row["plan"]))
             if updated.rowcount:
@@ -286,14 +314,14 @@ def _refresh_saved_plan(uid: str):
     # на свежем плане, чтобы не затереть перестановку домашних игр.
     while True:
         with db.conn() as c:
-            c.execute("BEGIN")
+            c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
             row = _read_user(c, uid)
             if not row["plan"]:
                 return
             done = {k: v["card_id"] for k, v in _done_steps(uid, c).items()}
         p = chains.refresh_plan(json.loads(row["plan"]), _family(row), list(load_cards()), done)
         with db.conn() as c:
-            changed = c.execute("UPDATE users SET plan=? WHERE id=? AND plan=? AND profile=?",
+            changed = c.execute("UPDATE users SET plan=%s WHERE id=%s AND plan=%s AND profile=%s",
                                 (json.dumps(p, ensure_ascii=False), uid, row["plan"], row["profile"]))
             if changed.rowcount:
                 return
@@ -306,7 +334,7 @@ def choose_chain(uid: str, data: ChainIn):
         row = _get_user(uid)
         p = chains.build_plan(_family(row), list(load_cards()), data.chain_id)
         with db.conn() as c:
-            changed = c.execute("UPDATE users SET chain_id=?, plan=? WHERE id=? AND profile=?",
+            changed = c.execute("UPDATE users SET chain_id=%s, plan=%s WHERE id=%s AND profile=%s",
                                 (data.chain_id, json.dumps(p, ensure_ascii=False), uid, row["profile"]))
             if changed.rowcount:
                 db.insert_event(c, uid, "chain_selected", data.model_dump())
@@ -314,8 +342,8 @@ def choose_chain(uid: str, data: ChainIn):
 
 
 def _done_steps(uid: str, c) -> dict[str, dict]:
-    rows = c.execute("""SELECT payload FROM events WHERE user_id=? AND type='step_done'
-                        AND id > (SELECT COALESCE(MAX(id), 0) FROM events WHERE user_id=? AND type='chain_selected')
+    rows = c.execute("""SELECT payload FROM events WHERE user_id=%s AND type='step_done'
+                        AND id > (SELECT COALESCE(MAX(id), 0) FROM events WHERE user_id=%s AND type='chain_selected')
                         ORDER BY id""", (uid, uid)).fetchall()
     out = {}
     for r in rows:
@@ -327,7 +355,7 @@ def _done_steps(uid: str, c) -> dict[str, dict]:
 @app.get("/api/users/{uid}/plan")
 def plan(uid: str):
     with db.conn() as c:
-        c.execute("BEGIN")
+        c.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
         row = _read_user(c, uid)
         done = _done_steps(uid, c)
     if not row["chain_id"]:
@@ -341,7 +369,7 @@ def plan(uid: str):
     else:  # пользователь из старой версии без сохранённого плана
         p = chains.build_plan(_family(row), cards, row["chain_id"])
         with db.conn() as c:
-            saved = c.execute("UPDATE users SET plan=? WHERE id=? AND plan IS ? AND chain_id=? AND profile=?",
+            saved = c.execute("UPDATE users SET plan=%s WHERE id=%s AND plan IS NOT DISTINCT FROM %s AND chain_id=%s AND profile=%s",
                               (json.dumps(p, ensure_ascii=False), uid, row["plan"], row["chain_id"], row["profile"]))
         if not saved.rowcount:
             return plan(uid)
@@ -390,8 +418,7 @@ class StepDoneIn(BaseModel):
 
 def _complete_home(uid: str, data: StepDoneIn) -> dict:
     with db.conn() as c:
-        c.execute("BEGIN IMMEDIATE")
-        row = _read_user(c, uid)
+        row = _read_user(c, uid, lock=True)
         saved = json.loads(row["plan"])
         step = next((s for w in saved["weeks"] for s in w["steps"] if s["id"] == data.step_id), None)
         if not step or step["kind"] != "home" or step["card_id"] != data.card_id:
@@ -404,7 +431,7 @@ def _complete_home(uid: str, data: StepDoneIn) -> dict:
             change = chains.adapt_next_home(saved, _family(row), list(load_cards()), data.step_id, done)
             if change:
                 payload["adaptation"] = change
-                c.execute("UPDATE users SET plan=? WHERE id=?", (json.dumps(saved, ensure_ascii=False), uid))
+                c.execute("UPDATE users SET plan=%s WHERE id=%s", (json.dumps(saved, ensure_ascii=False), uid))
         db.insert_event(c, uid, "step_done", payload)
     return {"ok": True}
 
@@ -445,5 +472,8 @@ def feedback(uid: str, data: FeedbackIn):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "cards": len(load_cards()),
+    with db.conn() as c:
+        c.execute("SELECT 1")
+    return {"ok": True, "database": "postgresql", "geocoder": "dadata" if os.getenv("DADATA_TOKEN") else "local",
+            "cards": len(load_cards()),
             "ranker_requested": os.getenv("RANKER", "formula").lower(), "ranker_loaded": get_ranker().name}

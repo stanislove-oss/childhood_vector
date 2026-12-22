@@ -9,7 +9,7 @@ from vector.catalog import venue_is_held
 
 
 def test_queue_shares_source_fetch_and_exposes_unreachable_or_due_records(tmp_path, monkeypatch, capsys):
-    monkeypatch.setenv("DB_PATH", str(tmp_path / "data.db"))
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
     card = json.loads((Path(__file__).parent / "fixtures/reviewed_november.json").read_text())["cards"][0]
     card["source_checks"] = {"source_url": ["программа"], "terms_url": ["600 ₽"]}
     card["source_alerts"] = ["занятие отменено"]

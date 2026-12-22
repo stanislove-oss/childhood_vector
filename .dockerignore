@@ -11,3 +11,5 @@ models/
 .pytest_cache/
 catboost_info/
 venue-holds/
+*.dump
+waitlist.csv

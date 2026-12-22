@@ -3,7 +3,7 @@
   "short_name": "Вектор",
   "start_url": "/app",
   "display": "standalone",
-  "background_color": "#fbf8f3",
-  "theme_color": "#2f6f5e",
+  "background_color": "#fff0e5",
+  "theme_color": "#fbe8dd",
   "icons": [{"src": "/static/icon.svg", "sizes": "any", "type": "image/svg+xml"}]
 }

@@ -59,7 +59,7 @@ def reviewed_revision(cards: list[Card]) -> str | None:
 
 def venue_hold_path(card_id: str) -> Path:
     # Один маркер на площадку или сеанс. Изменение одного ID не затирает остальные блокировки.
-    root = Path(os.getenv("DB_PATH", "vector.db")).parent / "venue-holds"
+    root = Path(os.getenv("DATA_DIR", ".")) / "venue-holds"
     return root / hashlib.sha256(card_id.encode()).hexdigest()
 
 

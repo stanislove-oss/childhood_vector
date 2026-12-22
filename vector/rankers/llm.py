@@ -10,6 +10,8 @@
 from __future__ import annotations
 
 import json
+import logging
+import math
 import os
 import re
 import time
@@ -36,11 +38,12 @@ SYSTEM_PROMPT = (
 def describe_family(f: Family) -> str:
     parts = [
         f"ребёнку {f.child_age} лет",
-        f"район: {f.district}",
         f"цель: развивать {QUALITY_RU.get(f.goal_quality, f.goal_quality)}",
         {"walk": "передвигаются пешком", "transit": "на общественном транспорте", "car": "есть машина"}[f.transport],
         f"готовы ехать до {f.travel_limit()} мин",
     ]
+    if f.district:
+        parts.insert(1, f"район: {f.district}")
     if f.budget_rub is not None:
         parts.append(f"бюджет до {f.budget_rub} ₽")
     if f.day is not None:
@@ -75,15 +78,18 @@ def price_rub(price_id: str, tin: float, tout: float) -> float:
 
 
 def parse_top3(text: str, valid: set[str]) -> tuple[list[str], dict[str, str]]:
-    m = re.search(r"\{.*\}", text, re.S)
+    m = re.search(r"\{.*\}", text, re.DOTALL)
     if not m:
         return [], {}
     try:
         data = json.loads(m.group(0))
     except json.JSONDecodeError:
         return [], {}
-    top = [i for i in data.get("top3", []) if i in valid]
-    why = {k: v for k, v in (data.get("why") or {}).items() if k in valid}
+    if not isinstance(data, dict) or not isinstance(data.get("top3"), list):
+        return [], {}
+    top = [i for i in data["top3"] if isinstance(i, str) and i in valid]
+    reasons = data.get("why")
+    why = {k: v for k, v in reasons.items() if k in valid and isinstance(v, str)} if isinstance(reasons, dict) else {}
     return list(dict.fromkeys(top))[:3], why
 
 
@@ -98,6 +104,9 @@ class LLMClient:
         self.auth_scheme = os.getenv("LLM_AUTH_SCHEME", "Bearer")  # для Yandex: Api-Key
         self.price_id = os.getenv("LLM_PRICE_ID", self.model)
         self.require_accounting = require_accounting
+        self.timeout = float(os.getenv("LLM_TIMEOUT_SECONDS", "60" if require_accounting else "8"))
+        if not math.isfinite(self.timeout) or not 0 < self.timeout <= 120:
+            raise ValueError("Проверьте LLM_TIMEOUT_SECONDS")
         self.reported_models: set[str] = set()
         self._token, self._token_exp = None, 0.0
         if not self.api_key:
@@ -118,8 +127,8 @@ class LLMClient:
             "https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
             headers={"Authorization": f"Basic {self.api_key}", "RqUID": str(uuid.uuid4())},
             data={"scope": os.getenv("GIGACHAT_SCOPE", "GIGACHAT_API_PERS")},
-            verify=os.getenv("GIGACHAT_CA", True),
-            timeout=30,
+            verify=os.getenv("GIGACHAT_CA") or True,
+            timeout=self.timeout,
         )
         r.raise_for_status()
         js = r.json()
@@ -130,7 +139,7 @@ class LLMClient:
         if self.provider == "gigachat":
             url = (self.base_url or "https://api.giga.chat/v1") + "/chat/completions"
             headers = {"Authorization": f"Bearer {self._gigachat_token()}"}
-            verify = os.getenv("GIGACHAT_CA", True)
+            verify = os.getenv("GIGACHAT_CA") or True
         else:
             url = f"{self.base_url}/chat/completions"
             headers = {"Authorization": f"{self.auth_scheme} {self.api_key}"}
@@ -147,7 +156,7 @@ class LLMClient:
             body["thinking"] = {"type": "disabled"}
         if self.base_url == "https://ai.api.cloud.yandex.net/v1" and self.model.endswith("/qwen3.6-35b-a3b"):
             body["reasoning_effort"] = "none"
-        r = httpx.post(url, headers=headers, json=body, timeout=60, verify=verify)
+        r = httpx.post(url, headers=headers, json=body, timeout=self.timeout, verify=verify)
         r.raise_for_status()
         js = r.json()
         if js.get("model"):
@@ -167,11 +176,19 @@ class LLMRanker(Ranker):
         self.fallback = fallback  # чем дополнить, если модель вернула меньше 3 валидных id
 
     def rank(self, fam: Family, cands: list[Card], travel: dict[str, int | None]) -> RankResult:
-        user = ranking_prompt(fam, cands, travel)
-        text, tin, tout = self.client.chat(SYSTEM_PROMPT, user)
-        top, why = parse_top3(text, {c.id for c in cands})
+        # Для зафиксированных синтетических профилей сохраняем исходный протокол бенчмарка.
+        profile = fam if getattr(self.client, "require_accounting", False) else fam.model_copy(update={"district": ""})
+        user = ranking_prompt(profile, cands, travel)
+        try:
+            text, tin, tout = self.client.chat(SYSTEM_PROMPT, user)
+            top, why = parse_top3(text, {c.id for c in cands})
+        except (httpx.HTTPError, OSError, ValueError, TypeError, IndexError, KeyError, AttributeError) as exc:
+            if not self.fallback or getattr(self.client, "require_accounting", False):
+                raise
+            logging.getLogger(__name__).warning("Ошибка LLM (%s), используется формула", type(exc).__name__)
+            return self.fallback.rank(fam, cands, travel)
         rest = [c.id for c in cands if c.id not in top]
-        if self.fallback and len(top) < 3:
+        if self.fallback and rest:
             fb = self.fallback.rank(fam, [c for c in cands if c.id in rest], travel).order
             rest = fb
         return RankResult(
@@ -193,7 +210,8 @@ class HybridRanker(Ranker):
 
     def rank(self, fam: Family, cands: list[Card], travel: dict[str, int | None]) -> RankResult:
         pre = self.pre.rank(fam, cands, travel).order
-        short = [c for c in cands if c.id in set(pre[: self.n])]
+        by_id = {c.id: c for c in cands}
+        short = [by_id[key] for key in pre[:self.n]]
         res = self.llm.rank(fam, short, travel)
         tail = [i for i in pre if i not in res.order]
         res.order = res.order + tail
