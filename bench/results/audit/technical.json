@@ -1,0 +1,23 @@
+{
+  "random_overlap": 0.27447,
+  "random_proxy": 0.37356,
+  "nearest_proxy": 0.36667,
+  "formula_proxy": 0.91667,
+  "formula_nearest_overlap": 0.26667,
+  "profiles": 20,
+  "eligible": 225,
+  "pairs": 225,
+  "paired_delta_95": [
+    0.55,
+    0.41667,
+    0.68333
+  ],
+  "cases": 18,
+  "correct": 18,
+  "prohibited": 16,
+  "false_admissions": 0,
+  "games": 600,
+  "shorter_available": 546,
+  "changed": 481,
+  "step_correct": 600
+}

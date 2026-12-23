@@ -1,0 +1,6451 @@
+{
+  "version": "4.0.0",
+  "product": "Вектор детства",
+  "language": "ru",
+  "entry": "entryGate",
+  "scope": "Полный сквозной путь семьи 4–6 лет, актуальный на 23.12.2026: 600 игр, 15 навыков, 4 вкладки, бюджет/ритм, досуг, демодоступ и сценарий подписки. Подтверждённая продуктовая логика отделена от демонстрации интерфейса и предложений к бэкенду. Не является утверждением о работающих платежах, геокодировании, авторизации или проведенном пилоте.",
+  "nodes": [
+    {
+      "id": "entryGate",
+      "step": 1,
+      "title": "Открытие приложения",
+      "text": "Новый пользователь → знакомство. Подтверждённая действующая сессия → сохранённый профиль; при незавершённой настройке → данные семьи. Без действующей сессии — вход.",
+      "role": "decision",
+      "access": "account_setup",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "intro",
+      "step": 2,
+      "title": "Что здесь можно найти?",
+      "text": "Домашние игры для детей 4–6 лет, интересные места и секции рядом с домом.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "homeTour",
+      "step": 3,
+      "title": "Главная",
+      "text": "Здесь видно, сколько раз вы играли и куда выбирались. Ниже — две идеи на сегодня.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "gamesTour",
+      "step": 4,
+      "title": "Игры",
+      "text": "Выберите навык и откройте домашнюю игру. Всё необходимое найдётся дома.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "leisureTour",
+      "step": 5,
+      "title": "Досуг",
+      "text": "Найдите место для прогулки или секцию для регулярных занятий рядом с домом.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "profileTour",
+      "step": 6,
+      "title": "Профиль",
+      "text": "Здесь можно изменить возраст ребёнка, адрес, бюджет и ритм семьи.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "register",
+      "step": 7,
+      "title": "Регистрация",
+      "text": "Укажите почту и отправьте запрос. Откройте письмо на этом же или другом устройстве.",
+      "role": "screen",
+      "access": "account_setup",
+      "fields": [
+        "email"
+      ],
+      "status": "prototype"
+    },
+    {
+      "id": "verify",
+      "step": 8,
+      "title": "Подтверждение почты",
+      "text": "Подтвердите адрес по инструкции в письме. Настройка семьи откроется после проверки.",
+      "role": "screen",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "loginVerify",
+      "step": 9,
+      "title": "Подтверждение входа",
+      "text": "Подтвердите запрос входа по почте. Старые или использованные ссылки недействительны. В макете подтверждение условное.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "loginResend",
+      "step": 10,
+      "title": "Письмо для входа не пришло",
+      "text": "Запросите новое; прежняя ссылка отменяется только после успешной замены.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "family",
+      "step": 11,
+      "title": "Данные семьи",
+      "text": "Возраст ребёнка 4, 5 или 6; домашний адрес без квартиры, подтверждённая точка; бюджет на один выход (₽, 0 — только бесплатные). При изменении сохраняем журнал.",
+      "role": "screen",
+      "access": "verified",
+      "fields": [
+        "age",
+        "address",
+        "budget"
+      ],
+      "status": "prototype"
+    },
+    {
+      "id": "rhythm",
+      "step": 12,
+      "title": "Наш ритм",
+      "text": "Выберите игры дома и выходы в неделю отдельно, без расписания. В макете 1–14 раз для каждой цели; это ориентир, дни семья выбирает сама.",
+      "role": "screen",
+      "access": "verified",
+      "fields": [
+        "gamesWeekly",
+        "outingsWeekly"
+      ],
+      "status": "prototype"
+    },
+    {
+      "id": "deferSetup",
+      "step": 13,
+      "title": "Продолжить позже",
+      "text": "Настройку можно закончить при следующем входе. Не выдавать доступ раньше заполнения профиля; незавершённые данные снова вводятся в макете.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "home",
+      "step": 14,
+      "title": "Главная",
+      "text": "В начале недели оба кольца пусты. Ниже — игра и идея для выхода. Выберите рекомендацию или вкладку.",
+      "role": "screen",
+      "rings": [
+        0,
+        3,
+        0,
+        1
+      ],
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "skills",
+      "step": 15,
+      "title": "Выбор навыка",
+      "text": "Прокрутите единый список из 15 навыков. Для примера откройте «Любознательность».",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "games",
+      "step": 16,
+      "title": "Игры по навыку",
+      "text": "40 игр на навык (динамическое число из каталога), 600 всего. Название, время, краткий смысл и галочка «уже играли».",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "game",
+      "step": 17,
+      "title": "Карточка игры · Карта тихого маяка",
+      "text": "Пример из каталога 4.2. Коротко об игре, длительность, домашние материалы, подготовка, подробные шаги, зачем играть и источники. Начать — создать одну сессию.",
+      "role": "screen",
+      "exampleGameId": "Q01-G03",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "play",
+      "step": 18,
+      "title": "Игра началась",
+      "text": "Читайте полные инструкции из каталога. Если закончили, отметьте «Мы сыграли». Если остановились раньше, завершите без отметки.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "played",
+      "step": 19,
+      "title": "Игра отмечена",
+      "text": "Успешная отметка обновляет недельные сессии и число уникальных игр. Пример первого раза: 1/40 по навыку, 1/3 дома. Повтор увеличивает недельный счётчик, не число уникальных.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "leisure",
+      "step": 20,
+      "title": "Место или секция?",
+      "text": "Для разового выхода нажмите «Место». Адрес и бюджет уже взяты из профиля. Здесь же находится избранное.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "outSkill",
+      "step": 21,
+      "title": "Что хочется развивать?",
+      "text": "Выберите навык, например любознательность. Приложение ищет варианты рядом с домом в рамках бюджета.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "results",
+      "step": 22,
+      "title": "Подборка до пяти вариантов",
+      "text": "До пяти уникальных подходящих мест или секций. Фото, название, краткий смысл и мини-иконки времени пешком/автобусом/машиной; оценки подборки отдельно.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "searchError",
+      "step": 23,
+      "title": "Подборка не загрузилась",
+      "text": "Сохранить навык, тип и условия. Повторить поиск; это не нулевая выдача и не визит.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "detail",
+      "step": 24,
+      "title": "Карточка океанариума",
+      "text": "Большое фото, адрес и звёздочка. Краткое описание с раскрытием, 3–4 строки о связи с выбранным навыком. Полная цена каждой программы, информация и действия ниже.",
+      "role": "screen",
+      "variant": "place | section",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "prices",
+      "step": 25,
+      "title": "Цена каждой программы",
+      "text": "Каждая программа и её стоимость отдельно: детский и взрослый вход, экскурсия, пробное занятие и абонемент. Включено в билет ≠ бесплатно. Неизвестно ≠ 0 ₽.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "info",
+      "step": 26,
+      "title": "Перед выходом",
+      "text": "Часы работы, туалет (да/нет/неизвестно), телефон, сайт, отзывы со ссылками, адрес и Яндекс Карты. Нет данных — честно показать. Визит отмечается только вручную.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "visited",
+      "step": 27,
+      "title": "Визит отмечен",
+      "text": "Океанариум исчез из списка «Ещё не были». Зелёное кольцо показывает 1 выход из 1. Домашние игры считаются отдельно.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "rejectDone",
+      "step": 28,
+      "title": "Вариант скрыт",
+      "text": "После подтверждения вернуться в выдачу, если она существует; иначе в Досуг/избранное или на Главную, в соответствии с исходным контекстом.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "progress",
+      "step": 29,
+      "title": "Неделя семьи",
+      "text": "Фактические общие занятия семьи, не баллы способностей ребёнка. Пропущенные дни не требуют отработки.",
+      "role": "screen",
+      "rings": [
+        1,
+        3,
+        1,
+        1
+      ],
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "week",
+      "step": 30,
+      "title": "Снова на старте",
+      "text": "Новые недельные счётчики — с нуля, история и галочки остаются. Экран иллюстрирует состояние, не обязательный диалог.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "settings",
+      "step": 31,
+      "title": "Настройки",
+      "text": "Изменение возраста/адреса/бюджета, ритма, управление подпиской.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "tourReview",
+      "step": 32,
+      "title": "Повторное знакомство",
+      "text": "Пять экранов обучения из профиля; по завершении вернуться в профиль, не регистрировать заново.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "logout",
+      "step": 33,
+      "title": "Выйти из профиля?",
+      "text": "Подтвердите выход или останьтесь. Выход не удаляет аккаунт, игры и историю визитов.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "trialExpired",
+      "step": 34,
+      "title": "Период доступа закончился",
+      "text": "Пробный месяц или оплаченный срок завершён — показать актуальный статус. Предлагаем перейти к подписке. Политика доступа после срока, уведомления и точная дата истечения требуют согласования; историю не удалять.",
+      "role": "decision",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscription",
+      "step": 35,
+      "title": "Подписка · 390 ₽/месяц",
+      "text": "Первый месяц все разделы бесплатны; затем предложена подписка 390 ₽/мес. В макете нет карты, списаний или действующей подписки.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "checkout",
+      "step": 36,
+      "title": "Оформление реальной подписки",
+      "text": "Условия, 390 ₽/месяц, сроки, согласие и условия продления/отмены; платёжный провайдер и автоматическое продление пока не утверждены.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentPending",
+      "step": 37,
+      "title": "Подтверждение оплаты",
+      "text": "Ждать проверенного статуса провайдера; кнопка или возврат из формы не означает оплату. Повтор запроса идемпотентен.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paidActive",
+      "step": 38,
+      "title": "Подписка активна",
+      "text": "Только подтверждённая сервером реальная оплата создаёт платный период и событие первой конверсии.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "login",
+      "step": 1,
+      "title": "Уже есть аккаунт",
+      "text": "Вход по почте: подтвердите новый запрос. После подтверждения завершённый профиль открывает Главную, незавершённый — настройку семьи. Рабочий метод входа согласовать со Стасом.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "invalid",
+      "step": 7,
+      "title": "Ошибка в адресе",
+      "text": "Проверьте написание почты. Если письмо не отправилось, повторите отправку.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "exists",
+      "step": 7,
+      "title": "Почта уже используется",
+      "text": "Если вы регистрировались раньше, войдите в свой аккаунт.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "resend",
+      "step": 8,
+      "title": "Письмо не пришло",
+      "text": "Проверьте спам. Если письма нет или срок подтверждения истёк, запросите новое.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "wrong",
+      "step": 8,
+      "title": "В почте опечатка",
+      "text": "Вернитесь к регистрации и замените адрес. Подтверждение прежней почты отменится.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "loginInvalid",
+      "step": 9,
+      "title": "Не удалось войти",
+      "text": "Проверьте почту или создайте аккаунт. В рабочей версии формулировку согласовать с требованиями безопасности.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "challengeExpired",
+      "step": 9,
+      "title": "Ссылка недействительна",
+      "text": "Запросить новое письмо в исходном режиме входа или регистрации.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "loginWrong",
+      "step": 10,
+      "title": "Изменить почту входа",
+      "text": "Вернуться к вводу почты. Старый запрос становится недействительным.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "fix",
+      "step": 11,
+      "title": "Не найден адрес",
+      "text": "Уточните улицу и дом; возраст, бюджет и введённый адрес сохраняются в черновике.",
+      "role": "branch",
+      "access": "verified",
+      "status": "prototype"
+    },
+    {
+      "id": "familyValidation",
+      "step": 11,
+      "title": "Проверьте данные семьи",
+      "text": "Неверный возраст, пустой адрес, неподтверждённая точка или нецелый/отрицательный бюджет: исправьте поле, черновик не теряется.",
+      "role": "branch",
+      "access": "verified",
+      "status": "prototype"
+    },
+    {
+      "id": "change",
+      "step": 12,
+      "title": "Пример выбора",
+      "text": "Пример, не обязательная норма: 3 игры и 1 выход. Можно изменить частоту.",
+      "role": "branch",
+      "access": "verified",
+      "status": "prototype"
+    },
+    {
+      "id": "retry",
+      "step": 12,
+      "title": "Настройки не сохранились",
+      "text": "Проверьте соединение и повторите сохранение. Введённые данные останутся.",
+      "role": "branch",
+      "access": "verified",
+      "status": "prototype"
+    },
+    {
+      "id": "gameRec",
+      "step": 14,
+      "title": "Сразу к игре",
+      "text": "Нажмите рекомендованную игру из текущего каталога на Главной. Выбирать навык повторно не нужно.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "placeRec",
+      "step": 14,
+      "title": "Сразу к месту",
+      "text": "Нажмите рекомендованное непосещённое место на Главной. Можно сразу посмотреть цены и сохранить место.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "other",
+      "step": 15,
+      "title": "Можно выбрать другой",
+      "text": "Например, «Командная работа». Для каждого навыка есть свой список из 40 игр.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "gameSearch",
+      "step": 15,
+      "title": "Поиск игры",
+      "text": "Поищите по названию в каталоге 600 игр, откройте результат напрямую. Возврат сохраняет запрос и позицию.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "repeat",
+      "step": 16,
+      "title": "Игра с галочкой",
+      "text": "Карточка остаётся доступной. Повтор знакомой игры не добавляет новую к числу изученных.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "backList",
+      "step": 17,
+      "title": "Передумали играть",
+      "text": "Закройте карточку без отметки. Можно выбрать другую игру или вернуться на главную.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "paused",
+      "step": 18,
+      "title": "Остановились раньше",
+      "text": "Если ребёнок устал, можно закончить без отметки. Игра останется в списке.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "playErr",
+      "step": 18,
+      "title": "Отметка не сохранилась",
+      "text": "Повторите отправку. При двойном нажатии игра засчитается один раз.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "checkPlay",
+      "step": 19,
+      "title": "Проверить прогресс",
+      "text": "Оранжевое кольцо заполнилось на треть. Зелёное пока пустое.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype",
+      "exampleOnly": true,
+      "exampleNote": "Числа из демосценария; рассчитывать из фактической истории, не хранить как константы."
+    },
+    {
+      "id": "more",
+      "step": 19,
+      "title": "Ещё одна игра",
+      "text": "Можно остаться в том же навыке и открыть другую карточку.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "club",
+      "step": 20,
+      "title": "Секция",
+      "text": "Для регулярных занятий выберите «Секция». Например, можно искать студию рисования.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "favorites",
+      "step": 20,
+      "title": "Избранное",
+      "text": "Сохранённые ещё не посещённые места доступны напрямую без поиска. Посещение не отменяет звёздочку, но скрывает вариант из списка «Ещё не были».",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "empty",
+      "step": 21,
+      "title": "Нет совпадений",
+      "text": "Выберите другой навык или поменяйте бюджет в профиле. Адрес заново вводить не нужно.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "few",
+      "step": 21,
+      "title": "Нашлось меньше пяти",
+      "text": "Если подходят только три варианта, покажем три. Вы сможете изменить условия поиска.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "travel",
+      "step": 22,
+      "title": "Далеко пешком",
+      "text": "Если пешком от 60 минут, скрыть только пеший маршрут. При удобном другом способе место остаётся; неизвестный маршрут не показывать как 0 минут.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "rate",
+      "step": 22,
+      "title": "Оценить всю подборку",
+      "text": "Под списком отметьте, подошли ли варианты в целом. Оценка не означает посещения.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "hidden",
+      "step": 23,
+      "title": "Скрытые варианты",
+      "text": "При необходимости вернуть скрытые места в подборку. Восстановление не создаёт посещение.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "expand",
+      "step": 24,
+      "title": "Развернуть описание",
+      "text": "Нажмите на диагональные стрелки. Например, ребёнок сравнит, как двигаются скат и акула.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "save",
+      "step": 24,
+      "title": "Добавить в избранное",
+      "text": "Нажмите звёздочку. Позже откройте «Досуг» и выберите сохранённое место. Кольцо пока не изменится.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "clubPrice",
+      "step": 25,
+      "title": "Если выбрали секцию",
+      "text": "Пробное занятие, разовое занятие, абонемент: с ценой, единицей и периодом или числом уроков. Сравнение абонемента с бюджетом требует согласования.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "no",
+      "step": 25,
+      "title": "Не подходит",
+      "text": "Отметьте необязательные причины или комментарий. Только подтверждение «Скрыть» сохраняет отказ. Отмена/закрытие возвращает карточку без изменений.",
+      "role": "branch",
+      "access": "verified_profile",
+      "options": [
+        "Далеко",
+        "Дорого",
+        "Не по возрасту",
+        "Неинтересно ребёнку",
+        "Неудобное время",
+        "Другое"
+      ],
+      "multiple": true,
+      "required": false,
+      "status": "prototype"
+    },
+    {
+      "id": "map",
+      "step": 26,
+      "title": "Яндекс Карты",
+      "text": "Откройте точку на карте и постройте маршрут. Просмотр маршрута не засчитывается как визит.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "visitErr",
+      "step": 26,
+      "title": "Визит не записался",
+      "text": "Проверьте соединение и повторите отметку с тем же номером визита.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "visitHome",
+      "step": 27,
+      "title": "Вернуться на главную",
+      "text": "Можно сразу открыть другую рекомендацию. Оба счётчика уже обновлены.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "visitAgain",
+      "step": 27,
+      "title": "Повторный визит",
+      "text": "Если семья реально пришла ещё раз, новая отдельная отметка визита увеличит недельный счётчик; повтор отправки той же отметки не увеличит.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "profile",
+      "step": 29,
+      "title": "Профиль",
+      "text": "Данные семьи, «Наш ритм», настройки, подписка, повторное знакомство и выход. Отметки игр и поездок сохраняются при изменении профиля.",
+      "role": "branch",
+      "access": "verified_profile",
+      "fields": [
+        "age",
+        "address",
+        "budget",
+        "gamesWeekly",
+        "outingsWeekly"
+      ],
+      "status": "prototype"
+    },
+    {
+      "id": "adjust",
+      "step": 30,
+      "title": "Изменить ритм",
+      "text": "Откройте «Профиль» → «Наш ритм». Например, выберите две игры вместо трёх и один выход.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "familyEdit",
+      "step": 31,
+      "title": "Редактирование семьи",
+      "text": "Возраст, подтверждённый новый адрес, бюджет. Сохранение обновляет рекомендации, но не стирает отметки.",
+      "role": "screen",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "familyEditError",
+      "step": 31,
+      "title": "Ошибка редактирования",
+      "text": "Поля остаются в черновике, старый профиль и журнал не меняются.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "loggedOut",
+      "step": 33,
+      "title": "Выход выполнен",
+      "text": "Сессия закрыта, закрыты персональные экраны. Повторный вход той же подтверждённой почтой восстанавливает профиль и историю.",
+      "role": "branch",
+      "access": "account_setup",
+      "status": "prototype"
+    },
+    {
+      "id": "checkoutDemo",
+      "step": 35,
+      "title": "Демо оформления",
+      "text": "390 ₽/месяц; сейчас 0 ₽ в макете. Продолжение показывает только сценарий, не оплачивает.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "checkoutDemoDone",
+      "step": 35,
+      "title": "Демо завершено",
+      "text": "Оплаты не было. Подписка не подключена, доступ не изменился. Возврат к исходному разделу.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "prototype"
+    },
+    {
+      "id": "paymentFailed",
+      "step": 36,
+      "title": "Оплата не подтверждена",
+      "text": "Показать отказ или тайм-аут, безопасно проверить статус прежней операции; повторить только после исключения двойного списания.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionInactive",
+      "step": 36,
+      "title": "Доступ закончился или отменён",
+      "text": "Отмена будущего продления не удаляет историю. Право доступа до оплаченного срока и поведение после него требуют согласования.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionManage",
+      "step": 38,
+      "title": "Управление подпиской",
+      "text": "Смотреть статус, окончание оплаченного срока, продление и отказ от будущих списаний. Правила отмены и возвратов согласовать.",
+      "role": "branch",
+      "access": "verified_profile",
+      "status": "proposed_backend"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "intro.next",
+      "from": "intro",
+      "to": "homeTour",
+      "event": "next",
+      "guard": "always",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "intro.signIn",
+      "from": "intro",
+      "to": "login",
+      "event": "signIn",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "homeTour.next",
+      "from": "homeTour",
+      "to": "gamesTour",
+      "event": "next",
+      "guard": "always",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "gamesTour.next",
+      "from": "gamesTour",
+      "to": "leisureTour",
+      "event": "next",
+      "guard": "always",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "leisureTour.next",
+      "from": "leisureTour",
+      "to": "profileTour",
+      "event": "next",
+      "guard": "always",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "profileTour.next",
+      "from": "profileTour",
+      "to": "register",
+      "event": "next",
+      "guard": "always",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "register.submit",
+      "from": "register",
+      "to": "verify",
+      "event": "submit",
+      "guard": "emailValid && sent",
+      "effect": "storePendingEmail",
+      "kind": "forward"
+    },
+    {
+      "id": "register.failed",
+      "from": "register",
+      "to": "invalid",
+      "event": "failed",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "invalid.retry",
+      "from": "invalid",
+      "to": "register",
+      "event": "retry",
+      "guard": "always",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "register.existing",
+      "from": "register",
+      "to": "exists",
+      "event": "existing",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "exists.signIn",
+      "from": "exists",
+      "to": "login",
+      "event": "signIn",
+      "guard": "always",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "verify.verified",
+      "from": "verify",
+      "to": "family",
+      "event": "verified",
+      "guard": "serverVerified && authMode==register",
+      "effect": "setVerified",
+      "kind": "forward"
+    },
+    {
+      "id": "verify.missing",
+      "from": "verify",
+      "to": "resend",
+      "event": "missing",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "resend.resend",
+      "from": "resend",
+      "to": "verify",
+      "event": "resend",
+      "guard": "sent",
+      "effect": "replaceChallenge",
+      "kind": "return"
+    },
+    {
+      "id": "verify.edit",
+      "from": "verify",
+      "to": "wrong",
+      "event": "edit",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "wrong.change",
+      "from": "wrong",
+      "to": "register",
+      "event": "change",
+      "guard": "always",
+      "effect": "invalidateChallenge",
+      "kind": "return"
+    },
+    {
+      "id": "family.next",
+      "from": "family",
+      "to": "rhythm",
+      "event": "next",
+      "guard": "familyValid",
+      "effect": "keepDraft",
+      "kind": "forward"
+    },
+    {
+      "id": "family.invalid",
+      "from": "family",
+      "to": "fix",
+      "event": "invalid",
+      "guard": "addressNotFound",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "fix.edit",
+      "from": "fix",
+      "to": "family",
+      "event": "edit",
+      "guard": "always",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "rhythm.save",
+      "from": "rhythm",
+      "to": "home",
+      "event": "save",
+      "guard": "(saved && goalsValid && origin==setup) && accessAllowed(target)",
+      "effect": "commitProfileAndInitializeTrial",
+      "kind": "forward"
+    },
+    {
+      "id": "rhythm.select",
+      "from": "rhythm",
+      "to": "change",
+      "event": "select",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "change.apply",
+      "from": "change",
+      "to": "rhythm",
+      "event": "apply",
+      "guard": "always",
+      "effect": "updateDraftGoals",
+      "kind": "return"
+    },
+    {
+      "id": "rhythm.error",
+      "from": "rhythm",
+      "to": "retry",
+      "event": "error",
+      "guard": "!saved",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "retry.retry",
+      "from": "retry",
+      "to": "rhythm",
+      "event": "retry",
+      "guard": "always",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "home.games",
+      "from": "home",
+      "to": "skills",
+      "event": "games",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "home.openGame",
+      "from": "home",
+      "to": "gameRec",
+      "event": "openGame",
+      "guard": "gameAvailable",
+      "effect": "bindGame",
+      "kind": "branch"
+    },
+    {
+      "id": "gameRec.show",
+      "from": "gameRec",
+      "to": "game",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "home.openIdea",
+      "from": "home",
+      "to": "placeRec",
+      "event": "openIdea",
+      "guard": "ideaAvailable",
+      "effect": "bindListingAndSkill",
+      "kind": "branch"
+    },
+    {
+      "id": "placeRec.show",
+      "from": "placeRec",
+      "to": "detail",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "skills.select",
+      "from": "skills",
+      "to": "games",
+      "event": "select",
+      "guard": "(knownQuality) && accessAllowed(target)",
+      "effect": "setQuality",
+      "kind": "forward"
+    },
+    {
+      "id": "skills.browse",
+      "from": "skills",
+      "to": "other",
+      "event": "browse",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "other.back",
+      "from": "other",
+      "to": "skills",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "games.open",
+      "from": "games",
+      "to": "game",
+      "event": "open",
+      "guard": "(gameInQuality) && accessAllowed(target)",
+      "effect": "bindGame",
+      "kind": "forward"
+    },
+    {
+      "id": "games.replay",
+      "from": "games",
+      "to": "repeat",
+      "event": "replay",
+      "guard": "alreadyPlayed",
+      "effect": "bindGame",
+      "kind": "branch"
+    },
+    {
+      "id": "repeat.show",
+      "from": "repeat",
+      "to": "game",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "game.begin",
+      "from": "game",
+      "to": "play",
+      "event": "begin",
+      "guard": "accessAllowed(target)",
+      "effect": "ensureOneSession",
+      "kind": "forward"
+    },
+    {
+      "id": "game.close",
+      "from": "game",
+      "to": "backList",
+      "event": "close",
+      "guard": "always",
+      "effect": "setQualityFromGame",
+      "kind": "branch"
+    },
+    {
+      "id": "backList.list",
+      "from": "backList",
+      "to": "games",
+      "event": "list",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "play.confirm",
+      "from": "play",
+      "to": "played",
+      "event": "confirm",
+      "guard": "(writeOK) && accessAllowed(target)",
+      "effect": "recordPlay",
+      "kind": "forward"
+    },
+    {
+      "id": "play.leave",
+      "from": "play",
+      "to": "paused",
+      "event": "leave",
+      "guard": "accessAllowed(target)",
+      "effect": "cancelUnconfirmedSessionKeepOrigin",
+      "kind": "branch"
+    },
+    {
+      "id": "paused.back",
+      "from": "paused",
+      "to": "games",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "play.error",
+      "from": "play",
+      "to": "playErr",
+      "event": "error",
+      "guard": "(!writeOK) && accessAllowed(target)",
+      "effect": "retainSession",
+      "kind": "branch"
+    },
+    {
+      "id": "playErr.retry",
+      "from": "playErr",
+      "to": "played",
+      "event": "retry",
+      "guard": "(writeOK) && accessAllowed(target)",
+      "effect": "recordPlay",
+      "kind": "return"
+    },
+    {
+      "id": "played.leisure",
+      "from": "played",
+      "to": "leisure",
+      "event": "leisure",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "played.progress",
+      "from": "played",
+      "to": "checkPlay",
+      "event": "progress",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkPlay.show",
+      "from": "checkPlay",
+      "to": "home",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "played.another",
+      "from": "played",
+      "to": "more",
+      "event": "another",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "more.show",
+      "from": "more",
+      "to": "game",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "bindNextGame",
+      "kind": "return"
+    },
+    {
+      "id": "leisure.place",
+      "from": "leisure",
+      "to": "outSkill",
+      "event": "place",
+      "guard": "accessAllowed(target)",
+      "effect": "type=place",
+      "kind": "forward"
+    },
+    {
+      "id": "leisure.section",
+      "from": "leisure",
+      "to": "club",
+      "event": "section",
+      "guard": "accessAllowed(target)",
+      "effect": "type=section",
+      "kind": "branch"
+    },
+    {
+      "id": "club.next",
+      "from": "club",
+      "to": "outSkill",
+      "event": "next",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "leisure.saved",
+      "from": "leisure",
+      "to": "favorites",
+      "event": "saved",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "favorites.select",
+      "from": "favorites",
+      "to": "detail",
+      "event": "select",
+      "guard": "(pendingFavorite) && accessAllowed(target)",
+      "effect": "bindListingAndSkill",
+      "kind": "return"
+    },
+    {
+      "id": "outSkill.search",
+      "from": "outSkill",
+      "to": "results",
+      "event": "search",
+      "guard": "(count==5) && accessAllowed(target)",
+      "effect": "setQualityAndResults",
+      "kind": "forward"
+    },
+    {
+      "id": "outSkill.empty",
+      "from": "outSkill",
+      "to": "empty",
+      "event": "empty",
+      "guard": "(count==0) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "empty.back",
+      "from": "empty",
+      "to": "outSkill",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "outSkill.partial",
+      "from": "outSkill",
+      "to": "few",
+      "event": "partial",
+      "guard": "(0<count && count<5) && accessAllowed(target)",
+      "effect": "setQualityAndResults",
+      "kind": "branch"
+    },
+    {
+      "id": "few.show",
+      "from": "few",
+      "to": "results",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "results.open",
+      "from": "results",
+      "to": "detail",
+      "event": "open",
+      "guard": "(inResults) && accessAllowed(target)",
+      "effect": "bindListingAndSkill",
+      "kind": "forward"
+    },
+    {
+      "id": "results.routes",
+      "from": "results",
+      "to": "travel",
+      "event": "routes",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "travel.back",
+      "from": "travel",
+      "to": "results",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "results.rate",
+      "from": "results",
+      "to": "rate",
+      "event": "rate",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rate.submit",
+      "from": "rate",
+      "to": "results",
+      "event": "submit",
+      "guard": "(ratingValid) && accessAllowed(target)",
+      "effect": "saveSetRating",
+      "kind": "return"
+    },
+    {
+      "id": "detail.scroll",
+      "from": "detail",
+      "to": "prices",
+      "event": "scroll",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "detail.expand",
+      "from": "detail",
+      "to": "expand",
+      "event": "expand",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "expand.collapse",
+      "from": "expand",
+      "to": "detail",
+      "event": "collapse",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "detail.star",
+      "from": "detail",
+      "to": "save",
+      "event": "star",
+      "guard": "(!savedListing) && accessAllowed(target)",
+      "effect": "saveFavorite",
+      "kind": "branch"
+    },
+    {
+      "id": "save.view",
+      "from": "save",
+      "to": "favorites",
+      "event": "view",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "prices.scroll",
+      "from": "prices",
+      "to": "info",
+      "event": "scroll",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "prices.sectionPrices",
+      "from": "prices",
+      "to": "clubPrice",
+      "event": "sectionPrices",
+      "guard": "(type==section) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "clubPrice.back",
+      "from": "clubPrice",
+      "to": "prices",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "prices.reject",
+      "from": "prices",
+      "to": "no",
+      "event": "reject",
+      "guard": "accessAllowed(target)",
+      "effect": "openRejectSheetNoWrite",
+      "kind": "branch"
+    },
+    {
+      "id": "no.submit",
+      "from": "no",
+      "to": "rejectDone",
+      "event": "submit",
+      "guard": "accessAllowed(target)",
+      "effect": "saveRejectionAndOptionalReasons",
+      "kind": "return"
+    },
+    {
+      "id": "info.confirm",
+      "from": "info",
+      "to": "visited",
+      "event": "confirm",
+      "guard": "(writeOK) && accessAllowed(target)",
+      "effect": "recordVisit",
+      "kind": "forward"
+    },
+    {
+      "id": "info.map",
+      "from": "info",
+      "to": "map",
+      "event": "map",
+      "guard": "accessAllowed(target)",
+      "effect": "openMap",
+      "kind": "branch"
+    },
+    {
+      "id": "map.back",
+      "from": "map",
+      "to": "info",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "info.error",
+      "from": "info",
+      "to": "visitErr",
+      "event": "error",
+      "guard": "(!writeOK) && accessAllowed(target)",
+      "effect": "retainVisit",
+      "kind": "branch"
+    },
+    {
+      "id": "visitErr.retry",
+      "from": "visitErr",
+      "to": "visited",
+      "event": "retry",
+      "guard": "(writeOK) && accessAllowed(target)",
+      "effect": "recordVisit",
+      "kind": "return"
+    },
+    {
+      "id": "visited.overview",
+      "from": "visited",
+      "to": "progress",
+      "event": "overview",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "visited.home",
+      "from": "visited",
+      "to": "visitHome",
+      "event": "home",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "visitHome.show",
+      "from": "visitHome",
+      "to": "home",
+      "event": "show",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "return"
+    },
+    {
+      "id": "progress.rollover",
+      "from": "progress",
+      "to": "week",
+      "event": "rollover",
+      "guard": "(newWeek) && accessAllowed(target)",
+      "effect": "refreshWeek",
+      "kind": "forward"
+    },
+    {
+      "id": "progress.edit",
+      "from": "progress",
+      "to": "profile",
+      "event": "edit",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "week.keep",
+      "from": "week",
+      "to": "home",
+      "event": "keep",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "forward"
+    },
+    {
+      "id": "week.change",
+      "from": "week",
+      "to": "adjust",
+      "event": "change",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "favorites.emptyOrBack",
+      "from": "favorites",
+      "to": "leisure",
+      "event": "emptyOrBack",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "detail.unstar",
+      "from": "detail",
+      "to": "detail",
+      "event": "unstar",
+      "guard": "(savedListing) && accessAllowed(target)",
+      "effect": "removeFavorite",
+      "kind": "action"
+    },
+    {
+      "id": "save.stay",
+      "from": "save",
+      "to": "detail",
+      "event": "stay",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "info.up",
+      "from": "info",
+      "to": "prices",
+      "event": "up",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "prices.up",
+      "from": "prices",
+      "to": "detail",
+      "event": "up",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "info.reviewOrWebsite",
+      "from": "info",
+      "to": "info",
+      "event": "reviewOrWebsite",
+      "guard": "accessAllowed(target)",
+      "effect": "showDemoSourceOrOpenVerifiedURLInProduction",
+      "kind": "action"
+    },
+    {
+      "id": "info.call",
+      "from": "info",
+      "to": "info",
+      "event": "call",
+      "guard": "accessAllowed(target)",
+      "effect": "showDemoContactOrOpenDialerInProduction",
+      "kind": "action"
+    },
+    {
+      "id": "no.close",
+      "from": "no",
+      "to": "detail",
+      "event": "close",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "detail.reject",
+      "from": "detail",
+      "to": "no",
+      "event": "reject",
+      "guard": "accessAllowed(target)",
+      "effect": "openRejectSheetNoWrite",
+      "kind": "action"
+    },
+    {
+      "id": "info.reject",
+      "from": "info",
+      "to": "no",
+      "event": "reject",
+      "guard": "accessAllowed(target)",
+      "effect": "openRejectSheetNoWrite",
+      "kind": "action"
+    },
+    {
+      "id": "resend.error",
+      "from": "resend",
+      "to": "resend",
+      "event": "error",
+      "guard": "always",
+      "effect": "showRetry",
+      "kind": "action"
+    },
+    {
+      "id": "empty.budget",
+      "from": "empty",
+      "to": "profile",
+      "event": "budget",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "outSkill.back",
+      "from": "outSkill",
+      "to": "leisure",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "results.back",
+      "from": "results",
+      "to": "outSkill",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "games.back",
+      "from": "games",
+      "to": "skills",
+      "event": "back",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "playErr.failed",
+      "from": "playErr",
+      "to": "playErr",
+      "event": "failed",
+      "guard": "(!writeOK) && accessAllowed(target)",
+      "effect": "retainSession",
+      "kind": "action"
+    },
+    {
+      "id": "visitErr.failed",
+      "from": "visitErr",
+      "to": "visitErr",
+      "event": "failed",
+      "guard": "(!writeOK) && accessAllowed(target)",
+      "effect": "retainVisit",
+      "kind": "action"
+    },
+    {
+      "id": "rate.cancel",
+      "from": "rate",
+      "to": "results",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "homeTour.back",
+      "from": "homeTour",
+      "to": "intro",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "gamesTour.back",
+      "from": "gamesTour",
+      "to": "homeTour",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "leisureTour.back",
+      "from": "leisureTour",
+      "to": "gamesTour",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "profileTour.back",
+      "from": "profileTour",
+      "to": "leisureTour",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "register.back",
+      "from": "register",
+      "to": "profileTour",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "action"
+    },
+    {
+      "id": "home.tab_skills",
+      "from": "home",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "home.tab_leisure",
+      "from": "home",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "home.tab_profile",
+      "from": "home",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "skills.tab_home",
+      "from": "skills",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "skills.tab_leisure",
+      "from": "skills",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "skills.tab_profile",
+      "from": "skills",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "games.tab_home",
+      "from": "games",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "games.tab_skills",
+      "from": "games",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "games.tab_leisure",
+      "from": "games",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "games.tab_profile",
+      "from": "games",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "game.tab_home",
+      "from": "game",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "game.tab_skills",
+      "from": "game",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "game.tab_leisure",
+      "from": "game",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "game.tab_profile",
+      "from": "game",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "play.tab_home",
+      "from": "play",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "play.tab_skills",
+      "from": "play",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "play.tab_leisure",
+      "from": "play",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "play.tab_profile",
+      "from": "play",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "played.tab_home",
+      "from": "played",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "played.tab_skills",
+      "from": "played",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "played.tab_leisure",
+      "from": "played",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "played.tab_profile",
+      "from": "played",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "leisure.tab_home",
+      "from": "leisure",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "leisure.tab_skills",
+      "from": "leisure",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "leisure.tab_profile",
+      "from": "leisure",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "outSkill.tab_home",
+      "from": "outSkill",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "outSkill.tab_skills",
+      "from": "outSkill",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "outSkill.tab_leisure",
+      "from": "outSkill",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "outSkill.tab_profile",
+      "from": "outSkill",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "results.tab_home",
+      "from": "results",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "results.tab_skills",
+      "from": "results",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "results.tab_leisure",
+      "from": "results",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "results.tab_profile",
+      "from": "results",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "detail.tab_home",
+      "from": "detail",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "detail.tab_skills",
+      "from": "detail",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "detail.tab_leisure",
+      "from": "detail",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "detail.tab_profile",
+      "from": "detail",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "prices.tab_home",
+      "from": "prices",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "prices.tab_skills",
+      "from": "prices",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "prices.tab_leisure",
+      "from": "prices",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "prices.tab_profile",
+      "from": "prices",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "info.tab_home",
+      "from": "info",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "info.tab_skills",
+      "from": "info",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "info.tab_leisure",
+      "from": "info",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "info.tab_profile",
+      "from": "info",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visited.tab_home",
+      "from": "visited",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visited.tab_skills",
+      "from": "visited",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visited.tab_leisure",
+      "from": "visited",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visited.tab_profile",
+      "from": "visited",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "progress.tab_home",
+      "from": "progress",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "progress.tab_skills",
+      "from": "progress",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "progress.tab_leisure",
+      "from": "progress",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "progress.tab_profile",
+      "from": "progress",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "profile.tab_home",
+      "from": "profile",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "profile.tab_skills",
+      "from": "profile",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "profile.tab_leisure",
+      "from": "profile",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "week.tab_home",
+      "from": "week",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "week.tab_skills",
+      "from": "week",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "week.tab_leisure",
+      "from": "week",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "week.tab_profile",
+      "from": "week",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "favorites.tab_home",
+      "from": "favorites",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "favorites.tab_skills",
+      "from": "favorites",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "favorites.tab_leisure",
+      "from": "favorites",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "favorites.tab_profile",
+      "from": "favorites",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "playErr.tab_home",
+      "from": "playErr",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "playErr.tab_skills",
+      "from": "playErr",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "playErr.tab_leisure",
+      "from": "playErr",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "playErr.tab_profile",
+      "from": "playErr",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visitErr.tab_home",
+      "from": "visitErr",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visitErr.tab_skills",
+      "from": "visitErr",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visitErr.tab_leisure",
+      "from": "visitErr",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "visitErr.tab_profile",
+      "from": "visitErr",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "empty.tab_home",
+      "from": "empty",
+      "to": "home",
+      "event": "tab_home",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "empty.tab_skills",
+      "from": "empty",
+      "to": "skills",
+      "event": "tab_skills",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "empty.tab_leisure",
+      "from": "empty",
+      "to": "leisure",
+      "event": "tab_leisure",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "empty.tab_profile",
+      "from": "empty",
+      "to": "profile",
+      "event": "tab_profile",
+      "guard": "verified && profileComplete && accessAllowed(target)",
+      "effect": "switchTab",
+      "kind": "tab"
+    },
+    {
+      "id": "entryGate.new",
+      "from": "entryGate",
+      "to": "intro",
+      "event": "new",
+      "guard": "noSession && firstOpen",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "entryGate.login",
+      "from": "entryGate",
+      "to": "login",
+      "event": "login",
+      "guard": "noSession && returning",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "entryGate.ready",
+      "from": "entryGate",
+      "to": "home",
+      "event": "ready",
+      "guard": "sessionValid && verified && profileComplete && entitled",
+      "effect": "restoreSession",
+      "kind": "branch"
+    },
+    {
+      "id": "entryGate.incomplete",
+      "from": "entryGate",
+      "to": "family",
+      "event": "incomplete",
+      "guard": "sessionValid && verified && !profileComplete",
+      "effect": "restoreSession",
+      "kind": "branch"
+    },
+    {
+      "id": "entryGate.expired",
+      "from": "entryGate",
+      "to": "trialExpired",
+      "event": "expired",
+      "guard": "sessionValid && verified && profileComplete && !entitled",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "login.submit",
+      "from": "login",
+      "to": "loginVerify",
+      "event": "submit",
+      "guard": "emailValid && challengeSent",
+      "effect": "storePendingEmail",
+      "kind": "branch"
+    },
+    {
+      "id": "login.failed",
+      "from": "login",
+      "to": "loginInvalid",
+      "event": "failed",
+      "guard": "invalidOrNotSent",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "loginInvalid.retry",
+      "from": "loginInvalid",
+      "to": "login",
+      "event": "retry",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "loginInvalid.register",
+      "from": "loginInvalid",
+      "to": "register",
+      "event": "register",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "loginVerify.ready",
+      "from": "loginVerify",
+      "to": "home",
+      "event": "ready",
+      "guard": "(serverVerified && profileComplete && entitled) && accessAllowed(target)",
+      "effect": "restoreSession",
+      "kind": "branch"
+    },
+    {
+      "id": "loginVerify.incomplete",
+      "from": "loginVerify",
+      "to": "family",
+      "event": "incomplete",
+      "guard": "serverVerified && !profileComplete",
+      "effect": "restoreSession",
+      "kind": "branch"
+    },
+    {
+      "id": "loginVerify.expiredAccess",
+      "from": "loginVerify",
+      "to": "trialExpired",
+      "event": "expiredAccess",
+      "guard": "serverVerified && profileComplete && !entitled",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "loginVerify.missing",
+      "from": "loginVerify",
+      "to": "loginResend",
+      "event": "missing",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "loginVerify.edit",
+      "from": "loginVerify",
+      "to": "loginWrong",
+      "event": "edit",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "loginResend.resend",
+      "from": "loginResend",
+      "to": "loginVerify",
+      "event": "resend",
+      "guard": "sent",
+      "effect": "replaceChallenge",
+      "kind": "branch"
+    },
+    {
+      "id": "loginResend.error",
+      "from": "loginResend",
+      "to": "loginResend",
+      "event": "error",
+      "guard": "!sent",
+      "effect": "retainChallenge",
+      "kind": "branch"
+    },
+    {
+      "id": "loginWrong.change",
+      "from": "loginWrong",
+      "to": "login",
+      "event": "change",
+      "guard": "always",
+      "effect": "invalidateChallenge",
+      "kind": "branch"
+    },
+    {
+      "id": "loginVerify.expired",
+      "from": "loginVerify",
+      "to": "challengeExpired",
+      "event": "expired",
+      "guard": "expiredOrUsed",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "verify.expired",
+      "from": "verify",
+      "to": "challengeExpired",
+      "event": "expired",
+      "guard": "expiredOrUsed",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "challengeExpired.registration",
+      "from": "challengeExpired",
+      "to": "register",
+      "event": "registration",
+      "guard": "authMode==register",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "challengeExpired.login",
+      "from": "challengeExpired",
+      "to": "login",
+      "event": "login",
+      "guard": "authMode==login",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "family.validation",
+      "from": "family",
+      "to": "familyValidation",
+      "event": "validation",
+      "guard": "invalidFields || !addressConfirmed",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "familyValidation.edit",
+      "from": "familyValidation",
+      "to": "family",
+      "event": "edit",
+      "guard": "always",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "family.defer",
+      "from": "family",
+      "to": "deferSetup",
+      "event": "defer",
+      "guard": "always",
+      "effect": "clearSessionKeepVerifiedAccount",
+      "kind": "branch"
+    },
+    {
+      "id": "deferSetup.login",
+      "from": "deferSetup",
+      "to": "login",
+      "event": "login",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.back",
+      "from": "rhythm",
+      "to": "family",
+      "event": "back",
+      "guard": "origin==setup",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.editSaved",
+      "from": "rhythm",
+      "to": "profile",
+      "event": "editSaved",
+      "guard": "saved && goalsValid && origin==profile",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.savedSettings",
+      "from": "rhythm",
+      "to": "settings",
+      "event": "savedSettings",
+      "guard": "saved && goalsValid && origin==settings",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.savedHome",
+      "from": "rhythm",
+      "to": "home",
+      "event": "savedHome",
+      "guard": "(saved && goalsValid && origin==home) && accessAllowed(target)",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.savedProgress",
+      "from": "rhythm",
+      "to": "progress",
+      "event": "savedProgress",
+      "guard": "(saved && goalsValid && origin==progress) && accessAllowed(target)",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.savedWeek",
+      "from": "rhythm",
+      "to": "week",
+      "event": "savedWeek",
+      "guard": "(saved && goalsValid && origin==week) && accessAllowed(target)",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.cancelProfile",
+      "from": "rhythm",
+      "to": "profile",
+      "event": "cancelProfile",
+      "guard": "origin==profile",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.cancelSettings",
+      "from": "rhythm",
+      "to": "settings",
+      "event": "cancelSettings",
+      "guard": "origin==settings",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.cancelHome",
+      "from": "rhythm",
+      "to": "home",
+      "event": "cancelHome",
+      "guard": "(origin==home) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.cancelProgress",
+      "from": "rhythm",
+      "to": "progress",
+      "event": "cancelProgress",
+      "guard": "(origin==progress) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rhythm.cancelWeek",
+      "from": "rhythm",
+      "to": "week",
+      "event": "cancelWeek",
+      "guard": "(origin==week) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "profile.settings",
+      "from": "profile",
+      "to": "settings",
+      "event": "settings",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "settings.back",
+      "from": "settings",
+      "to": "profile",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "settings.family",
+      "from": "settings",
+      "to": "familyEdit",
+      "event": "family",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "familyEdit.save",
+      "from": "familyEdit",
+      "to": "home",
+      "event": "save",
+      "guard": "(familyValid && saved) && accessAllowed(target)",
+      "effect": "commitProfile",
+      "kind": "branch"
+    },
+    {
+      "id": "familyEdit.error",
+      "from": "familyEdit",
+      "to": "familyEditError",
+      "event": "error",
+      "guard": "!familyValid || !saved",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "familyEditError.retry",
+      "from": "familyEditError",
+      "to": "familyEdit",
+      "event": "retry",
+      "guard": "always",
+      "effect": "keepDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "familyEdit.cancel",
+      "from": "familyEdit",
+      "to": "home",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "discardDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "familyEdit.back",
+      "from": "familyEdit",
+      "to": "settings",
+      "event": "back",
+      "guard": "always",
+      "effect": "discardDraft",
+      "kind": "branch"
+    },
+    {
+      "id": "profile.rhythm",
+      "from": "profile",
+      "to": "rhythm",
+      "event": "rhythm",
+      "guard": "always",
+      "effect": "origin=profile",
+      "kind": "branch"
+    },
+    {
+      "id": "settings.rhythm",
+      "from": "settings",
+      "to": "rhythm",
+      "event": "rhythm",
+      "guard": "always",
+      "effect": "origin=settings",
+      "kind": "branch"
+    },
+    {
+      "id": "profile.review",
+      "from": "profile",
+      "to": "tourReview",
+      "event": "review",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "tourReview.next",
+      "from": "tourReview",
+      "to": "tourReview",
+      "event": "next",
+      "guard": "step<4",
+      "effect": "advanceReview",
+      "kind": "branch"
+    },
+    {
+      "id": "tourReview.done",
+      "from": "tourReview",
+      "to": "profile",
+      "event": "done",
+      "guard": "step==4",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "tourReview.back",
+      "from": "tourReview",
+      "to": "profile",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "profile.logout",
+      "from": "profile",
+      "to": "logout",
+      "event": "logout",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "logout.cancel",
+      "from": "logout",
+      "to": "profile",
+      "event": "cancel",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "logout.confirm",
+      "from": "logout",
+      "to": "loggedOut",
+      "event": "confirm",
+      "guard": "always",
+      "effect": "clearSessionKeepAccount",
+      "kind": "branch"
+    },
+    {
+      "id": "loggedOut.continue",
+      "from": "loggedOut",
+      "to": "login",
+      "event": "continue",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "adjust.edit",
+      "from": "adjust",
+      "to": "rhythm",
+      "event": "edit",
+      "guard": "always",
+      "effect": "origin=week",
+      "kind": "branch"
+    },
+    {
+      "id": "home.rhythm",
+      "from": "home",
+      "to": "rhythm",
+      "event": "rhythm",
+      "guard": "always",
+      "effect": "origin=home",
+      "kind": "branch"
+    },
+    {
+      "id": "progress.rhythm",
+      "from": "progress",
+      "to": "rhythm",
+      "event": "rhythm",
+      "guard": "always",
+      "effect": "origin=progress",
+      "kind": "branch"
+    },
+    {
+      "id": "more.list",
+      "from": "more",
+      "to": "games",
+      "event": "list",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "playErr.cancel",
+      "from": "playErr",
+      "to": "paused",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "cancelUnconfirmedSessionKeepOrigin",
+      "kind": "branch"
+    },
+    {
+      "id": "backList.home",
+      "from": "backList",
+      "to": "home",
+      "event": "home",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "paused.home",
+      "from": "paused",
+      "to": "home",
+      "event": "home",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "skills.search",
+      "from": "skills",
+      "to": "gameSearch",
+      "event": "search",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "gameSearch.open",
+      "from": "gameSearch",
+      "to": "game",
+      "event": "open",
+      "guard": "(gameInSearchResults) && accessAllowed(target)",
+      "effect": "bindGameAndOrigin",
+      "kind": "branch"
+    },
+    {
+      "id": "gameSearch.clear",
+      "from": "gameSearch",
+      "to": "skills",
+      "event": "clear",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "backList.search",
+      "from": "backList",
+      "to": "gameSearch",
+      "event": "search",
+      "guard": "(origin==games) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "paused.search",
+      "from": "paused",
+      "to": "gameSearch",
+      "event": "search",
+      "guard": "(origin==games) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "played.replay",
+      "from": "played",
+      "to": "play",
+      "event": "replay",
+      "guard": "accessAllowed(target)",
+      "effect": "ensureNewSession",
+      "kind": "branch"
+    },
+    {
+      "id": "game.backHome",
+      "from": "game",
+      "to": "home",
+      "event": "backHome",
+      "guard": "(origin==home) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "game.backProgress",
+      "from": "game",
+      "to": "progress",
+      "event": "backProgress",
+      "guard": "(origin==progress) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "game.backWeek",
+      "from": "game",
+      "to": "week",
+      "event": "backWeek",
+      "guard": "(origin==week) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "game.backSearch",
+      "from": "game",
+      "to": "gameSearch",
+      "event": "backSearch",
+      "guard": "(origin==games) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "game.backSkill",
+      "from": "game",
+      "to": "games",
+      "event": "backSkill",
+      "guard": "(origin==skill) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "no.cancel",
+      "from": "no",
+      "to": "detail",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "closeWithoutWrite",
+      "kind": "branch"
+    },
+    {
+      "id": "rejectDone.results",
+      "from": "rejectDone",
+      "to": "results",
+      "event": "results",
+      "guard": "(origin==results && selectionExists) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rejectDone.favorites",
+      "from": "rejectDone",
+      "to": "favorites",
+      "event": "favorites",
+      "guard": "(origin==favorites) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "target_requirement"
+    },
+    {
+      "id": "rejectDone.home",
+      "from": "rejectDone",
+      "to": "home",
+      "event": "home",
+      "guard": "(origin==home) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "target_requirement"
+    },
+    {
+      "id": "rejectDone.leisure",
+      "from": "rejectDone",
+      "to": "leisure",
+      "event": "leisure",
+      "guard": "(origin==leisure || (origin==results && !selectionExists)) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "detail.backResults",
+      "from": "detail",
+      "to": "results",
+      "event": "backResults",
+      "guard": "(origin==results) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "detail.backFavorites",
+      "from": "detail",
+      "to": "favorites",
+      "event": "backFavorites",
+      "guard": "(origin==favorites) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "detail.backHome",
+      "from": "detail",
+      "to": "home",
+      "event": "backHome",
+      "guard": "(origin==home) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "outSkill.error",
+      "from": "outSkill",
+      "to": "searchError",
+      "event": "error",
+      "guard": "networkOrServerError",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "searchError.retry",
+      "from": "searchError",
+      "to": "outSkill",
+      "event": "retry",
+      "guard": "accessAllowed(target)",
+      "effect": "retainSearchInputs",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "results.hidden",
+      "from": "results",
+      "to": "hidden",
+      "event": "hidden",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "hidden.restore",
+      "from": "hidden",
+      "to": "results",
+      "event": "restore",
+      "guard": "accessAllowed(target)",
+      "effect": "restoreRejectedListings",
+      "kind": "branch"
+    },
+    {
+      "id": "visitErr.cancel",
+      "from": "visitErr",
+      "to": "detail",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "cancelUnconfirmedVisit",
+      "kind": "branch"
+    },
+    {
+      "id": "detail.repeatVisit",
+      "from": "detail",
+      "to": "visitAgain",
+      "event": "repeatVisit",
+      "guard": "(previouslyVisited) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "visitAgain.confirm",
+      "from": "visitAgain",
+      "to": "visited",
+      "event": "confirm",
+      "guard": "(writeOK) && accessAllowed(target)",
+      "effect": "recordVisit",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "visitAgain.cancel",
+      "from": "visitAgain",
+      "to": "detail",
+      "event": "cancel",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "visitAgain.error",
+      "from": "visitAgain",
+      "to": "visitErr",
+      "event": "error",
+      "guard": "(!writeOK) && accessAllowed(target)",
+      "effect": "retainVisit",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "profile.subscription",
+      "from": "profile",
+      "to": "subscription",
+      "event": "subscription",
+      "guard": "always",
+      "effect": "origin=profile",
+      "kind": "branch"
+    },
+    {
+      "id": "settings.subscription",
+      "from": "settings",
+      "to": "subscription",
+      "event": "subscription",
+      "guard": "always",
+      "effect": "origin=settings",
+      "kind": "branch"
+    },
+    {
+      "id": "subscription.backProfile",
+      "from": "subscription",
+      "to": "profile",
+      "event": "backProfile",
+      "guard": "origin==profile",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "subscription.backSettings",
+      "from": "subscription",
+      "to": "settings",
+      "event": "backSettings",
+      "guard": "origin==settings",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "subscription.demoPreview",
+      "from": "subscription",
+      "to": "checkoutDemo",
+      "event": "demoPreview",
+      "guard": "isDemo",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkoutDemo.cancel",
+      "from": "checkoutDemo",
+      "to": "subscription",
+      "event": "cancel",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkoutDemo.continue",
+      "from": "checkoutDemo",
+      "to": "checkoutDemoDone",
+      "event": "continue",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkoutDemoDone.profile",
+      "from": "checkoutDemoDone",
+      "to": "profile",
+      "event": "profile",
+      "guard": "origin==profile",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkoutDemoDone.settings",
+      "from": "checkoutDemoDone",
+      "to": "settings",
+      "event": "settings",
+      "guard": "origin==settings",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "checkoutDemoDone.back",
+      "from": "checkoutDemoDone",
+      "to": "subscription",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "home.trialExpired",
+      "from": "home",
+      "to": "trialExpired",
+      "event": "trialExpired",
+      "guard": "trialExpired && !paidActive",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "trialExpired.offer",
+      "from": "trialExpired",
+      "to": "checkout",
+      "event": "offer",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "trialExpired.profile",
+      "from": "trialExpired",
+      "to": "profile",
+      "event": "profile",
+      "guard": "profileAccessAllowed",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "trialExpired.exit",
+      "from": "trialExpired",
+      "to": "logout",
+      "event": "exit",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscription.checkout",
+      "from": "subscription",
+      "to": "checkout",
+      "event": "checkout",
+      "guard": "!isDemo && purchaseAllowed",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscription.manage",
+      "from": "subscription",
+      "to": "subscriptionManage",
+      "event": "manage",
+      "guard": "!isDemo",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "checkout.cancel",
+      "from": "checkout",
+      "to": "subscription",
+      "event": "cancel",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "checkout.submit",
+      "from": "checkout",
+      "to": "paymentPending",
+      "event": "submit",
+      "guard": "!isDemo && explicitConsent && requestAccepted && noUnresolvedPayment",
+      "effect": "createPaymentIdempotently",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentPending.confirm",
+      "from": "paymentPending",
+      "to": "paidActive",
+      "event": "confirm",
+      "guard": "providerVerifiedPaid",
+      "effect": "activatePaidPeriod",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentPending.fail",
+      "from": "paymentPending",
+      "to": "paymentFailed",
+      "event": "fail",
+      "guard": "providerConfirmedFinalNotPaid",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentPending.wait",
+      "from": "paymentPending",
+      "to": "paymentPending",
+      "event": "wait",
+      "guard": "statusUnknown || timeout",
+      "effect": "pollSamePayment",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentFailed.retry",
+      "from": "paymentFailed",
+      "to": "checkout",
+      "event": "retry",
+      "guard": "providerConfirmedNotPaid",
+      "effect": "retainOrCreateNewOperationSafely",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paymentFailed.back",
+      "from": "paymentFailed",
+      "to": "subscription",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paidActive.home",
+      "from": "paidActive",
+      "to": "home",
+      "event": "home",
+      "guard": "(entitled) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "paidActive.manage",
+      "from": "paidActive",
+      "to": "subscriptionManage",
+      "event": "manage",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionManage.back",
+      "from": "subscriptionManage",
+      "to": "subscription",
+      "event": "back",
+      "guard": "always",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionManage.cancel",
+      "from": "subscriptionManage",
+      "to": "subscriptionInactive",
+      "event": "cancel",
+      "guard": "cancelConfirmed",
+      "effect": "cancelFutureRenewal",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionManage.renew",
+      "from": "subscriptionManage",
+      "to": "checkout",
+      "event": "renew",
+      "guard": "renewAllowed",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionManage.expire",
+      "from": "subscriptionManage",
+      "to": "trialExpired",
+      "event": "expire",
+      "guard": "paidPeriodEnded",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionInactive.home",
+      "from": "subscriptionInactive",
+      "to": "home",
+      "event": "home",
+      "guard": "(entitledUntilPeriodEnd) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionInactive.offer",
+      "from": "subscriptionInactive",
+      "to": "checkout",
+      "event": "offer",
+      "guard": "purchaseAllowed",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "subscriptionInactive.expired",
+      "from": "subscriptionInactive",
+      "to": "trialExpired",
+      "event": "expired",
+      "guard": "!entitled",
+      "effect": "none",
+      "kind": "branch",
+      "status": "proposed_backend"
+    },
+    {
+      "id": "home.progress",
+      "from": "home",
+      "to": "progress",
+      "event": "progress",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "progress.week",
+      "from": "progress",
+      "to": "week",
+      "event": "week",
+      "guard": "(newWeek) && accessAllowed(target)",
+      "effect": "refreshWeek",
+      "kind": "branch"
+    },
+    {
+      "id": "outSkill.select",
+      "from": "outSkill",
+      "to": "outSkill",
+      "event": "select",
+      "guard": "accessAllowed(target)",
+      "effect": "setQuality",
+      "kind": "branch"
+    },
+    {
+      "id": "played.list",
+      "from": "played",
+      "to": "games",
+      "event": "list",
+      "guard": "accessAllowed(target)",
+      "effect": "setQualityFromGame",
+      "kind": "branch"
+    },
+    {
+      "id": "backList.progress",
+      "from": "backList",
+      "to": "progress",
+      "event": "progress",
+      "guard": "(origin==progress) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "backList.week",
+      "from": "backList",
+      "to": "week",
+      "event": "week",
+      "guard": "(origin==week) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "paused.progress",
+      "from": "paused",
+      "to": "progress",
+      "event": "progress",
+      "guard": "(origin==progress) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "paused.week",
+      "from": "paused",
+      "to": "week",
+      "event": "week",
+      "guard": "(origin==week) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "rate.dismiss",
+      "from": "rate",
+      "to": "results",
+      "event": "dismiss",
+      "guard": "accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    },
+    {
+      "id": "results.restore",
+      "from": "results",
+      "to": "results",
+      "event": "restore",
+      "guard": "accessAllowed(target)",
+      "effect": "restoreRejectedListings",
+      "kind": "branch"
+    },
+    {
+      "id": "favorites.unstar",
+      "from": "favorites",
+      "to": "favorites",
+      "event": "unstar",
+      "guard": "accessAllowed(target)",
+      "effect": "removeFavorite",
+      "kind": "branch"
+    },
+    {
+      "id": "entryGate.invalid",
+      "from": "entryGate",
+      "to": "login",
+      "event": "invalid",
+      "guard": "sessionInvalid || (sessionValid && !verified)",
+      "effect": "clearInvalidSession",
+      "kind": "branch"
+    },
+    {
+      "id": "detail.backLeisure",
+      "from": "detail",
+      "to": "leisure",
+      "event": "backLeisure",
+      "guard": "(origin==leisure) && accessAllowed(target)",
+      "effect": "none",
+      "kind": "branch"
+    }
+  ],
+  "qualities": [
+    {
+      "id": "Q01",
+      "name": "Любознательность",
+      "gameIds": [
+        "Q01-G01",
+        "Q01-G02",
+        "Q01-G03",
+        "Q01-G04",
+        "Q01-G05",
+        "Q01-G06",
+        "Q01-G07",
+        "Q01-G08",
+        "Q01-G09",
+        "Q01-G10",
+        "Q01-G11",
+        "Q01-G12",
+        "Q01-G13",
+        "Q01-G14",
+        "Q01-G15",
+        "Q01-G16",
+        "Q01-G17",
+        "Q01-G18",
+        "Q01-G19",
+        "Q01-G20",
+        "Q01-G21",
+        "Q01-G22",
+        "Q01-G23",
+        "Q01-G24",
+        "Q01-G25",
+        "Q01-G26",
+        "Q01-G27",
+        "Q01-G28",
+        "Q01-G29",
+        "Q01-G30",
+        "Q01-G31",
+        "Q01-G32",
+        "Q01-G33",
+        "Q01-G34",
+        "Q01-G35",
+        "Q01-G36",
+        "Q01-G37",
+        "Q01-G38",
+        "Q01-G39",
+        "Q01-G40"
+      ]
+    },
+    {
+      "id": "Q02",
+      "name": "Самостоятельность",
+      "gameIds": [
+        "Q02-G01",
+        "Q02-G02",
+        "Q02-G03",
+        "Q02-G04",
+        "Q02-G05",
+        "Q02-G06",
+        "Q02-G07",
+        "Q02-G08",
+        "Q02-G09",
+        "Q02-G10",
+        "Q02-G11",
+        "Q02-G12",
+        "Q02-G13",
+        "Q02-G14",
+        "Q02-G15",
+        "Q02-G16",
+        "Q02-G17",
+        "Q02-G18",
+        "Q02-G19",
+        "Q02-G20",
+        "Q02-G21",
+        "Q02-G22",
+        "Q02-G23",
+        "Q02-G24",
+        "Q02-G25",
+        "Q02-G26",
+        "Q02-G27",
+        "Q02-G28",
+        "Q02-G29",
+        "Q02-G30",
+        "Q02-G31",
+        "Q02-G32",
+        "Q02-G33",
+        "Q02-G34",
+        "Q02-G35",
+        "Q02-G36",
+        "Q02-G37",
+        "Q02-G38",
+        "Q02-G39",
+        "Q02-G40"
+      ]
+    },
+    {
+      "id": "Q03",
+      "name": "Умение общаться",
+      "gameIds": [
+        "Q03-G01",
+        "Q03-G02",
+        "Q03-G03",
+        "Q03-G04",
+        "Q03-G05",
+        "Q03-G06",
+        "Q03-G07",
+        "Q03-G08",
+        "Q03-G09",
+        "Q03-G10",
+        "Q03-G11",
+        "Q03-G12",
+        "Q03-G13",
+        "Q03-G14",
+        "Q03-G15",
+        "Q03-G16",
+        "Q03-G17",
+        "Q03-G18",
+        "Q03-G19",
+        "Q03-G20",
+        "Q03-G21",
+        "Q03-G22",
+        "Q03-G23",
+        "Q03-G24",
+        "Q03-G25",
+        "Q03-G26",
+        "Q03-G27",
+        "Q03-G28",
+        "Q03-G29",
+        "Q03-G30",
+        "Q03-G31",
+        "Q03-G32",
+        "Q03-G33",
+        "Q03-G34",
+        "Q03-G35",
+        "Q03-G36",
+        "Q03-G37",
+        "Q03-G38",
+        "Q03-G39",
+        "Q03-G40"
+      ]
+    },
+    {
+      "id": "Q04",
+      "name": "Командная работа",
+      "gameIds": [
+        "Q04-G01",
+        "Q04-G02",
+        "Q04-G03",
+        "Q04-G04",
+        "Q04-G05",
+        "Q04-G06",
+        "Q04-G07",
+        "Q04-G08",
+        "Q04-G09",
+        "Q04-G10",
+        "Q04-G11",
+        "Q04-G12",
+        "Q04-G13",
+        "Q04-G14",
+        "Q04-G15",
+        "Q04-G16",
+        "Q04-G17",
+        "Q04-G18",
+        "Q04-G19",
+        "Q04-G20",
+        "Q04-G21",
+        "Q04-G22",
+        "Q04-G23",
+        "Q04-G24",
+        "Q04-G25",
+        "Q04-G26",
+        "Q04-G27",
+        "Q04-G28",
+        "Q04-G29",
+        "Q04-G30",
+        "Q04-G31",
+        "Q04-G32",
+        "Q04-G33",
+        "Q04-G34",
+        "Q04-G35",
+        "Q04-G36",
+        "Q04-G37",
+        "Q04-G38",
+        "Q04-G39",
+        "Q04-G40"
+      ]
+    },
+    {
+      "id": "Q05",
+      "name": "Креативность",
+      "gameIds": [
+        "Q05-G01",
+        "Q05-G02",
+        "Q05-G03",
+        "Q05-G04",
+        "Q05-G05",
+        "Q05-G06",
+        "Q05-G07",
+        "Q05-G08",
+        "Q05-G09",
+        "Q05-G10",
+        "Q05-G11",
+        "Q05-G12",
+        "Q05-G13",
+        "Q05-G14",
+        "Q05-G15",
+        "Q05-G16",
+        "Q05-G17",
+        "Q05-G18",
+        "Q05-G19",
+        "Q05-G20",
+        "Q05-G21",
+        "Q05-G22",
+        "Q05-G23",
+        "Q05-G24",
+        "Q05-G25",
+        "Q05-G26",
+        "Q05-G27",
+        "Q05-G28",
+        "Q05-G29",
+        "Q05-G30",
+        "Q05-G31",
+        "Q05-G32",
+        "Q05-G33",
+        "Q05-G34",
+        "Q05-G35",
+        "Q05-G36",
+        "Q05-G37",
+        "Q05-G38",
+        "Q05-G39",
+        "Q05-G40"
+      ]
+    },
+    {
+      "id": "Q06",
+      "name": "Эмоциональный интеллект",
+      "gameIds": [
+        "Q06-G01",
+        "Q06-G02",
+        "Q06-G03",
+        "Q06-G04",
+        "Q06-G05",
+        "Q06-G06",
+        "Q06-G07",
+        "Q06-G08",
+        "Q06-G09",
+        "Q06-G10",
+        "Q06-G11",
+        "Q06-G12",
+        "Q06-G13",
+        "Q06-G14",
+        "Q06-G15",
+        "Q06-G16",
+        "Q06-G17",
+        "Q06-G18",
+        "Q06-G19",
+        "Q06-G20",
+        "Q06-G21",
+        "Q06-G22",
+        "Q06-G23",
+        "Q06-G24",
+        "Q06-G25",
+        "Q06-G26",
+        "Q06-G27",
+        "Q06-G28",
+        "Q06-G29",
+        "Q06-G30",
+        "Q06-G31",
+        "Q06-G32",
+        "Q06-G33",
+        "Q06-G34",
+        "Q06-G35",
+        "Q06-G36",
+        "Q06-G37",
+        "Q06-G38",
+        "Q06-G39",
+        "Q06-G40"
+      ]
+    },
+    {
+      "id": "Q07",
+      "name": "Уверенность в себе",
+      "gameIds": [
+        "Q07-G01",
+        "Q07-G02",
+        "Q07-G03",
+        "Q07-G04",
+        "Q07-G05",
+        "Q07-G06",
+        "Q07-G07",
+        "Q07-G08",
+        "Q07-G09",
+        "Q07-G10",
+        "Q07-G11",
+        "Q07-G12",
+        "Q07-G13",
+        "Q07-G14",
+        "Q07-G15",
+        "Q07-G16",
+        "Q07-G17",
+        "Q07-G18",
+        "Q07-G19",
+        "Q07-G20",
+        "Q07-G21",
+        "Q07-G22",
+        "Q07-G23",
+        "Q07-G24",
+        "Q07-G25",
+        "Q07-G26",
+        "Q07-G27",
+        "Q07-G28",
+        "Q07-G29",
+        "Q07-G30",
+        "Q07-G31",
+        "Q07-G32",
+        "Q07-G33",
+        "Q07-G34",
+        "Q07-G35",
+        "Q07-G36",
+        "Q07-G37",
+        "Q07-G38",
+        "Q07-G39",
+        "Q07-G40"
+      ]
+    },
+    {
+      "id": "Q08",
+      "name": "Настойчивость",
+      "gameIds": [
+        "Q08-G01",
+        "Q08-G02",
+        "Q08-G03",
+        "Q08-G04",
+        "Q08-G05",
+        "Q08-G06",
+        "Q08-G07",
+        "Q08-G08",
+        "Q08-G09",
+        "Q08-G10",
+        "Q08-G11",
+        "Q08-G12",
+        "Q08-G13",
+        "Q08-G14",
+        "Q08-G15",
+        "Q08-G16",
+        "Q08-G17",
+        "Q08-G18",
+        "Q08-G19",
+        "Q08-G20",
+        "Q08-G21",
+        "Q08-G22",
+        "Q08-G23",
+        "Q08-G24",
+        "Q08-G25",
+        "Q08-G26",
+        "Q08-G27",
+        "Q08-G28",
+        "Q08-G29",
+        "Q08-G30",
+        "Q08-G31",
+        "Q08-G32",
+        "Q08-G33",
+        "Q08-G34",
+        "Q08-G35",
+        "Q08-G36",
+        "Q08-G37",
+        "Q08-G38",
+        "Q08-G39",
+        "Q08-G40"
+      ]
+    },
+    {
+      "id": "Q09",
+      "name": "Логическое мышление",
+      "gameIds": [
+        "Q09-G01",
+        "Q09-G02",
+        "Q09-G03",
+        "Q09-G04",
+        "Q09-G05",
+        "Q09-G06",
+        "Q09-G07",
+        "Q09-G08",
+        "Q09-G09",
+        "Q09-G10",
+        "Q09-G11",
+        "Q09-G12",
+        "Q09-G13",
+        "Q09-G14",
+        "Q09-G15",
+        "Q09-G16",
+        "Q09-G17",
+        "Q09-G18",
+        "Q09-G19",
+        "Q09-G20",
+        "Q09-G21",
+        "Q09-G22",
+        "Q09-G23",
+        "Q09-G24",
+        "Q09-G25",
+        "Q09-G26",
+        "Q09-G27",
+        "Q09-G28",
+        "Q09-G29",
+        "Q09-G30",
+        "Q09-G31",
+        "Q09-G32",
+        "Q09-G33",
+        "Q09-G34",
+        "Q09-G35",
+        "Q09-G36",
+        "Q09-G37",
+        "Q09-G38",
+        "Q09-G39",
+        "Q09-G40"
+      ]
+    },
+    {
+      "id": "Q10",
+      "name": "Адаптивность",
+      "gameIds": [
+        "Q10-G01",
+        "Q10-G02",
+        "Q10-G03",
+        "Q10-G04",
+        "Q10-G05",
+        "Q10-G06",
+        "Q10-G07",
+        "Q10-G08",
+        "Q10-G09",
+        "Q10-G10",
+        "Q10-G11",
+        "Q10-G12",
+        "Q10-G13",
+        "Q10-G14",
+        "Q10-G15",
+        "Q10-G16",
+        "Q10-G17",
+        "Q10-G18",
+        "Q10-G19",
+        "Q10-G20",
+        "Q10-G21",
+        "Q10-G22",
+        "Q10-G23",
+        "Q10-G24",
+        "Q10-G25",
+        "Q10-G26",
+        "Q10-G27",
+        "Q10-G28",
+        "Q10-G29",
+        "Q10-G30",
+        "Q10-G31",
+        "Q10-G32",
+        "Q10-G33",
+        "Q10-G34",
+        "Q10-G35",
+        "Q10-G36",
+        "Q10-G37",
+        "Q10-G38",
+        "Q10-G39",
+        "Q10-G40"
+      ]
+    },
+    {
+      "id": "Q11",
+      "name": "Самоконтроль",
+      "gameIds": [
+        "Q11-G01",
+        "Q11-G02",
+        "Q11-G03",
+        "Q11-G04",
+        "Q11-G05",
+        "Q11-G06",
+        "Q11-G07",
+        "Q11-G08",
+        "Q11-G09",
+        "Q11-G10",
+        "Q11-G11",
+        "Q11-G12",
+        "Q11-G13",
+        "Q11-G14",
+        "Q11-G15",
+        "Q11-G16",
+        "Q11-G17",
+        "Q11-G18",
+        "Q11-G19",
+        "Q11-G20",
+        "Q11-G21",
+        "Q11-G22",
+        "Q11-G23",
+        "Q11-G24",
+        "Q11-G25",
+        "Q11-G26",
+        "Q11-G27",
+        "Q11-G28",
+        "Q11-G29",
+        "Q11-G30",
+        "Q11-G31",
+        "Q11-G32",
+        "Q11-G33",
+        "Q11-G34",
+        "Q11-G35",
+        "Q11-G36",
+        "Q11-G37",
+        "Q11-G38",
+        "Q11-G39",
+        "Q11-G40"
+      ]
+    },
+    {
+      "id": "Q12",
+      "name": "Эмпатия",
+      "gameIds": [
+        "Q12-G01",
+        "Q12-G02",
+        "Q12-G03",
+        "Q12-G04",
+        "Q12-G05",
+        "Q12-G06",
+        "Q12-G07",
+        "Q12-G08",
+        "Q12-G09",
+        "Q12-G10",
+        "Q12-G11",
+        "Q12-G12",
+        "Q12-G13",
+        "Q12-G14",
+        "Q12-G15",
+        "Q12-G16",
+        "Q12-G17",
+        "Q12-G18",
+        "Q12-G19",
+        "Q12-G20",
+        "Q12-G21",
+        "Q12-G22",
+        "Q12-G23",
+        "Q12-G24",
+        "Q12-G25",
+        "Q12-G26",
+        "Q12-G27",
+        "Q12-G28",
+        "Q12-G29",
+        "Q12-G30",
+        "Q12-G31",
+        "Q12-G32",
+        "Q12-G33",
+        "Q12-G34",
+        "Q12-G35",
+        "Q12-G36",
+        "Q12-G37",
+        "Q12-G38",
+        "Q12-G39",
+        "Q12-G40"
+      ]
+    },
+    {
+      "id": "Q13",
+      "name": "Внимательность",
+      "gameIds": [
+        "Q13-G01",
+        "Q13-G02",
+        "Q13-G03",
+        "Q13-G04",
+        "Q13-G05",
+        "Q13-G06",
+        "Q13-G07",
+        "Q13-G08",
+        "Q13-G09",
+        "Q13-G10",
+        "Q13-G11",
+        "Q13-G12",
+        "Q13-G13",
+        "Q13-G14",
+        "Q13-G15",
+        "Q13-G16",
+        "Q13-G17",
+        "Q13-G18",
+        "Q13-G19",
+        "Q13-G20",
+        "Q13-G21",
+        "Q13-G22",
+        "Q13-G23",
+        "Q13-G24",
+        "Q13-G25",
+        "Q13-G26",
+        "Q13-G27",
+        "Q13-G28",
+        "Q13-G29",
+        "Q13-G30",
+        "Q13-G31",
+        "Q13-G32",
+        "Q13-G33",
+        "Q13-G34",
+        "Q13-G35",
+        "Q13-G36",
+        "Q13-G37",
+        "Q13-G38",
+        "Q13-G39",
+        "Q13-G40"
+      ]
+    },
+    {
+      "id": "Q14",
+      "name": "Координация и ловкость",
+      "gameIds": [
+        "Q14-G01",
+        "Q14-G02",
+        "Q14-G03",
+        "Q14-G04",
+        "Q14-G05",
+        "Q14-G06",
+        "Q14-G07",
+        "Q14-G08",
+        "Q14-G09",
+        "Q14-G10",
+        "Q14-G11",
+        "Q14-G12",
+        "Q14-G13",
+        "Q14-G14",
+        "Q14-G15",
+        "Q14-G16",
+        "Q14-G17",
+        "Q14-G18",
+        "Q14-G19",
+        "Q14-G20",
+        "Q14-G21",
+        "Q14-G22",
+        "Q14-G23",
+        "Q14-G24",
+        "Q14-G25",
+        "Q14-G26",
+        "Q14-G27",
+        "Q14-G28",
+        "Q14-G29",
+        "Q14-G30",
+        "Q14-G31",
+        "Q14-G32",
+        "Q14-G33",
+        "Q14-G34",
+        "Q14-G35",
+        "Q14-G36",
+        "Q14-G37",
+        "Q14-G38",
+        "Q14-G39",
+        "Q14-G40"
+      ]
+    },
+    {
+      "id": "Q15",
+      "name": "Воображение",
+      "gameIds": [
+        "Q15-G01",
+        "Q15-G02",
+        "Q15-G03",
+        "Q15-G04",
+        "Q15-G05",
+        "Q15-G06",
+        "Q15-G07",
+        "Q15-G08",
+        "Q15-G09",
+        "Q15-G10",
+        "Q15-G11",
+        "Q15-G12",
+        "Q15-G13",
+        "Q15-G14",
+        "Q15-G15",
+        "Q15-G16",
+        "Q15-G17",
+        "Q15-G18",
+        "Q15-G19",
+        "Q15-G20",
+        "Q15-G21",
+        "Q15-G22",
+        "Q15-G23",
+        "Q15-G24",
+        "Q15-G25",
+        "Q15-G26",
+        "Q15-G27",
+        "Q15-G28",
+        "Q15-G29",
+        "Q15-G30",
+        "Q15-G31",
+        "Q15-G32",
+        "Q15-G33",
+        "Q15-G34",
+        "Q15-G35",
+        "Q15-G36",
+        "Q15-G37",
+        "Q15-G38",
+        "Q15-G39",
+        "Q15-G40"
+      ]
+    }
+  ],
+  "diagram": {
+    "rows": [
+      [
+        "entryGate",
+        "Первое открытие",
+        [
+          [
+            -1,
+            "login",
+            "Уже есть аккаунт"
+          ]
+        ]
+      ],
+      [
+        "intro",
+        "Далее",
+        []
+      ],
+      [
+        "homeTour",
+        "Далее",
+        []
+      ],
+      [
+        "gamesTour",
+        "Далее",
+        []
+      ],
+      [
+        "leisureTour",
+        "Далее",
+        []
+      ],
+      [
+        "profileTour",
+        "Создать аккаунт",
+        []
+      ],
+      [
+        "register",
+        "Письмо отправлено",
+        [
+          [
+            -1,
+            "invalid",
+            "Исправить и повторить"
+          ],
+          [
+            1,
+            "exists",
+            "Войти → login"
+          ]
+        ]
+      ],
+      [
+        "verify",
+        "Почта подтверждена",
+        [
+          [
+            -1,
+            "resend",
+            "Получить новое письмо"
+          ],
+          [
+            1,
+            "wrong",
+            "Изменить адрес"
+          ]
+        ]
+      ],
+      [
+        "loginVerify",
+        "Подтверждённый вход → Главная или семья",
+        [
+          [
+            -1,
+            "loginInvalid",
+            "Исправить / зарегистрироваться"
+          ],
+          [
+            1,
+            "challengeExpired",
+            "Запросить новый"
+          ]
+        ]
+      ],
+      [
+        "loginResend",
+        "Повтор запроса → loginVerify",
+        [
+          [
+            -1,
+            "loginWrong",
+            "Изменить почту → login"
+          ]
+        ]
+      ],
+      [
+        "family",
+        "Далее",
+        [
+          [
+            -1,
+            "fix",
+            "Исправить адрес"
+          ],
+          [
+            1,
+            "familyValidation",
+            "Исправить поля"
+          ]
+        ]
+      ],
+      [
+        "rhythm",
+        "Сохранить, открыть Главную",
+        [
+          [
+            -1,
+            "change",
+            "Применить пример"
+          ],
+          [
+            1,
+            "retry",
+            "Повторить сохранение"
+          ]
+        ]
+      ],
+      [
+        "deferSetup",
+        "Позже → вход, затем данные семьи",
+        []
+      ],
+      [
+        "home",
+        "Вкладки открываются независимо",
+        [
+          [
+            -1,
+            "gameRec",
+            "Прямая карточка игры"
+          ],
+          [
+            1,
+            "placeRec",
+            "Прямая карточка места"
+          ]
+        ]
+      ],
+      [
+        "skills",
+        "Выбрать навык",
+        [
+          [
+            -1,
+            "other",
+            "Выбрать другое качество"
+          ],
+          [
+            1,
+            "gameSearch",
+            "Найти игру по названию"
+          ]
+        ]
+      ],
+      [
+        "games",
+        "Открыть карточку",
+        [
+          [
+            1,
+            "repeat",
+            "Сыграть снова"
+          ]
+        ]
+      ],
+      [
+        "game",
+        "Начать",
+        [
+          [
+            -1,
+            "backList",
+            "Вернуться без отметки"
+          ]
+        ]
+      ],
+      [
+        "play",
+        "Мы сыграли",
+        [
+          [
+            -1,
+            "paused",
+            "Выйти без отметки"
+          ],
+          [
+            1,
+            "playErr",
+            "Повторить или выйти"
+          ]
+        ]
+      ],
+      [
+        "played",
+        "Продолжить / любая вкладка",
+        [
+          [
+            -1,
+            "checkPlay",
+            "Главная"
+          ],
+          [
+            1,
+            "more",
+            "Открыть другую игру"
+          ]
+        ]
+      ],
+      [
+        "leisure",
+        "Выбрать место",
+        [
+          [
+            -1,
+            "club",
+            "Выбрать секцию"
+          ],
+          [
+            1,
+            "favorites",
+            "Прямой доступ"
+          ]
+        ]
+      ],
+      [
+        "outSkill",
+        "Найти подходящее",
+        [
+          [
+            -1,
+            "empty",
+            "Сменить навык / бюджет"
+          ],
+          [
+            1,
+            "few",
+            "Показать что найдено"
+          ]
+        ]
+      ],
+      [
+        "results",
+        "Открыть карточку",
+        [
+          [
+            -1,
+            "travel",
+            "Скрыть только длинный путь"
+          ],
+          [
+            1,
+            "rate",
+            "Оценить подборку"
+          ]
+        ]
+      ],
+      [
+        "searchError",
+        "Повторить поиск → outSkill",
+        [
+          [
+            1,
+            "hidden",
+            "Вернуть скрытые"
+          ]
+        ]
+      ],
+      [
+        "detail",
+        "Посмотреть программы",
+        [
+          [
+            -1,
+            "expand",
+            "Раскрыть описание"
+          ],
+          [
+            1,
+            "save",
+            "В избранное"
+          ]
+        ]
+      ],
+      [
+        "prices",
+        "Листать ниже",
+        [
+          [
+            -1,
+            "clubPrice",
+            "Цены секции"
+          ],
+          [
+            1,
+            "no",
+            "Причины / отмена"
+          ]
+        ]
+      ],
+      [
+        "info",
+        "Мы здесь были",
+        [
+          [
+            -1,
+            "map",
+            "Карта → назад"
+          ],
+          [
+            1,
+            "visitErr",
+            "Повторить / отменить"
+          ]
+        ]
+      ],
+      [
+        "visited",
+        "Посмотреть итог",
+        [
+          [
+            -1,
+            "visitHome",
+            "Главная"
+          ],
+          [
+            1,
+            "visitAgain",
+            "Новая фактическая поездка"
+          ]
+        ]
+      ],
+      [
+        "rejectDone",
+        "Вернуться к исходному разделу",
+        []
+      ],
+      [
+        "progress",
+        "Новая неделя",
+        [
+          [
+            1,
+            "profile",
+            "Настроить профиль"
+          ]
+        ]
+      ],
+      [
+        "week",
+        "Главная",
+        [
+          [
+            1,
+            "adjust",
+            "Изменить ритм"
+          ]
+        ]
+      ],
+      [
+        "settings",
+        "Данные семьи / ритм / подписка",
+        [
+          [
+            -1,
+            "familyEdit",
+            "Изменить и сохранить"
+          ],
+          [
+            1,
+            "familyEditError",
+            "Повторное сохранение"
+          ]
+        ]
+      ],
+      [
+        "tourReview",
+        "Завершить → профиль",
+        []
+      ],
+      [
+        "logout",
+        "Выход или отмена",
+        [
+          [
+            1,
+            "loggedOut",
+            "Вход → восстановление"
+          ]
+        ]
+      ],
+      [
+        "trialExpired",
+        "После срока: предложить подписку",
+        []
+      ],
+      [
+        "subscription",
+        "Демо оформления или управлять",
+        [
+          [
+            -1,
+            "checkoutDemo",
+            "Демо: списаний нет"
+          ],
+          [
+            1,
+            "checkoutDemoDone",
+            "Назад к профилю"
+          ]
+        ]
+      ],
+      [
+        "checkout",
+        "Подтвердить условия",
+        [
+          [
+            -1,
+            "paymentFailed",
+            "Проверить ошибку"
+          ],
+          [
+            1,
+            "subscriptionInactive",
+            "Статус доступа"
+          ]
+        ]
+      ],
+      [
+        "paymentPending",
+        "Сервер подтвердил платёж",
+        []
+      ],
+      [
+        "paidActive",
+        "К Главной",
+        [
+          [
+            1,
+            "subscriptionManage",
+            "Условия / отмена / продление"
+          ]
+        ]
+      ]
+    ],
+    "sections": {
+      "0": [
+        "01 · Первое открытие и вход",
+        "Пять экранов обучения до регистрации. Возвратным семьям — прямой вход."
+      ],
+      "10": [
+        "02 · Настройка семьи",
+        "Возраст, адрес, бюджет и ритм. Не собирать квартиру; бюджет — на выход."
+      ],
+      "14": [
+        "03 · Игры дома",
+        "15 навыков · 600 игр · 40 на навык. Оранжевое кольцо — занятия, не оценка ребёнка."
+      ],
+      "19": [
+        "04 · Досуг рядом",
+        "Вкладка доступна сразу. Адрес/бюджет — из профиля, поиск не требует игры дома."
+      ],
+      "28": [
+        "05 · Прогресс, профиль, повторное использование",
+        "Зелёное кольцо — выходы; недельные цели можно менять, история не удаляется."
+      ],
+      "33": [
+        "06 · Бесплатный месяц и подписка",
+        "390 ₽/мес после месяца. Демо доступно, реальные платёжные операции только проектируются."
+      ]
+    },
+    "legend": "Центральная вертикаль — пример пути, не обязательная последовательность вкладок. Боковые ветви и ссылки по номеру/идентификатору; все переходы и guards в JSON. Пунктирные/жёлтые узлы — неутверждённые серверные предложения.",
+    "labels": "Примеры в макете условные. Пять экранов до регистрации; четыре вкладки доступны независимо; demo не списывает деньги."
+  },
+  "fields": {
+    "email": "email, required, trim, подтвердить на сервере",
+    "age": "integer, required, 4 | 5 | 6",
+    "address": "required, домашний адрес с подтверждённой геопозицией, без квартиры",
+    "budget": "required, integer RUB >= 0, 0 означает только бесплатные варианты",
+    "gamesWeekly": "required integer 1..14 in current prototype; positive weekly target, final range to confirm",
+    "outingsWeekly": "required integer 1..14 in current prototype; positive weekly target, final range to confirm",
+    "addressConfirmed": "boolean server confirmed; do not collect apartment",
+    "timezone": "IANA timezone for weekly aggregation (proposed backend)",
+    "name": "optional demo display, not required for MVP"
+  },
+  "contracts": {
+    "game": {
+      "key": "gameId",
+      "list": [
+        "gameId←id",
+        "title",
+        "durationMinutes←duration_minutes",
+        "summary←description",
+        "played←journal"
+      ],
+      "card": [
+        "description",
+        "materials",
+        "setup",
+        "instructions (including parent quotes embedded)",
+        "skill_rationale",
+        "duration_explanation",
+        "sources",
+        "source_notes"
+      ],
+      "exclude": [
+        "extraTasks",
+        "harderVariant"
+      ],
+      "example": {
+        "gameId": "Q01-G03",
+        "qualityId": "Q01",
+        "title": "Карта тихого маяка"
+      },
+      "versioning": "Stable ID and contentVersion/catalogVersion; if replacement and real prior sessions exist, preserve historic version; no silently transferred completion marks to different mechanics."
+    },
+    "listing": {
+      "key": "listingId",
+      "type": [
+        "place",
+        "section"
+      ],
+      "preview": [
+        "photoUrl",
+        "title",
+        "summary",
+        "travelMinutes.walk",
+        "travelMinutes.bus",
+        "travelMinutes.car"
+      ],
+      "card": [
+        "heroUrl",
+        "address",
+        "saved",
+        "description",
+        "skillExplanation[qualityId]",
+        "programs[]",
+        "openingHours",
+        "toilet:yes|no|unknown",
+        "phone",
+        "websiteUrl",
+        "reviews[{text,sourceUrl}]",
+        "yandexMapsUrl",
+        "priceUpdatedAt",
+        "sourceUrl",
+        "routeUpdatedAt"
+      ],
+      "program": {
+        "required": [
+          "programId",
+          "name",
+          "amountRUB (nullable if unknown)",
+          "unit",
+          "priceStatus"
+        ],
+        "unit": [
+          "visit",
+          "lesson",
+          "subscription",
+          "entry_child",
+          "entry_adult",
+          "event"
+        ],
+        "subscription": "Указать число занятий или период",
+        "amountRUB": ">=0 or null if unknown; show free only when explicitly free; included requires paid entry and is not free",
+        "priceStatus": "paid|free|included|unknown",
+        "coveredBy": "optional programId",
+        "requiresPaidAdmission": "boolean",
+        "isTrial": "boolean",
+        "subscriptionCount": "optional positive count",
+        "period": "optional period",
+        "effectiveFamilyCostRUB": "number or null with composition explained",
+        "sourceUrl": "verified source or null",
+        "priceUpdatedAt": "ISO timestamp or null",
+        "budgetNote": "Full participation cost for intended family, not a component/child-only price; section subscription period requires decision."
+      }
+    }
+  },
+  "search": {
+    "inputs": [
+      "profile.address",
+      "profile.age",
+      "profile.budget",
+      "type",
+      "qualityId"
+    ],
+    "limit": 5,
+    "rule": "Уникальные возрастные/навыковые варианты рядом с адресом; до пяти, при нехватке — меньше, не выдумывать. Скрывать пеший маршрут от 60 минут, место остаётся при доступном ином маршруте; радиус и рейтинг согласовать. Полные цены программ отдельно.",
+    "rating": "selectionId + familyId + rating; независимо от visitId, только подтверждённая выдача",
+    "reject": "familyId + listingId + reasons[] + optionalComment; запись на подтверждении; cancel no-op; восстановление возможно",
+    "budget": "Сравнение бюджета на один выход и полной стоимости выбранной программы; для секций абонемент/пробное/разовое не смешивать. Способ сравнения абонемента и состав семьи — на согласование.",
+    "noResult": "Пустая выдача не ошибка сети; показать изменение навыка/бюджета и сохранить запрос.",
+    "pricing": "Неизвестная цена не равна нулю; не показывать как бесплатную; фактическое правило допуска неизвестной цены согласовать."
+  },
+  "effects": {
+    "commitProfile": "Сохранить проверенные поля семьи и обновить рекомендации. Не менять журнал.",
+    "recordPlay": "Одна запись по familyId + sessionId с gameId, catalogVersion, occurredAt; подтверждение родителя. Повтор той же операции не дублирует; новая сессия может увеличить недельный счётчик, не unique count.",
+    "recordVisit": "Одна запись familyId + visitId с listingId, occurredAt; открытие карты, избранное и оценка не визит.",
+    "saveFavorite": "Сохранить (familyId, listingId, qualityId) без визита.",
+    "refreshWeek": "Вычислять из журнала при входе, возврате, изменении времени и новой неделе; календарная неделя/часовой пояс согласовать, не очищать историю.",
+    "switchTab": "Без обязательного завершения других разделов. Не создаёт отметок.",
+    "commitProfileAndInitializeTrial": "Сохранить профиль, активировать бесплатный доступ. Предлагаемый серверный момент начала — первое успешное завершение профиля, без повторного запуска при входе/изменениях; окончательно согласовать.",
+    "clearSessionKeepAccount": "Закрыть сессию, отменить pending challenge, сохранённый аккаунт и журнал не удалять.",
+    "openRejectSheetNoWrite": "Только открытие шторки, никаких событий отказа.",
+    "saveRejectionAndOptionalReasons": "Запись только явным подтверждением скрытия; причины/комментарий необязательны.",
+    "ensureOneSession": "Создать ровно один ID при начале игры; повторное открытие карточки ничего не создаёт.",
+    "activatePaidPeriod": "Только после проверки статуса провайдера и идемпотентного обновления сервера; DEMO не создаёт платежа.",
+    "none": "Не изменять состояние данных.",
+    "retainOrCreateNewOperationSafely": "Проверить окончательный статус прежней операции; новый платёж только после подтверждения отсутствия списания.",
+    "closeWithoutWrite": "Закрыть диалог без сохранения и возврат в карточку.",
+    "storePendingEmail": "Сохранить текущий challengeId и режим входа/регистрации, не считать почту подтверждённой.",
+    "replaceChallenge": "При успешной отправке нового письма заменить challengeId и отменить прежний.",
+    "invalidateChallenge": "Инвалидировать предыдущий challengeId.",
+    "retainChallenge": "При неудачной отправке не уничтожать прежний действующий challenge.",
+    "setVerified": "Подтвердить серверный аккаунт один раз по действующему challenge.",
+    "restoreSession": "Восстановить только данные подтверждённого аккаунта.",
+    "keepDraft": "Сохранить черновик без изменения активного профиля.",
+    "discardDraft": "Отменить несохранённый черновик.",
+    "clearInvalidSession": "Очистить недействительную сессию; не удалять аккаунт.",
+    "clearSessionKeepVerifiedAccount": "Закрыть сессию; верифицированный незавершённый аккаунт сохранить.",
+    "updateDraftGoals": "Изменить черновые цели, не журнал.",
+    "bindGame": "Выбрать существующий gameId и контекст возврата; не создавать сессию.",
+    "bindNextGame": "Выбрать другую актуальную игру; не создавать сессию.",
+    "bindGameAndOrigin": "Выбрать игру и сохранить исходный маршрут, q/top.",
+    "setQuality": "Сохранить qualityId.",
+    "setQualityFromGame": "Выбрать qualityId карточки.",
+    "ensureNewSession": "Создать новый отдельный sessionId только при повторном начале.",
+    "retainSession": "Сохранить тот же sessionId до известного результата операции.",
+    "cancelUnconfirmedSessionKeepOrigin": "Отменить неподтверждённую сессию, кроме неизвестного серверного статуса; статус сверить, контекст возврата сохранить.",
+    "bindListingAndSkill": "Привязать listingId, skillId и исходную selectionId/route.",
+    "setQualityAndResults": "Привязать выбранный навык и снимок выдачи selectionId.",
+    "saveSetRating": "Идемпотентно сохранить оценку текущей selectionId (Да/Нет).",
+    "removeFavorite": "Удалить звёздочку указанного listingId, не визит.",
+    "openMap": "Открыть проверенную карту по listingId; в демо пример, не визит.",
+    "retainVisit": "Сохранить тот же visitId для безопасного повторения.",
+    "cancelUnconfirmedVisit": "Отменить неподтверждённый визит, неизвестный серверный статус сначала сверить.",
+    "saveOptionalReasons": "Сохранять причины только при явном подтверждении.",
+    "showRetry": "Показать ошибку и повтор без изменения подтверждённых данных.",
+    "keepDraftAndShowErrors": "Сохранить черновик и показать ошибки.",
+    "advanceReview": "Следующий шаг повторного знакомства, не регистрация.",
+    "restoreRejectedListings": "Вернуть явно выбранные скрытые варианты.",
+    "retainSearchInputs": "Сохранить тип, навык и условия поиска.",
+    "showDemoContactOrOpenDialerInProduction": "В демо показать условный контакт; в рабочем продукте подтверждённый номер.",
+    "showDemoSourceOrOpenVerifiedURLInProduction": "В демо показать условный источник; в рабочем продукте открыть проверенную ссылку.",
+    "createPaymentIdempotently": "Создать одну платёжную операцию только при явном согласии и отсутствии незавершённой операции.",
+    "pollSamePayment": "Уточнить статус по прежнему paymentId/operationKey; не создавать новый платёж.",
+    "cancelFutureRenewal": "Отменить будущие автоматические платежи только после подтверждения.",
+    "type=place": "Выбрать тип досуга place.",
+    "type=section": "Выбрать тип досуга section.",
+    "origin=profile": "Запомнить источник перехода profile для контекстного возврата.",
+    "origin=settings": "Запомнить источник перехода settings для контекстного возврата.",
+    "origin=week": "Запомнить источник перехода week для контекстного возврата.",
+    "origin=home": "Запомнить источник перехода home для контекстного возврата.",
+    "origin=progress": "Запомнить источник перехода progress для контекстного возврата."
+  },
+  "counters": {
+    "orange": "count(distinct sessionId) фактически подтверждённых домашних игр в календарной неделе / gamesWeekly; дуга max 100%, число фактическое",
+    "green": "count(distinct visitId) фактически подтверждённых выходов в календарной неделе / outingsWeekly; дуга max 100%, число фактическое",
+    "tried": "count(distinct gameId) по familyId, qualityId и актуальной версии контента / число игр навыка в текущем каталоге (40 сейчас)",
+    "pendingFavorite": "saved && noVisitForListing",
+    "retry": "Сохранять ключ действия до подтверждения сервера. Повторный запрос возвращает прежний результат. Счётчики обновлять только после успеха.",
+    "week": "Предложение: [понедельник 00:00, следующий понедельник 00:00) IANA timezone; occurredAt server acceptance. Новая неделя не сбрасывает журнал.",
+    "noGoal": "Legacy-макет может показывать число без деления; режим «Без цели» не утверждён для нового входа."
+  },
+  "proposals": [
+    "Рабочий метод входа: magic link по почте без пароля; согласовать со Стасом, защиту от раскрытия существования аккаунта и срок токена.",
+    "Радиус, ранжирование, доступный транспорт, правила для неизвестных цен; проверить на данных. Пешком от 60 мин скрывается только маршрут.",
+    "Бюджет на один выход: как сравнивать абонемент секции, семейные билеты и цены без данных; согласовать.",
+    "Недельные частоты в макете 1–14; режим без цели, часовой пояс, границы недели и повторный визит — согласовать.",
+    "Демо 1 месяц и 390 ₽/месяц входят в MVP; момент старта, истечение, автопродление, согласия, отмена и оплата — согласовать.",
+    "Операционализация метрик пилота: знаменатель, дата начала и cutoff платной конверсии, критерии релевантности и стоимость запроса — согласовать."
+  ],
+  "tests": [
+    {
+      "path": [
+        "intro",
+        "homeTour",
+        "gamesTour",
+        "leisureTour",
+        "profileTour",
+        "register",
+        "verify",
+        "family",
+        "rhythm",
+        "home",
+        "skills",
+        "games",
+        "game",
+        "play",
+        "played"
+      ],
+      "expected": "1/3, 0/1, Q01 1/40",
+      "events": [
+        "intro.next",
+        "homeTour.next",
+        "gamesTour.next",
+        "leisureTour.next",
+        "profileTour.next",
+        "register.submit",
+        "verify.verified",
+        "family.next",
+        "rhythm.save",
+        "home.games",
+        "skills.select",
+        "games.open",
+        "game.begin",
+        "play.confirm"
+      ]
+    },
+    {
+      "path": [
+        "home",
+        "gameRec",
+        "game",
+        "play",
+        "playErr",
+        "played"
+      ],
+      "expected": "после повтора запроса одна запись",
+      "events": [
+        "home.openGame",
+        "gameRec.show",
+        "game.begin",
+        "play.error",
+        "playErr.retry"
+      ]
+    },
+    {
+      "path": [
+        "home",
+        "leisure",
+        "outSkill",
+        "results",
+        "detail",
+        "save",
+        "favorites",
+        "detail",
+        "prices",
+        "info",
+        "map",
+        "info",
+        "visited",
+        "progress",
+        "week",
+        "home"
+      ],
+      "expected": "визит +1, место скрыто из ожидающих, новая неделя 0/3 и 0/1",
+      "events": [
+        "home.tab_leisure",
+        "leisure.place",
+        "outSkill.search",
+        "results.open",
+        "detail.star",
+        "save.view",
+        "favorites.select",
+        "detail.scroll",
+        "prices.scroll",
+        "info.map",
+        "map.back",
+        "info.confirm",
+        "visited.overview",
+        "progress.rollover",
+        "week.keep"
+      ]
+    },
+    {
+      "path": [
+        "home",
+        "leisure",
+        "club",
+        "outSkill",
+        "few",
+        "results",
+        "rate",
+        "results",
+        "detail",
+        "prices",
+        "clubPrice",
+        "prices",
+        "no",
+        "rejectDone",
+        "results"
+      ],
+      "expected": "оценка и отказ без визита",
+      "events": [
+        "home.tab_leisure",
+        "leisure.section",
+        "club.next",
+        "outSkill.partial",
+        "few.show",
+        "results.rate",
+        "rate.submit",
+        "results.open",
+        "detail.scroll",
+        "prices.sectionPrices",
+        "clubPrice.back",
+        "prices.reject",
+        "no.submit",
+        "rejectDone.results"
+      ]
+    },
+    {
+      "path": [
+        "home",
+        "placeRec",
+        "detail",
+        "prices",
+        "info",
+        "visitErr",
+        "visited"
+      ],
+      "expected": "один визит",
+      "events": [
+        "home.openIdea",
+        "placeRec.show",
+        "detail.scroll",
+        "prices.scroll",
+        "info.error",
+        "visitErr.retry"
+      ]
+    },
+    {
+      "path": [
+        "home",
+        "profile",
+        "settings",
+        "familyEdit",
+        "home"
+      ],
+      "expected": "профиль изменён; журнал не очищен",
+      "events": [
+        "home.tab_profile",
+        "profile.settings",
+        "settings.family",
+        "familyEdit.save"
+      ]
+    },
+    {
+      "name": "Вход существующего",
+      "path": [
+        "entryGate",
+        "login",
+        "loginVerify",
+        "home"
+      ],
+      "events": [
+        "entryGate.login",
+        "login.submit",
+        "loginVerify.ready"
+      ],
+      "expected": "Главная, история восстановлена",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Вход незавершённого",
+      "path": [
+        "entryGate",
+        "login",
+        "loginVerify",
+        "family"
+      ],
+      "events": [
+        "entryGate.login",
+        "login.submit",
+        "loginVerify.incomplete"
+      ],
+      "expected": "Данные семьи, не Главная",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Просроченная ссылка",
+      "path": [
+        "entryGate",
+        "login",
+        "loginVerify",
+        "challengeExpired",
+        "login"
+      ],
+      "events": [
+        "entryGate.login",
+        "login.submit",
+        "loginVerify.expired",
+        "challengeExpired.login"
+      ],
+      "expected": "Повторить вход, старая ссылка недействительна",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Ошибка формы и повтор",
+      "path": [
+        "family",
+        "familyValidation",
+        "family",
+        "rhythm",
+        "retry",
+        "rhythm",
+        "home"
+      ],
+      "events": [
+        "family.validation",
+        "familyValidation.edit",
+        "family.next",
+        "rhythm.error",
+        "retry.retry",
+        "rhythm.save"
+      ],
+      "expected": "Черновик сохранён, пробный доступ один раз",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Повторная игра",
+      "path": [
+        "played",
+        "play",
+        "played"
+      ],
+      "events": [
+        "played.replay",
+        "play.confirm"
+      ],
+      "expected": "Недельные сессии +1, уникальные игры без изменения",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Прерванная игра",
+      "path": [
+        "game",
+        "play",
+        "paused",
+        "home"
+      ],
+      "events": [
+        "game.begin",
+        "play.leave",
+        "paused.home"
+      ],
+      "expected": "Ни одной новой отметки",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Отмена после ошибки записи",
+      "path": [
+        "game",
+        "play",
+        "playErr",
+        "paused",
+        "home"
+      ],
+      "events": [
+        "game.begin",
+        "play.error",
+        "playErr.cancel",
+        "paused.home"
+      ],
+      "expected": "Ни одной новой подтверждённой отметки",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Поиск и возврат",
+      "path": [
+        "skills",
+        "gameSearch",
+        "game",
+        "gameSearch"
+      ],
+      "events": [
+        "skills.search",
+        "gameSearch.open",
+        "game.backSearch"
+      ],
+      "expected": "Запрос/позиция сохранены",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Отказ с Главной",
+      "path": [
+        "home",
+        "placeRec",
+        "detail",
+        "no",
+        "rejectDone",
+        "home"
+      ],
+      "events": [
+        "home.openIdea",
+        "placeRec.show",
+        "detail.reject",
+        "no.submit",
+        "rejectDone.home"
+      ],
+      "expected": "Отказ сохранён, нет визита, возврат на Главную",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Отмена отказа",
+      "path": [
+        "home",
+        "placeRec",
+        "detail",
+        "no",
+        "detail"
+      ],
+      "events": [
+        "home.openIdea",
+        "placeRec.show",
+        "detail.reject",
+        "no.cancel"
+      ],
+      "expected": "Нет записи отказа, та же карточка",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Ошибка поиска",
+      "path": [
+        "leisure",
+        "outSkill",
+        "searchError",
+        "outSkill"
+      ],
+      "events": [
+        "leisure.place",
+        "outSkill.error",
+        "searchError.retry"
+      ],
+      "expected": "Ошибку не считать пустой выдачей (серверный сценарий)",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Подписка демо",
+      "path": [
+        "home",
+        "profile",
+        "subscription",
+        "checkoutDemo",
+        "checkoutDemoDone",
+        "profile"
+      ],
+      "events": [
+        "home.tab_profile",
+        "profile.subscription",
+        "subscription.demoPreview",
+        "checkoutDemo.continue",
+        "checkoutDemoDone.profile"
+      ],
+      "expected": "0 платежей, доступ не меняется",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Истечение и оплата: предложение",
+      "path": [
+        "entryGate",
+        "trialExpired",
+        "checkout",
+        "paymentPending",
+        "paidActive",
+        "home"
+      ],
+      "events": [
+        "entryGate.expired",
+        "trialExpired.offer",
+        "checkout.submit",
+        "paymentPending.confirm",
+        "paidActive.home"
+      ],
+      "expected": "Только подтверждённый webhook даёт платный доступ",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Ошибка оплаты: предложение",
+      "path": [
+        "trialExpired",
+        "checkout",
+        "paymentPending",
+        "paymentFailed",
+        "checkout",
+        "subscription"
+      ],
+      "events": [
+        "trialExpired.offer",
+        "checkout.submit",
+        "paymentPending.fail",
+        "paymentFailed.retry",
+        "checkout.cancel"
+      ],
+      "expected": "Не создаёт платной подписки",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Выход и восстановление",
+      "path": [
+        "profile",
+        "logout",
+        "loggedOut",
+        "login",
+        "loginVerify",
+        "home"
+      ],
+      "events": [
+        "profile.logout",
+        "logout.confirm",
+        "loggedOut.continue",
+        "login.submit",
+        "loginVerify.ready"
+      ],
+      "expected": "Сессия закрыта, история возвращается после подтверждения",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Обучение повторно",
+      "path": [
+        "profile",
+        "tourReview",
+        "tourReview",
+        "profile"
+      ],
+      "events": [
+        "profile.review",
+        "tourReview.next",
+        "tourReview.done"
+      ],
+      "expected": "Профиль, не повторная регистрация",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Изменение ритма",
+      "path": [
+        "profile",
+        "rhythm",
+        "profile"
+      ],
+      "events": [
+        "profile.rhythm",
+        "rhythm.editSaved"
+      ],
+      "expected": "Возврат в профиль, история не очищена",
+      "verification": "structural; production behavioral test required"
+    },
+    {
+      "name": "Восстановить скрытые",
+      "path": [
+        "results",
+        "hidden",
+        "results"
+      ],
+      "events": [
+        "results.hidden",
+        "hidden.restore"
+      ],
+      "expected": "Возврат выдачи, визит не создан",
+      "verification": "structural; production behavioral test required"
+    }
+  ],
+  "source_version": "3.0.0 / 3.1.0-draft-handoff",
+  "source_immutable": true,
+  "catalog": {
+    "games": 600,
+    "qualities": 15,
+    "perQuality": 40,
+    "source": "games-catalog.json",
+    "count_rule": "число карточек извлекается из актуального каталога",
+    "version": "4.2",
+    "duration_minutes_allowed": [
+      10,
+      40
+    ],
+    "editorial_review": "600 редакционно пригодных для семейного пилота, не проверены семьями"
+  },
+  "additionalScope": {
+    "subscription": "Полный пользовательский демосценарий 390 ₽/мес после бесплатного месяца включён в граф; отдельные production-ветки отмечены proposed_backend и не реализованы в прототипе.",
+    "recovery": "Демо вход по письму и восстановление доступа; рабочий способ входа требует согласования."
+  },
+  "releaseCaveats": [
+    "Демо работает на локальных данных до обновления страницы; почта, адреса, цены и отзывы искусственные. В нативной Figma не проверено.",
+    "Реальная регистрация, серверные журналы, геокодирование, карты, оплаты, статусы подписки и метрики пилота ещё требуют разработки и проверки.",
+    "600 игр 4.2, 15 навыков, 40 на каждый, не подтверждены на семьях.",
+    "Статус proposed_backend обозначает предлагаемый сценарий к согласованию, не реализованный экран."
+  ],
+  "routeMap": {
+    "intro": {
+      "route": "onboarding",
+      "display": "пять экранов",
+      "params": {
+        "step": 0
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "homeTour": {
+      "route": "onboarding",
+      "display": "пять экранов",
+      "params": {
+        "step": 1
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "gamesTour": {
+      "route": "onboarding",
+      "display": "пять экранов",
+      "params": {
+        "step": 2
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "leisureTour": {
+      "route": "onboarding",
+      "display": "пять экранов",
+      "params": {
+        "step": 3
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "profileTour": {
+      "route": "onboarding",
+      "display": "пять экранов",
+      "params": {
+        "step": 4
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "login": {
+      "route": "login",
+      "display": "вход по почте, подтверждение",
+      "params": {
+        "authMode": "login",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "register": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "omitted for form",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "invalid": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "invalid",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "alsoAvailableOnLogin": true,
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "exists": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "exists",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "alsoAvailableOnLogin": false,
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "verify": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "verify",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "alsoAvailableOnLogin": true,
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "resend": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "resend",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "alsoAvailableOnLogin": true,
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "wrong": {
+      "route": "register",
+      "display": "ветка регистрации",
+      "params": {
+        "screen": "wrong",
+        "authMode": "register",
+        "mail": "normalized email; demo @example.test",
+        "token": "server challenge ID when applicable"
+      },
+      "alsoAvailableOnLogin": true,
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "family": {
+      "route": "setup",
+      "display": "данные семьи/проверка адреса",
+      "params": {
+        "screen": "form/fix",
+        "draft": "preserve valid input; do not modify saved profile until commit"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "fix": {
+      "route": "setup",
+      "display": "данные семьи/проверка адреса",
+      "params": {
+        "screen": "fix",
+        "draft": "preserve valid input; do not modify saved profile until commit"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "rhythm": {
+      "route": "rhythm",
+      "display": "частота, редактирование и демо повтор сохранения",
+      "params": {
+        "from": "setup|home|profile|settings|progress|week",
+        "draft": "preserve valid input; do not modify saved profile until commit"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "change": {
+      "route": "rhythm",
+      "display": "частота, редактирование и демо повтор сохранения",
+      "params": {
+        "from": "setup|home|profile|settings|progress|week",
+        "screen": "change",
+        "draft": "preserve valid input; do not modify saved profile until commit"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "retry": {
+      "route": "rhythm",
+      "display": "частота, редактирование и демо повтор сохранения",
+      "params": {
+        "from": "setup|home|profile|settings|progress|week",
+        "screen": "retry",
+        "draft": "preserve valid input; do not modify saved profile until commit"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "adjust": {
+      "route": "rhythm",
+      "display": "частота, редактирование и демо повтор сохранения",
+      "params": {
+        "from": "setup|home|profile|settings|progress|week"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "home": {
+      "route": "home",
+      "display": "главная с рекомендациями и фактическими счетчиками",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "gameRec": {
+      "route": "home",
+      "display": "рекомендация на главной; нажатие открывает game по актуальному ID",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "placeRec": {
+      "route": "home",
+      "display": "рекомендация на главной; нажатие открывает leisure-detail с from=home",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "checkPlay": {
+      "route": "home",
+      "display": "главная с рекомендациями и фактическими счетчиками",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "visitHome": {
+      "route": "home",
+      "display": "главная с рекомендациями и фактическими счетчиками",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "skills": {
+      "route": "games",
+      "display": "15 навыков",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "other": {
+      "route": "skill",
+      "display": "Другой навык: открывается тот же список 40 карточек",
+      "params": {
+        "id": "other qualityId"
+      },
+      "originRoute": "games",
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "games": {
+      "route": "skill",
+      "display": "единый список 40 и повтор",
+      "params": {
+        "id": "qualityId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "repeat": {
+      "route": "game",
+      "display": "Знакомая карточка с отметкой, действие повтора доступно; уникальный gameId не меняется",
+      "params": {
+        "id": "previously completed gameId",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "originRoute": "skill",
+      "guard": "gameId already completed",
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "more": {
+      "route": "game",
+      "display": "Другая карточка того же или выбранного навыка",
+      "params": {
+        "id": "next or other gameId",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "originRoute": "skill or game-played",
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "game": {
+      "route": "game",
+      "display": "единая карточка",
+      "params": {
+        "id": "gameId",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "backList": {
+      "route": "game-closed",
+      "display": "выход без отметки",
+      "params": {
+        "id": "gameId",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "play": {
+      "route": "game-play",
+      "display": "игра в процессе",
+      "params": {
+        "id": "gameId",
+        "sessionId": "key",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "paused": {
+      "route": "game-paused",
+      "display": "выход без отметки",
+      "params": {
+        "id": "gameId",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "playErr": {
+      "route": "game-error",
+      "display": "ошибка записи/retry",
+      "params": {
+        "id": "gameId",
+        "sessionId": "existing key",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "played": {
+      "route": "game-played",
+      "display": "результат игры",
+      "params": {
+        "id": "gameId",
+        "sessionId": "confirmed key",
+        "origin": "optional {route: home|progress|week|games|skill, q?, top?, id?}; preserve on every game transition"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "leisure": {
+      "route": "leisure",
+      "display": "тип/избранное (выбор секции ведёт к выбору навыка)",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "club": {
+      "route": "leisure-skill",
+      "display": "Выбор навыка после выбора типа «Секция»",
+      "params": {
+        "kind": "section",
+        "skillId": "optional qualityId"
+      },
+      "originRoute": "leisure",
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "favorites": {
+      "route": "leisure-favorites",
+      "display": "Прямой список из сохранённой карточки; та же подборка также внутри основной вкладки Досуг",
+      "params": {
+        "scrollTop": "restore on contextual back; focus origin",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject"
+      },
+      "alsoVisibleOnRoute": "leisure",
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "outSkill": {
+      "route": "leisure-skill",
+      "display": "выбор навыка",
+      "params": {
+        "kind": "place | section",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "skillId": "optional qualityId",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "empty": {
+      "route": "leisure-results",
+      "display": "0–5, выбор вида, транспорт, оценка подборки",
+      "params": {
+        "kind": "place | section",
+        "skillId": "qualityId",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "few": {
+      "route": "leisure-results",
+      "display": "0–5, выбор вида, транспорт, оценка подборки",
+      "params": {
+        "kind": "place | section",
+        "skillId": "qualityId",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "results": {
+      "route": "leisure-results",
+      "display": "0–5, выбор вида, транспорт, оценка подборки",
+      "params": {
+        "kind": "place | section",
+        "skillId": "qualityId",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "travel": {
+      "route": "leisure-results",
+      "display": "0–5, выбор вида, транспорт, оценка подборки",
+      "params": {
+        "kind": "place | section",
+        "skillId": "qualityId",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "rate": {
+      "route": "leisure-results",
+      "display": "0–5, выбор вида, транспорт, оценка подборки",
+      "params": {
+        "kind": "place | section",
+        "skillId": "qualityId",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "detail": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "stable snapshot ID; new snapshot after filters or confirmed reject",
+        "listingId": "listingId",
+        "scrollTop": "restore on contextual back; focus origin"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "expand": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "overlay": "about",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "save": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "prices": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "clubPrice": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "kind": "derived from listingId: section",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "info": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "map": {
+      "route": "leisure-detail",
+      "display": "одна длинная карточка с раскрытием, ценами, контактами и внешней ссылкой",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "no": {
+      "route": "leisure-reject",
+      "display": "шторка с необязательными причинами",
+      "params": {
+        "id": "listingId",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "visitErr": {
+      "route": "leisure-visit-error",
+      "display": "retry",
+      "params": {
+        "id": "listingId",
+        "visitId": "existing key",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "skillId": "qualityId",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "visited": {
+      "route": "leisure-visit-success",
+      "display": "подтверждение визита; ведет на Главную или в Неделю семьи",
+      "params": {
+        "id": "listingId",
+        "visitId": "confirmed key",
+        "skillId": "qualityId",
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "progress": {
+      "route": "progress",
+      "display": "недельный журнал",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "profile": {
+      "route": "profile",
+      "display": "настройки аккаунта",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "week": {
+      "route": "week",
+      "display": "иллюстрация следующей недели без очистки истории",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "entryGate": {
+      "route": "onboarding",
+      "display": "Серверная проверка сессии; только спецификация",
+      "params": {},
+      "implementationStatus": "proposal; not implemented"
+    },
+    "loginVerify": {
+      "route": "login",
+      "display": "Подтверждение входа",
+      "params": {
+        "screen": "verify",
+        "authMode": "login",
+        "token": "challenge ID"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "loginInvalid": {
+      "route": "login",
+      "display": "Не удалось войти",
+      "params": {
+        "screen": "invalid",
+        "authMode": "login"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "loginResend": {
+      "route": "login",
+      "display": "Письмо для входа не пришло",
+      "params": {
+        "screen": "resend",
+        "authMode": "login"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "loginWrong": {
+      "route": "login",
+      "display": "Изменить почту входа",
+      "params": {
+        "screen": "wrong",
+        "authMode": "login"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "challengeExpired": {
+      "route": "register|login",
+      "display": "Ссылка недействительна",
+      "params": {
+        "screen": "expired",
+        "authMode": "register|login"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "familyValidation": {
+      "route": "setup",
+      "display": "Проверьте данные семьи",
+      "params": {
+        "issue": "field validation",
+        "draft": "preserve"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "deferSetup": {
+      "route": "login",
+      "display": "Продолжить позже",
+      "params": {
+        "deferred": true
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "settings": {
+      "route": "settings",
+      "display": "Настройки",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "familyEdit": {
+      "route": "setup",
+      "display": "Редактирование семьи",
+      "params": {
+        "edit": true,
+        "draft": "family"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "familyEditError": {
+      "route": "setup",
+      "display": "Ошибка редактирования",
+      "params": {
+        "edit": true,
+        "issue": "field/save error"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "tourReview": {
+      "route": "onboarding",
+      "display": "Повторное знакомство",
+      "params": {
+        "review": true,
+        "step": "0..4"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "logout": {
+      "route": "logout",
+      "display": "Выйти из профиля?",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "loggedOut": {
+      "route": "login",
+      "display": "Выход выполнен",
+      "params": {},
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "gameSearch": {
+      "route": "games",
+      "display": "Поиск игры",
+      "params": {
+        "q": "search string",
+        "top": "scroll offset"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "searchError": {
+      "route": "leisure-results",
+      "display": "Подборка не загрузилась",
+      "params": {
+        "screen": "error",
+        "selectionId": "request key"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "hidden": {
+      "route": "leisure-results",
+      "display": "Скрытые варианты",
+      "params": {
+        "screen": "restore-hidden"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "rejectDone": {
+      "route": "leisure-results|leisure|leisure-favorites|home",
+      "display": "Вариант скрыт",
+      "params": {
+        "origin": "results|favorites|home|leisure",
+        "selectionId": "optional selection id",
+        "skillId": "qualityId",
+        "listingId": "listingId"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "visitAgain": {
+      "route": "leisure-detail",
+      "display": "Повторный визит",
+      "params": {
+        "screen": "repeatVisit"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "subscription": {
+      "route": "subscription",
+      "display": "Подписка · 390 ₽/месяц",
+      "params": {
+        "from": "profile|settings",
+        "screen": "default"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "checkoutDemo": {
+      "route": "subscription",
+      "display": "Демо оформления",
+      "params": {
+        "screen": "preview",
+        "from": "profile|settings"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "checkoutDemoDone": {
+      "route": "subscription",
+      "display": "Демо завершено",
+      "params": {
+        "screen": "done",
+        "from": "profile|settings"
+      },
+      "implementationStatus": "prototype state; backend not implemented"
+    },
+    "trialExpired": {
+      "route": "subscription",
+      "display": "Период доступа закончился",
+      "params": {},
+      "implementationStatus": "proposal; not implemented"
+    },
+    "checkout": {
+      "route": "subscription",
+      "display": "Оформление реальной подписки",
+      "params": {
+        "paymentId": "server/provider operation ID when available",
+        "operationKey": "same key until status known"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "paymentPending": {
+      "route": "subscription",
+      "display": "Подтверждение оплаты",
+      "params": {
+        "paymentId": "server/provider operation ID when available",
+        "operationKey": "same key until status known"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "paymentFailed": {
+      "route": "subscription",
+      "display": "Оплата не подтверждена",
+      "params": {
+        "paymentId": "server/provider operation ID when available",
+        "operationKey": "same key until status known"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "paidActive": {
+      "route": "subscription",
+      "display": "Подписка активна",
+      "params": {
+        "paymentId": "server/provider operation ID when available",
+        "operationKey": "same key until status known"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "subscriptionManage": {
+      "route": "subscription",
+      "display": "Управление подпиской",
+      "params": {
+        "paymentId": "server/provider operation ID when available",
+        "operationKey": "same key until status known"
+      },
+      "implementationStatus": "proposal; not implemented"
+    },
+    "subscriptionInactive": {
+      "route": "subscription",
+      "display": "Доступ закончился или отменён",
+      "params": {},
+      "implementationStatus": "proposal; not implemented"
+    }
+  },
+  "implementationNote": "routeMap связывает логические узлы и физические экраны прототипа, отдельные действия/оверлеи не требуют нового URL. У proposed_backend есть отдельные продуктовые ветки, не утверждённые операции. Все клиентские guards должны быть продублированы сервером; это спецификация, не сетевой тест.",
+  "sourceFiles": {
+    "original_scheme_sha256": "225309313a65679361dfdf48859b05fdee332f6e8424f672852c2cde819eb344",
+    "previous_dev_sha256": "5de9f1e803237f1d966f7e5aca9d1611c1bd1a918fef80d9566e95baaa09bee6",
+    "catalog_sha256": "ba1f6d4786147b2236ce94e450227af0ebbc9a0d98cb49000093d66c1b32171e",
+    "reference": "Интерактивный прототип 4.2 (дизайн 4.1): src/account.js, app.js, games.js, leisure.js, home.js; ui-contract.json; API_ТОЧКИ_ИНТЕГРАЦИИ.md; актуальная рабочая гипотеза 390 ₽."
+  },
+  "commercial": {
+    "priceRUBMonthly": 390,
+    "freeTrial": "1 месяц, все разделы",
+    "status": "параметры пилота, реальные оплаты не проводились",
+    "backend_open": [
+      "момент старта и календарный месяц vs 30 дней",
+      "что остаётся доступно после trial",
+      "провайдер и согласие на оплату/автопродление",
+      "уведомления, отмена, продление, возвраты",
+      "серверные статусы и идемпотентность, доступ после оплаченного срока"
+    ],
+    "hypothesis_status": "рабочая гипотеза после обсуждения с комиссией, требуется согласование руководителя",
+    "metrics": {
+      "pilotObservationDays": 28,
+      "targetActionShare": 0.25,
+      "firstPaidShare": 0.1,
+      "technical": {
+        "precisionAt3Min": 0.7,
+        "p95SecondsMax": 5,
+        "costPerRequestRUBMax": 1
+      },
+      "proposedMeasurement": "Одна активированная семья (предлагается profile_completed) в когорте; ≥1 подтверждённая игра или визит за 28 дней. Не просмотры, карты или избранное. ≥10% первый успешный реальный платёж после trial; cutoff согласовать. Precision@3 по заранее размеченной выдаче, p95 полный серверный ответ, стоимость фактических запросов с согласованным составом расходов."
+    }
+  },
+  "knownPrototypeGaps": [
+    {
+      "issue": "Досуг: возврат из карточки к подборке сбрасывает scrollTop",
+      "target": "сохранить selectionId, оценку, scrollTop и фокус при возврате",
+      "status": "reproduced; requires UI fix; not changed in this revision"
+    },
+    {
+      "issue": "Досуг: после К выбору навыка, кнопка Досуг возвращает в результаты",
+      "target": "явный возврат к корню вкладки Досуг без петли history",
+      "status": "reproduced; requires UI fix; not changed in this revision"
+    },
+    {
+      "issue": "Выход через вкладку во время незавершённой игры",
+      "target": "не создавать результат; политика отмены/возобновления и TTL pending ID согласовать",
+      "status": "open"
+    },
+    {
+      "issue": "Отказ из Главной/избранного в демо может направить в новую выдачу",
+      "target": "сохранять origin; переходы rejectDone.favorites/home — целевая корректировка, не подтверждённая текущим макетом",
+      "status": "prototype discrepancy; target requirement"
+    }
+  ],
+  "globalGuards": {
+    "accessAllowed(target)": "Core content: verified && profileComplete && entitled, server-side. Account/subscription/logout handled by separate confirmed access policy; if not entitled return status, not core. Exact post-expiry access is a proposal to agree.",
+    "account": "Любой защищённый экран/действие проверяет действительную сессию, verified и profileComplete, кроме явных setup states. Проверка на сервере, не доверять UI.",
+    "entitlement": "Предлагаемая политика: любое действие и переход в игры/досуг/полноценные home/progress требуют accessAllowed(target), вычисленного сервером; при истечении — статус доступа, а не обход через профиль/таб. Неутверждённое решение о том, какие функции доступны после срока; profile/settings/payment/logout разрешаются только согласно согласованной политике.",
+    "payment": "Новый платёж невозможен при unresolved прежней операции; тайм-аут не отказ, ждём финального статуса."
+  }
+}

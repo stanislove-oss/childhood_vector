@@ -58,6 +58,24 @@ CREATE TABLE IF NOT EXISTS activities (
   day DATE NOT NULL,
   PRIMARY KEY(owner,action,item,day)
 );
+CREATE TABLE IF NOT EXISTS activity_sessions (
+  owner TEXT NOT NULL REFERENCES dashboards(owner) ON DELETE CASCADE ON UPDATE CASCADE,
+  session_id UUID NOT NULL,
+  action TEXT NOT NULL CHECK (action IN ('played','visited')),
+  item TEXT NOT NULL,
+  revision TEXT,
+  title TEXT NOT NULL,
+  preference TEXT,
+  day DATE NOT NULL,
+  accepted_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+  PRIMARY KEY(owner,session_id)
+);
+CREATE TABLE IF NOT EXISTS selections (
+  owner TEXT NOT NULL REFERENCES dashboards(owner) ON DELETE CASCADE ON UPDATE CASCADE,
+  selection_id UUID NOT NULL, kind TEXT NOT NULL, skill TEXT NOT NULL, items TEXT[] NOT NULL,
+  useful BOOLEAN, created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY(owner,selection_id)
+);
 """
 
 def database_url() -> str:

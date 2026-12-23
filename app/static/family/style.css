@@ -1,24 +1,24 @@
 @font-face{font-family:Nunito;src:url(/static/prototype/nunito.ttf) format("truetype");font-weight:200 1000;font-display:swap}
 :root{
   font: 16px/1.34 Nunito,system-ui,sans-serif;
-  color:#321c10;
+  color:#2e1004;
   --muted:#695140;
   --accent:#dc5c00;
-  --green:#7c921f;
-  --orange:#ff8717;
+  --green:#91a937;
+  --orange:#f88a1b;
   --gold:linear-gradient(172deg,#fff1cf,#ffcf73);
   --edge:1px solid rgba(255,255,255,.76);
   --shadow:inset 0 1px 1px #fffffff0,0 5px 12px #b8723820;
   --paper:linear-gradient(125deg,#fffdf838,#fffbf329);
   --safe:max(12px,env(safe-area-inset-bottom));
-  background:#fce9de;
+  background:#fee7d9;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 18% 30%,#fff3eaa1,transparent 70%),linear-gradient(130deg,#fbe5da,#fde8d9 56%,#fae6d5);background-attachment:fixed;isolation:isolate}
 body:before,body:after{
   content:"";position:fixed;pointer-events:none;z-index:-1;right:0;top:0;width:min(51vw,380px);
-  aspect-ratio:1.5;background:url(leaves.webp) center/cover no-repeat;mix-blend-mode:multiply;
+  aspect-ratio:1.5;background:url(olive-sprig.svg) center/cover no-repeat;mix-blend-mode:multiply;
   mask-image:radial-gradient(ellipse 90% 57% at 92% 46%,black 32%,transparent 94%);
   filter:blur(2px);opacity:.84;
 }
@@ -226,3 +226,12 @@ html{scroll-padding-bottom:105px}
  .launch .intro h1{margin-bottom:8px}
  .launch header{padding-bottom:10px}
 }
+summary{cursor:pointer;font-size:1.04rem;font-weight:800;padding:4px 0}
+details[open]>summary{margin-bottom:10px}
+.game li strong{color:#863800;box-decoration-break:clone;background:#ffe0bc}
+.game .underline{overflow-wrap:anywhere}
+.game .glass p{white-space:pre-line}
+.game section,.game details,.stack>*{min-width:0}
+.game ol{margin-left:0}
+#choose{margin-top:14px}
+#catalog{margin-bottom:18px}

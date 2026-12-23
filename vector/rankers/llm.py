@@ -56,7 +56,7 @@ def describe_family(f: Family) -> str:
 
 
 def describe_card(c: Card, travel: int | None) -> str:
-    q = ", ".join(f"{QUALITY_RU[k][:5]}={v}" for k, v in c.qualities.items() if v is not None)
+    q = ", ".join(f"{QUALITY_RU.get(k,k)[:5]}={v}" for k, v in c.qualities.items() if v is not None)
     t = f"{travel} мин в пути" if travel is not None else "дома"
     return f"[{c.id}] {c.title} | {t} | {c.price_rub} ₽ | {c.age_min}-{c.age_max} лет | качества: {q} | {c.description[:160]}"
 

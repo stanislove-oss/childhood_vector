@@ -10,7 +10,9 @@ const tabs = [
 ];
 let data, account, allGames, pendingOrigin;
 let selection = { kind: "place", skill: "curiosity", places: [], rated: null };
-let lastPage = "home";
+let lastPage = "home", resultOffset = 0, focusVenue, completed;
+const pending = new Map();
+const details = new Map();
 let matches = [];
 const dashboard = (path = "", body, method) => request("/api/dashboard" + path, body, method);
 
@@ -20,9 +22,9 @@ async function refresh() {
 }
 
 function progress() {
-  const { games, outings } = data.settings;
+  const { games, outings, visits_weekly } = data.settings;
   const gameText = games ? `${data.game_count} из ${games} за неделю` : `${data.game_count} за неделю · без цели`;
-  const visitText = outings ? `${data.visit_count} из 1 за ${outings === 2 ? "2 недели" : "неделю"}` : `${data.visit_count} за неделю · без цели`;
+  const visitText = visits_weekly ? `${data.visit_count} из ${visits_weekly} за неделю` : outings ? `${data.visit_count} из 1 за ${outings === 2 ? "2 недели" : "неделю"}` : `${data.visit_count} за неделю · без цели`;
   const ring = (radius, ratio, color, track) => `
     <circle cx="80" cy="80" r="${radius}" stroke="${track}"/>
     ${ratio > 0 ? `<circle cx="80" cy="80" r="${radius}" pathLength="100" stroke="${color}"
@@ -30,7 +32,7 @@ function progress() {
   return `<section class="glass"><h2>Прогресс</h2><div class="progress">
     <svg class="rings" viewBox="0 0 160 160" fill="none" stroke-width="9" aria-hidden="true">
       ${ring(73, games ? data.game_count/games : 0, "var(--orange)", "#f7d7c1")}
-      ${ring(48, outings ? data.visit_count : 0, "var(--green)", "#e5dfc4")}
+      ${ring(48, visits_weekly ? data.visit_count/visits_weekly : outings ? data.visit_count : 0, "var(--green)", "#e5dfc4")}
     </svg>
     <div class="legend">
       <div class="inline"><i class="dot" style="background:var(--orange)"></i><div><strong>Игры дома</strong><small>${gameText}</small></div></div>
@@ -39,16 +41,18 @@ function progress() {
 }
 
 function home() {
-  const game = allGames.find(g => !data.played.includes(g.id)) || allGames.find(g => !data.today.includes(g.id)) || allGames[0];
+  const game = allGames.find(g => g.id===data.next.id);
   const last = data.saved.find(p => data.visited.includes(p.id));
-  const place = data.suggestion;
+  const place = data.settings.confirmed && data.suggestion?.verified ? data.suggestion : null;
   return `<header class="inline"><h1>Главная</h1>${link("rhythm","Наш ритм","pill compact")}</header>
     <div class="home-grid">${progress()}
       <section class="glass"><h2>Во что поиграть</h2>
-        <div class="inline quick">${icon("gamepad-2")}<div><strong>${esc(game.title)}</strong>
-          <small>${game.minutes} мин · ${game.id === "leaf" ? "2 листа бумаги" : esc(game.skill.title)}</small></div></div>
-        <p>${game.id === "leaf" ? "Угадайте, какой лист упадёт первым." : esc(game.summary)}</p>
-        ${link("game/"+game.id, "Открыть игру", "primary compact fit")}
+        ${game ? `<div class="inline quick">${icon("gamepad-2")}<div><strong>${esc(game.title)}</strong>
+          <small>${game.minutes} мин · ${esc(game.skill.title)}</small></div></div>
+        <p>${esc(game.summary)}</p>
+        <p class="note">${esc(data.next.reason)}</p>
+        ${link("game/"+game.id, "Открыть игру", "primary compact fit")}` :
+        `<p>${esc(data.next.reason)}</p>${link("games","Выбрать игру","primary")}`}
       </section>
       <section class="glass"><h2>Новые места</h2>
         <div class="inline quick"><span class="done">${icon("map-pin")}</span><b>${last ? "Были · "+esc(last.title) : "Первый выход ещё впереди"}</b></div>
@@ -74,10 +78,11 @@ function gameList(query = "") {
 }
 
 function games() {
-  return title("Игры","Домашние игры для детей 4–6 лет") + `
+  return title("Игры","600 домашних игр для детей 4–6 лет") + `
     <label class="search">${icon("search")}<input type="search" id="search" aria-label="Найти игру" placeholder="Найти игру"></label>
     <div class="between" style="margin:14px 5px"><h2 id="game-heading">По навыкам</h2><small>${data.games.length} навыков</small></div>
-    <div class="catalog list" id="catalog">${gameList()}</div>`;
+    <div class="catalog list" id="catalog">${gameList()}</div>
+    <a href="/static/family/catalog.html" download="Вектор детства — 600 игр.html" class="pill full">Скачать каталог для игры без интернета</a>`;
 }
 
 function skillView(skill) {
@@ -90,34 +95,41 @@ function skillView(skill) {
 }
 
 function gameView(game) {
-  const { skill, steps, ask } = game;
-  const played = data.today.includes(game.id);
-  return title(game.title, `${game.minutes} мин · ${skill.title}`,back("skill/"+skill.id,skill.title)) +
+  if (!details.has(game.id)) {
+    dashboard("/games/"+game.id).then(card=>{
+      details.set(game.id,card);
+      if (location.hash==="#game/"+game.id) render();
+    }).catch(()=>{if(location.hash==="#game/"+game.id) screen.innerHTML=back("games","Игры")+button("retry","Повторить загрузку","pill")});
+    return '<p role="status">Открываем игру…</p>';
+  }
+  const g = details.get(game.id);
+  return title(g.title, `${g.minutes} мин · ${game.skill.title}`,back("skill/"+game.skill.id,game.skill.title)) +
     `<div class="game stack">
-      ${panel("Во что играем",game.description,"gamepad-2")}
-      ${panel("Что понадобится",game.materials,"file")}
+      ${panel("Во что играем",g.description,"gamepad-2")}
+      ${panel("Что понадобится",g.materials,"file")}
+      ${panel("Подготовка",g.setup)}
       <section class="glass"><h2>Как играть</h2><ol>
-        ${steps.map((step,i) => `<li>${esc(step)}
-          ${i === 0 || i === steps.length-1 ? `<blockquote>«${esc(ask[i ? 1 : 0])}»</blockquote>` : ""}</li>`).join("")}
-      </ol></section>
-      ${panel("Если не получается",game.easy)}
-      ${panel("Попробуйте сложнее",game.hard)}
-      ${panel(game.id === "leaf" ? "Как это помогает любознательности" : "Как это развивает навык",game.why)}
-      ${panel("На что обратить внимание",game.notice)}
-      ${played ? link("home", icon("check")+" Сегодня сыграли · На главную","pill center") :
-        button("played","Мы сыграли","primary center", game.id)}
+        ${g.steps.map(step=>`<li>${esc(step).replace(/«([^»]+)»/g,"<strong>«$1»</strong>")}</li>`).join("")}
+      </ol><small>${esc(g.duration_explanation)}</small></section>
+      ${panel("Зачем играть",g.skill_rationale)}
+      <details class="glass"><summary>Что говорят исследования</summary>
+      <p>${esc(g.source_notes)}</p>
+      ${g.sources.map(s=>`<p><a class="underline" href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.title)}</a></p>`).join("")}</details>
+      ${completed===game.id ? `<section class="glass"><h2>Игра записана</h2><p>${esc(data.next.reason)}</p>
+       ${link("home","На главную","primary full")}${button("repeat","Начать новую партию","pill full")}</section>` :
+       button("played",data.today.includes(game.id)?"Сыграли ещё раз":"Мы сыграли","primary center",game.id)}
     </div>`;
 }
 
 function rhythm() {
   const s = data.settings;
-  return title("Наш ритм","Выберите частоту. Дни назначать не нужно.",back("profile","Профиль")) + `
+  return title("Наш ритм","Считаем занятия с понедельника по воскресенье по Москве.",back("profile","Профиль")) + `
     <form class="stack details" id="rhythm">
-      <section class="glass"><h2>Игры дома</h2><p class="muted">Сколько раз в неделю хотите играть?</p>
-        <div class="two options">${options("games", [[1,"1 раз"],[2,"2 раза"],[3,"3 раза"],[0,"Без цели"]], s.games)}</div></section>
-      <section class="glass"><h2>Новые места</h2><p class="muted">Как часто хотите открывать новые места?</p>
-        <div class="three options">${options("outings",[[1,"Раз в неделю"],[2,"Раз в две недели"],[0,"Без цели"]],s.outings)}</div>
-        <p class="note">Например, оранжерея, выставка или новая тропа.</p></section>
+      <section class="glass">
+        <label>Игры в неделю<input required type="number" min="1" max="14" name="games" value="${s.games||3}"></label>
+        <label>Выходы в неделю<input required type="number" min="1" max="14" name="visits_weekly" value="${s.visits_weekly||1}"></label>
+        <p class="note">От 1 до 14. Каждую новую игру и каждый визит отмечайте отдельно.</p>
+      </section>
       <button class="primary center" type="submit">Сохранить</button>
     </form>`;
 }
@@ -130,6 +142,9 @@ function profile() {
       ${row("rhythm","Наш ритм","calendar-days","Цели для игр и новых мест")}
       ${row("settings","Условия подбора","map-pin",data.settings.origin?.label || "От центра района · "+data.settings.district)}
       ${row("favorites","Избранное","star","Места и секции")}
+      ${data.history.length ? `<details class="glass"><summary>Последние игры</summary>${data.history.map(g=>`<p>${esc(g.title)}<small>${esc(g.day)} · ${esc(g.version || "Ранняя версия")}</small></p>`).join("")}</details>` : ""}
+      ${data.dismissed.length ? `<details class="glass"><summary>Скрытые места</summary>${data.dismissed.map(p=>button("restore","Вернуть · "+esc(p.title),"row",p.id)).join("")}</details>` : ""}
+      <a href="/static/family/demo.html" class="row">${icon("gamepad-2")}Знакомство и пробный месяц <small>Демо · без оплаты</small></a>
       ${family ? button("logout",icon("log-out")+"Выйти из аккаунта","pill full") :
         `<div class="glass"><h2>Семейный аккаунт</h2><p>Войдите, чтобы видеть прогресс на другом устройстве.</p>
           <div class="actions quick">${link("login","Войти","pill")}${link("register","Создать аккаунт","primary")}</div></div>`}
@@ -169,11 +184,15 @@ function settings() {
         </form>
       </section>
       <form id="settings" class="glass">
+        <h2>Когда удобно</h2>
+        <label>День в ближайшие 7 дней${select("day",[["","Любой"],...["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"].map((d,i)=>[i,d])],s.day??"")}</label>
+        <label>Время начала по Москве<input type="time" name="time" value="${s.time||""}"></label>
+        <p class="note">Без времени подойдёт любое начало по расписанию. Пустой бюджет снимает ограничение, 0 ₽ оставляет бесплатные программы.</p>
         <label>Район, если адрес не выбран${select("district",data.districts.map(d=>[d,d]),s.district)}</label>
         <label>Возраст ребёнка${select("age",[[4,"4 года"],[5,"5 лет"],[6,"6 лет"]],s.age)}</label>
         <label>Как добираемся${select("transport",[["walk","Пешком"],["transit","На транспорте"],["car","На машине"]],s.transport)}</label>
         <div class="two"><label>Дорога, мин<input type="number" name="limit" min="1" max="180" placeholder="По умолчанию" value="${s.limit ?? ""}"></label>
-          <label>Бюджет, ₽<input type="number" name="budget" min="0" max="1000000" placeholder="Без лимита" value="${s.budget ?? ""}"></label></div>
+          <label>За выход, ₽<input type="number" name="budget" min="0" max="1000000" placeholder="Без лимита" value="${s.budget ?? ""}"></label></div>
         <p class="note">По умолчанию пешком до 25 минут, на транспорте до 40, на машине до 30. Цену проверяем только у подтверждённых программ.</p>
         <button type="submit" class="primary full">Сохранить</button>
       </form>
@@ -221,6 +240,8 @@ function render(reset = true) {
       html = venueView(currentVenue(),data,venueSource);
     } else html = leisureView(data,page==="favorites");
   } else html = home();
+  const returning = page==="results" && lastPage==="venue";
+  if (page!=="game") completed=null;
   lastPage = page;
   screen.innerHTML = html;
   if (page==="settings") originInfo();
@@ -228,8 +249,15 @@ function render(reset = true) {
     `<a href="#${target}" ${tab===target?'aria-current="page"':""}>${icon(symbol)}${name}</a>`).join("");
   document.title = (screen.querySelector("h1")?.textContent || "Главная")+" · Вектор детства";
   if (reset) {
-    window.scrollTo(0,0);
-    screen.focus({preventScroll:true});
+    if (returning) {
+      if (selection.directoryOpen && screen.querySelector("details")) screen.querySelector("details").open=true;
+      const row = [...screen.querySelectorAll("a")].find(a=>a.hash===focusVenue);
+      (row||screen).focus({preventScroll:true});
+      window.scrollTo(0,resultOffset);
+    } else {
+      window.scrollTo(0,0);
+      screen.focus({preventScroll:true});
+    }
   }
 }
 
@@ -238,9 +266,13 @@ function navigate(destination,message) {
   location.hash = destination;
 }
 
-async function record(item,action,reasons=[]) {
-  await dashboard("/action",{item,action,reasons});
+async function record(item,action,reasons=[],preference=null) {
+  const key = action+":"+item;
+  if (["played","visited"].includes(action) && !pending.has(key))
+    pending.set(key,{session_id:crypto.randomUUID(),preference});
+  await dashboard("/action",{item,action,reasons,...pending.get(key)});
   await refresh();
+  pending.delete(key);
 }
 
 async function reject(reasons) {
@@ -252,16 +284,33 @@ async function reject(reasons) {
 }
 
 async function click(action,value) {
-  if (action==="played") {
-    await record(value,"played");
+  if (action==="logout-confirm") {
+    await request("/api/family/logout",{});
+    location.reload();
+  } else if (action==="played") {
+    showDialog("Что предложить в следующий раз?",`<p class="muted">Сохраним одну завершённую игру. Вы сможете сразу вернуться на главную.</p>
+      <div class="stack">${button("same","Ещё игру на тот же навык","primary",value)}
+      ${button("shorter","В следующий раз покороче","pill",value)}
+      ${button("finish","Просто отметить игру","underline",value)}</div>`);
+  } else if (["same","shorter","finish"].includes(action)) {
+    await record(value,"played",[],action==="finish"?null:action);
+    completed=value;
     render(false);
-    toast("Игра отмечена");
+    window.scrollTo(0,document.body.scrollHeight);
+  } else if (action==="repeat") {
+    completed=null;
+    render();
+  } else if (action==="restore") {
+    await record(value,"restore");
+    render(false);
   } else if (action==="star") {
     const starred = data.starred.includes(value);
     await record(value,starred ? "unstar" : "starred");
     render(false);
     toast(starred ? "Убрали из избранного" : "Добавили в избранное");
   } else if (action==="visit") {
+    showDialog("Записать посещение?",`<p class="muted">Каждый новый визит учитывается отдельно.</p>${button("confirm-visit","Да, мы здесь были","primary full",value)}`);
+  } else if (action==="confirm-visit") {
     await record(value,"visited");
     navigate("home","Посещение отмечено");
   } else if (action==="reject") showReason();
@@ -271,7 +320,7 @@ async function click(action,value) {
   else if (action==="rate") {
     const {kind, skill, places} = selection;
     const useful = value==="yes";
-    await dashboard("/rating",{kind, skill, items:places.map(p=>p.id),useful});
+    await dashboard("/rating",{kind, skill, items:selection.verified,selection_id:selection.selection_id,useful});
     selection.rated = useful;
     render(false);
   } else if (action==="clear" || action==="address") {
@@ -281,8 +330,7 @@ async function click(action,value) {
     originInfo();
     toast("Нажмите «Сохранить» внизу страницы");
   } else if (action==="logout") {
-    await request("/api/family/logout",{});
-    location.reload();
+    showDialog("Выйти из профиля?",`<p class="muted">История сохранится в аккаунте.</p>${button("logout-confirm","Выйти","primary full")}${button("close","Остаться","pill full")}`);
   } else if (action==="retry") location.reload();
 }
 
@@ -303,9 +351,9 @@ async function submit(form) {
     const old = submit.textContent;
     submit.textContent = "Подбираем…";
     try {
-      const places = await dashboard("/places",{kind,skill});
+      const result = await dashboard("/selection",{kind,skill});
       if (!form.isConnected) return;
-      selection = {kind,skill,places,rated:null,ready:true};
+      selection = {kind,skill,...result,verified:result.places.filter(p=>p.verified).map(p=>p.id),rated:null,ready:true};
       if (location.hash==="#results") render();
       else location.hash = "results";
     } finally {submit.textContent = old;}
@@ -319,8 +367,8 @@ async function submit(form) {
         "Адрес не найден. Уточните улицу и номер дома или выберите район.";
     } catch(error) { container.textContent = error.message; }
   } else if (form.id==="rhythm" || form.id==="settings") {
-    const changes = form.id==="rhythm" ? {games:+values.games,outings:+values.outings} :
-      {district:values.district, age:+values.age, origin:pendingOrigin,transport:values.transport,
+    const changes = form.id==="rhythm" ? {games:+values.games,visits_weekly:+values.visits_weekly} :
+      {confirmed:true, day:values.day===""?null:+values.day,time:values.time||null,district:values.district, age:+values.age, origin:pendingOrigin,transport:values.transport,
         limit:values.limit ? +values.limit : null, budget:values.budget ? +values.budget : null};
     await dashboard("/settings",changes,"PATCH");
     await refresh();
@@ -342,6 +390,12 @@ async function run(control, fn) {
 }
 
 document.addEventListener("click", event=>{
+  const venue = event.target.closest('a[href^="#venue/"]');
+  if (venue && lastPage==="results") {
+    resultOffset=window.scrollY;
+    focusVenue=venue.hash;
+    selection.directoryOpen=!!screen.querySelector("details[open]");
+  }
   const btn = event.target.closest("button[data-action]");
   if (btn) run(btn,()=>click(btn.dataset.action,btn.dataset.value));
 });

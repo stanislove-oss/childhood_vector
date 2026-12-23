@@ -8,6 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from . import games
 from vector import filters
 from vector.catalog import DATA, load_reviewed_cards
 from vector.geo import travel_minutes
@@ -24,6 +25,8 @@ SKILLS = {
     "teamwork": ("Командная работа", "Центр искусств", "Парк"),
     "creativity": ("Креативность", "Центр искусств", "Музей"),
 }
+for skill in games.SKILLS:
+    SKILLS.setdefault(skill["id"], (skill["title"], "Музей", "Библиотека"))
 CLUB_CATEGORIES = {"Центр искусств", "Библиотека", "Театр", "Музей"}
 MODES = ("walk", "transit", "car")
 
@@ -91,6 +94,7 @@ def program(c):
         "source": safe_site(c.terms_url),
         "site": safe_site(c.source_url),
         "arrival": c.arrival,
+        "checked": c.verified_at,
         "until": c.valid_until,
     }
 
@@ -104,17 +108,31 @@ def minutes(settings, item, mode):
 
 def details(settings, item):
     times = {mode: minutes(settings, item, mode) for mode in MODES}
-    return {**item, "minutes": {mode: max(1, time) for mode, time in times.items() if time != 999}}
+    return {
+        **item,
+        "minutes": {
+            mode: max(1, time)
+            for mode, time in times.items()
+            if time != 999 and (mode != "walk" or time < 60)
+        },
+    }
 
 
 def resolve(keys, settings):
     catalog = directory()
     cards = reviewed()
-    return [
-        details(settings, catalog[key] if key in catalog else program(cards[key]))
-        for key in keys
-        if key in catalog or key in cards
-    ]
+    rows = []
+    for key in keys:
+        if key in catalog:
+            rows.append(details(settings, catalog[key]))
+        elif key in cards:
+            item = details(settings, program(cards[key]))
+            fam = family(settings, "curiosity")
+            issue = filters.eligibility_problem(cards[key], fam, filters.moscow_today())
+            if not issue and minutes(settings, item, fam.transport) > fam.travel_limit():
+                issue = "время в пути"
+            rows.append({**item, "warning": issue})
+    return rows
 
 
 def order_directory(rows, skill, kind):
@@ -141,14 +159,22 @@ def order_directory(rows, skill, kind):
             return rows
         order = list(dict.fromkeys(i for i in ids if type(i) is int and 0 <= i < len(candidates)))[:5]
         return [rows[i] for i in order] + [row for i, row in enumerate(rows) if i not in order]
-    except (httpx.HTTPError, OSError, KeyError, IndexError, ValueError, TypeError, AttributeError) as error:
+    except (
+        httpx.HTTPError,
+        OSError,
+        KeyError,
+        IndexError,
+        ValueError,
+        TypeError,
+        AttributeError,
+    ) as error:
         logging.getLogger(__name__).warning("Справочник, ошибка модели (%s)", type(error).__name__)
         return rows
 
 
-def select(settings, skill, kind, exclude, *, use_model=True):
+def family(settings, skill):
     origin = settings.origin
-    fam = Family(
+    return Family(
         child_age=settings.age,
         district=settings.district,
         goal_quality=skill,
@@ -156,8 +182,42 @@ def select(settings, skill, kind, exclude, *, use_model=True):
         transport=settings.transport,
         max_travel_min=settings.limit,
         budget_rub=settings.budget,
+        day=settings.day,
+        time=settings.time,
     )
+
+
+def reason(card, fam, exclude):
+    if card.id in exclude:
+        return "уже были или скрыли"
+    if card.qualities.get(fam.goal_quality) is None:
+        return "недостаточно данных о занятии"
+    if card.quality(fam.goal_quality) < 1:
+        return "нет подтверждённой связи с навыком"
+    issue = filters.eligibility_problem(card, fam, filters.moscow_today())
+    if issue:
+        return issue
+    if card.kind == "club" and (
+        (fam.day is not None and fam.day not in card.days)
+        or (fam.time and not card.time_from <= fam.time <= card.time_to)
+    ):
+        return "расписание секции"
+    return None
+
+
+def empty_reason(settings, skill, kind, exclude):
+    fam = family(settings, skill)
+    issues = {reason(c, fam, exclude) or "время в пути" for c in reviewed().values() if c.kind == kind}
+    if not issues:
+        return "Нет программ с действующей проверкой возраста, цены и расписания."
+    return "Причины исключения — " + ", ".join(sorted(issues)) + "."
+
+
+def select(settings, skill, kind, exclude, *, use_model=True, strict=False):
+    fam = family(settings, skill)
     programs = list(reviewed().values())
+    if strict:
+        programs = [c for c in programs if not reason(c, fam, exclude)]
     # На главной формула даёт одну подсказку без платных запросов при загрузке.
     ranking = recommend(
         fam,
@@ -170,7 +230,7 @@ def select(settings, skill, kind, exclude, *, use_model=True):
     )
     items = [program(s.card) for s in ranking.items]
     if len(items) < 5:
-        skip = exclude | {card.osm_id for card in programs}
+        skip = exclude | {card.osm_id for card in load_reviewed_cards()}
         preferred = SKILLS[skill][1:]
         nearby = []
         for key, place in directory().items():

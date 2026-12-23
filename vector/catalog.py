@@ -10,7 +10,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from . import filters
+from . import filters, rubric
 from .schema import Card
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -97,5 +97,6 @@ def load_reviewed_cards() -> tuple[Card, ...]:
             logging.getLogger(__name__).warning("Пропущена некорректная карточка: %s", exc)
             continue
         if not card.is_demo and card.kind != "home" and card.id not in duplicates and not venue_is_held(card.id):
+            card.qualities = rubric.assessment(card)
             venues.append(card)
     return homes + tuple(venues)

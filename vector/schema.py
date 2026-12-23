@@ -20,6 +20,16 @@ QUALITY_RU = {
     "teamwork": "командная работа",
     "independence": "самостоятельность",
     "communication": "умение общаться",
+    "emotions": "эмоциональный интеллект",
+    "confidence": "уверенность в себе",
+    "perseverance": "настойчивость",
+    "logic": "логическое мышление",
+    "adapt": "адаптивность",
+    "control": "самоконтроль",
+    "empathy": "эмпатия",
+    "attention": "внимательность",
+    "agility": "координация и ловкость",
+    "imagination": "воображение",
 }
 
 DAYS_RU = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
@@ -59,6 +69,9 @@ class Card(BaseModel):
     # --- содержание ---
     interests: list[str] = Field(default_factory=list)
     qualities: dict[str, Optional[int]] = Field(default_factory=dict)  # качество -> 0..5 или None
+    evidence: dict[str, dict[int, str]] = Field(default_factory=dict)
+    safe: bool = False
+    can_decline: bool = False
     why: str = ""  # короткое объяснение «что развивает и почему»
     materials: list[str] = Field(default_factory=list)  # для домашних активностей
     play_format: Optional[str] = None

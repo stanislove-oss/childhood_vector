@@ -16,3 +16,4 @@ waitlist.csv
 *.sqlite
 *.db-wal
 *.db-shm
+bench/labeling/filled/*.csv

@@ -31,6 +31,7 @@ export function placeRow(p, starred = false) {
     <strong>${esc(p.title)}</strong>
     <small>${esc(p.category)}${p.example ? "" : p.verified ? " · проверено" : " · справочник"}</small>
     ${!p.verified && !p.example ? `<small class="alert">${ratingNotice}</small>` : ""}
+    ${p.warning ? `<small class="alert">Проверьте условия · ${esc(p.warning)}</small>` : ""}
     ${starred ? "" : times(p)}
     </span>${starred ? `<span class="starred">${icon("star")}</span>` : icon("chevron-right","end")}`,"row place");
 }
@@ -55,34 +56,42 @@ export function leisureView(data, favorites) {
 }
 
 export function chooseView(data,selection) {
+  const s = data.settings;
+  if (!s.confirmed) return title("Условия поездки","Проверьте возраст, район и транспорт. Укажите удобный день, время и бюджет или оставьте их свободными.",back("leisure","Досуг"))+
+    `<div class="glass stack"><p>Для примера выбраны 5 лет, Зюзино и до 40 минут на транспорте. Сохраните свои условия перед поиском.</p>${link("settings","Проверить условия","primary full")}</div>`;
   const clubs = selection.kind === "club";
   const lead = clubs ? "Найдём секции и площадки, где можно уточнить набор." : "Подберём место, где его можно потренировать.";
   const choices = Object.entries(data.skills).map(([key,name],i)=>[key,
-    icon(["lightbulb","flag","message-circle","users","leaf"][i])+esc(name)+`<span class="last">${icon("check")}</span>`]);
+    icon(data.games[i].icon)+esc(name)+`<span class="last">${icon("check")}</span>`]);
   return title("Выберите навык",lead,back("leisure","Досуг"))+`
+    <section class="glass"><strong>${s.age} ${s.age===4?"года":"лет"} · ${s.budget==null?"Без лимита":s.budget===0?"Бесплатно":"До "+s.budget+" ₽"}</strong>
+      <p>${["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][s.day]||"Любой день"} · ${s.time||"В любое время"} · ${({walk:"Пешком",transit:"На транспорте",car:"На машине"})[s.transport]} до ${s.limit||({walk:25,transit:40,car:30})[s.transport]} мин</p>
+      ${estimate(data)}</section>
     <form id="choose">${options("skill",choices,selection.skill,"choice")}
       <button class="primary full" type="submit">${clubs ? "Подобрать секцию" : "Показать до 5 мест"}</button>
-      ${estimate(data)}
     </form>`;
 }
 
 export function resultsView(data, selection, sample) {
   const list = sample ? examples : selection.places;
-  const count = list.length;
+  const programs = list.filter(p=>p.verified || sample);
+  const directory = list.filter(p=>!p.verified && !sample);
   const kind = selection.kind;
-  const heading = !count ? "Нет вариантов рядом" : count + (count === 1 ? " место" : count < 5 ? " места" : " мест") + " рядом";
+  const heading = sample ? "5 мест рядом" : !programs.length ? "Нет проверенных вариантов" : "Подходящие программы";
   const mode = kind === "club" ? "Секции" : "Места";
   const sub = sample ? "Любознательность · условный пример" : mode+" · "+data.skills[selection.skill];
-  const controls = sample ? "" : `<section class="glass between quick"><b>Подборка подошла?</b>
+  const controls = sample ? "" : `<section class="glass between quick"><b>Программы подошли?</b>
     ${selection.rated == null ?
       button("rate","Да","primary compact","yes")+button("rate","Нет","pill compact","no") :
       `<span>${selection.rated ? "Да" : "Нет"} · Спасибо!</span>`}</section>`;
   return title(heading,sub,back(sample ? "leisure" : "choose/"+kind, sample ? "Досуг" : "Выбрать навык")) +
     (sample ? "" : estimate(data)) +
     (!sample && kind === "club" ? '<p class="note">У площадок из справочника нужно уточнить наличие секции и набор в группу.</p>' : "") +
-    (count ? `<div class="list">${list.map(p=>placeRow(p)).join("")}</div>${controls}` :
-      `<section class="glass stack"><p>Попробуйте увеличить время в пути или сменить способ передвижения.</p>${link("settings","Изменить условия","primary")}</section>`) +
-    (!sample && list.some(p=>!p.verified) ? `<p class="note">${caution}</p>${credit}` : "");
+    (programs.length ? `<div class="list">${programs.map(p=>placeRow(p)).join("")}</div>${controls}` :
+      `<section class="glass stack"><p>${esc(selection.reason || "Нет других проверенных программ с такими условиями.")}</p>${link("settings","Изменить условия","primary")}</section>`) +
+    (directory.length ? `<details class="glass quick"><summary>Справочник площадок · ${directory.length}</summary>
+      <p class="note">Программы не подтверждены. Возраст, стоимость и расписание неизвестны. Эти адреса не входят в рекомендации.</p>
+      <div class="list">${directory.map(p=>placeRow(p)).join("")}</div>${credit}</details>` : "");
 }
 
 export function venueView(p,data,source) {
@@ -104,7 +113,7 @@ export function venueView(p,data,source) {
     details = `<section class="glass">${field("Начало",schedule+" · "+p.start+(p.start===p.end?"":"–"+p.end),"clock")}
       ${field("Стоимость",p.price+" ₽ · "+p.basis,"ticket")}
       ${p.toilet == null ? "" : field("Туалет",p.toilet ? "Есть" : "Нет","users")}
-      ${field("Проверено до",p.until,"badge-check")}</section>`;
+      ${field("Сверили",p.checked,"badge-check")}${field("Проверено до",p.until,"badge-check")}</section>`;
   } else if (isAquarium) {
     details = `<section class="glass">${field("Часы","10:00–20:00","clock")}${field("Стоимость","от 650 ₽","ticket")}
       ${field("Туалет","Есть","users")}${field("Телефон","+7 (000) 000-00-00","phone")}</section>
@@ -119,6 +128,7 @@ export function venueView(p,data,source) {
     ${image(p,"hero-img")}
     <div class="glass" style="padding:0">${times(p)}</div>
     ${p.example ? '<p class="note">Пример из макета. Данные и время в пути условные.</p>' : estimate(data)}
+    ${p.warning ? `<p class="alert">Изменились условия · ${esc(p.warning)}</p>` : ""}
     ${about}
     ${p.why || isAquarium ? panel("Как помогает навыку",p.why || "Ребёнок сравнивает разных рыб, задаёт вопросы и выдвигает догадки о том, где они живут.") : ""}
     ${details}
@@ -129,8 +139,8 @@ export function venueView(p,data,source) {
         ${open(reviews,"Посмотреть в Яндекс Картах "+icon("arrow-up-right"),"row between")}
         ${p.source ? open(p.source,(p.verified ? "Условия организатора" : "Источник · OpenStreetMap")+icon("arrow-up-right"),"row between") : ""}
       </section>
-      ${visited ? link("home",icon("check")+"Уже были · На главную","pill") :
-        button("visit","Мы здесь были","primary full",p.id)+button("reject","Не подходит","pill full",p.id)}
+      ${button("visit",visited?"Отметить ещё один визит":"Мы здесь были","primary full",p.id)}
+      ${button("reject","Не подходит","pill full",p.id)}
     `}
   </div>`;
 }

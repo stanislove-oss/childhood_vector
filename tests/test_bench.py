@@ -42,3 +42,23 @@ def test_aggregate_borda(tmp_path, monkeypatch):
     assert p["top3"][0] == ids[0] or p["top3"][0] == ids[1]
     assert set(p["top3"]) <= set(ids[:4])
     assert 0 < ref["mean_agreement"] < 1
+
+
+def test_blank_is_not_consensus(tmp_path, monkeypatch):
+    import pytest
+    monkeypatch.setattr(aggregate, "LABELING", tmp_path)
+    with pytest.raises(SystemExit, match="Эталон не создан"):
+        aggregate.main(str(LABELING))
+    assert not (tmp_path / "reference.json").exists()
+
+
+def test_audit_and_agreement():
+    from bench.audit import comparison, controls, continuation
+    from bench.suitability import kappa
+    assert kappa([["0"] * 3, ["1"] * 3]) == 1
+    assert kappa([["1"] * 3]) is None
+    assert kappa([["0", "1", "?"]] * 3) < 0
+    rows, profiles = comparison()
+    assert len(rows) == sum(r["eligible"] for r in rows) == 225
+    assert len(profiles) == 20
+    assert all(r["correct"] for r in controls() + continuation())

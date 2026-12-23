@@ -10,8 +10,7 @@
 Метрики: Precision@3, NDCG@3, p50/p95 задержки (мс), стоимость запроса (₽).
 Правило решения (гипотеза Стаса):
   1) хотя бы один метод: P@3 ≥ 0,70, p95 ≤ 5 с, ≤ 1 ₽/запрос;
-  2) LLM/гибрид идут в MVP, только если обгоняют лучший дешёвый метод (формула/CatBoost) на ≥ 5 п.п.
-     и укладываются в ограничения; иначе в MVP — дешёвый метод.
+  2) 5 п.п. — ориентир повторной проверки. Решения о внедрении здесь нет.
 
 Запуск:
   python -m bench.run                 # полный прогон (нужен bench/labeling/reference.json)
@@ -76,7 +75,14 @@ def evaluate(name, rank_fn, G, ref, repeats, all_cards):
                "tokens_in": res.tokens_in, "tokens_out": res.tokens_out}
         if ref:
             r = ref["profiles"][pid]
-            row["p3"] = precision_at_k(res.order, set(r["top3"]))
+            # При ничьей считаем ожидаемое пересечение по всем равновероятным разрешениям.
+            if r.get("disputed"):
+                above={cid for cid,v in r["gains"].items() if v>r["cutoff"]}
+                edge=set(r["boundary"])
+                chosen=set(res.order[:3])
+                row["p3"]=(len(above&chosen)+len(edge&chosen)*(3-len(above))/len(edge))/3
+            else:
+                row["p3"] = precision_at_k(res.order, set(r["top3"]))
             row["ndcg3"] = ndcg_at_k(res.order, r["gains"])
         rows.append(row)
     lat = [t for r in rows for t in r["latency_ms"]]
@@ -142,7 +148,7 @@ def decide(summaries):
                 break
     else:
         lines.append("LLM-ветки не запускались (нет LLM_API_KEY) — решение предварительное, только среди дешёвых методов.")
-    lines.append(f"В MVP: **{choice['method']}**")
+    lines.append(f"Кандидат для повторной проверки: **{choice['method']}**. Порог 5 п.п. не определяет внедрение.")
     return lines, choice["method"]
 
 
@@ -176,6 +182,9 @@ def main():
             raise SystemExit("Нет эталона bench/labeling/reference.json — сначала разметка и python -m bench.aggregate "
                              "(или запустите с --latency-only)")
         ref = json.loads(path.read_text(encoding="utf-8"))
+        if len(ref["experts"])!=3 or any(r.get("experts")!=3 or (r.get("disputed") and "boundary" not in r)
+                                         for r in ref["profiles"].values()):
+            raise SystemExit("Требуется новый полный эталон bench.aggregate")
 
     formula = FormulaRanker()
     rnd = RandomRanker()
@@ -221,7 +230,14 @@ def main():
         md.append("")
         md.append(table(summaries))
         md.append("")
-        lines, choice = decide(summaries)
+        from .audit import paired
+        lines, _ = decide(summaries)
+        for method,rows in details.items():
+            if method=="formula":
+                continue
+            d,lo,hi=paired([a["p3"]-b["p3"] for a,b in zip(rows,details["formula"],strict=True)])
+            lines.append(f"{method} относительно формулы, Δ пересечения: {100*d:+.1f} п.п. (парный бутстрэп 95% [{lo*100:.1f}, {hi*100:.1f}]).")
+        lines.append("Разбиение по профилям. Интервалы описывают данный набор сценариев. Для выбора метода нужны новые семьи и отдельное испытание.")
         md += ["## Решение по гипотезе", ""] + [f"- {x}" for x in lines]
         # финальная модель на ВСЕХ профилях — для использования в приложении (RANKER=catboost)
         from vector.rankers.catboost_ranker import CatBoostRanker
