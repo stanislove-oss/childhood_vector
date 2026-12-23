@@ -6,7 +6,7 @@ function json(value, status = 200) {
 const message = (detail, status) => json({ detail }, status);
 function session(owner, row) {
   return {
-    provider: "chatgpt",
+    provider: "hosted",
     owner,
     revision: row?.revision ?? 0,
     plan: row ? JSON.parse(row.plan) : null,
@@ -16,6 +16,11 @@ function session(owner, row) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // The managed gateway owns both endpoints. Keep them out of local and offline builds.
+    if (request.method === "GET" && ["/auth/login", "/auth/logout"].includes(url.pathname)) {
+      const route = url.pathname === "/auth/login" ? "/signin-with-chatgpt" : "/signout-with-chatgpt";
+      return Response.redirect(new URL(route + "?return_to=%2F", url.origin).href, 302);
+    }
     if (!url.pathname.startsWith("/api/family/")) {
       if (request.method === "GET" && ["/", "/prototype/", "/index.html"].includes(url.pathname))
         return new Response(FAMILY_HTML, {
@@ -32,7 +37,7 @@ export default {
         : null;
       return json(session(owner, row));
     }
-    if (!owner) return message("Войдите через ChatGPT", 401);
+    if (!owner) return message("Войдите в аккаунт", 401);
     if (request.headers.get("Origin") && request.headers.get("Origin") !== url.origin)
       return message("Источник запроса не совпадает", 403);
     if (

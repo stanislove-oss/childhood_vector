@@ -246,7 +246,7 @@ def main():
         CatBoostRanker().fit([(f, c, t, ref["profiles"][pid]["gains"]) for pid, f, c, t in G]).save(MODEL_PATH)
         md += ["", f"Финальная модель CatBoost сохранена: {MODEL_PATH.name} (включается RANKER=catboost)."]
         imp = models[0].feature_importance()
-        md += ["", "## Важность признаков CatBoost (фолд 1)", ""] + [f"- {k}: {v:.1f}" for k, v in sorted(imp.items(), key=lambda x: -x[1])]
+        md += ["", "## Важность признаков CatBoost (PredictionValuesChange, фолд 1)", ""] + [f"- {k}: {v:.1f}" for k, v in sorted(imp.items(), key=lambda x: -x[1])]
     else:
         md.append("**Режим «только скорость»**: эталонной разметки ещё нет, поэтому качество (P@3) не считается. "
                   "CatBoost для замера обучен на псевдометках формулы — его качество здесь не оценивается.")

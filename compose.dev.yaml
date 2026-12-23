@@ -1,0 +1,52 @@
+# Локальная демонстрация без .env. Данные отделены от серверной установки.
+name: vector-local
+services:
+  db:
+    image: postgres:16-alpine
+    network_mode: none
+    # PostgreSQL принимает подключения только через сокет в общем томе.
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_USER: vector
+      POSTGRES_DB: vector
+      # Случайный пароль для инициализации. Локальный сокет его не требует.
+      POSTGRES_PASSWORD_FILE: /proc/sys/kernel/random/uuid
+    volumes:
+      - database:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "test \"$$(cat /proc/1/comm)\" = postgres && pg_isready -U vector -d vector"]
+      interval: 2s
+      timeout: 3s
+      retries: 45
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://vector@/vector?host=/var/run/postgresql
+      DATA_DIR: /data
+      ROUTING_PROVIDER: estimate
+      RANKER: formula
+      VENUE_CATALOG: reviewed
+      FORWARDED_ALLOW_IPS: "127.0.0.1"
+    volumes:
+      - socket:/var/run/postgresql:ro
+      - app_data:/data
+    ports:
+      - "127.0.0.1:${VECTOR_PORT:-3000}:8000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import json, urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3))['ok']"
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 8s
+volumes:
+  database:
+  app_data:
+  socket:

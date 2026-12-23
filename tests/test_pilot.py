@@ -42,6 +42,8 @@ def test_context_not_name():
 def test_sessions_and_continuation(client):
     state = lambda: client.get(ROOT).json()
     data = state()
+    assert client.get("/health").json()["games"] == 600
+    assert client.get("/favicon.ico").headers["content-type"] == "image/svg+xml"
     assert len({g["id"] for g in games.CARDS.values()}) == 600
     assert all(len(s["games"]) == 40 for s in data["games"])
     assert data["next"]["id"] == "Q01-G01"

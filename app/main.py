@@ -22,7 +22,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, EmailStr, Field, StrictBool
@@ -34,7 +34,7 @@ from vector.geo import DISTRICTS
 from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
 
-from . import accounts, dashboard, db
+from . import accounts, dashboard, db, games
 from .outing import OutingPreferences, outing_details, update_preferences
 
 ROOT = Path(__file__).resolve().parent
@@ -62,6 +62,11 @@ QUESTIONS = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
 # ---------------------------------------------------------------- лендинг
 def landing_content() -> dict:
     return json.loads((ROOT / "content" / "landing.json").read_text(encoding="utf-8"))
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(ROOT / "static" / "icon.svg", media_type="image/svg+xml")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -475,5 +480,5 @@ def health():
     with db.conn() as c:
         c.execute("SELECT 1")
     return {"ok": True, "database": "postgresql", "geocoder": "dadata" if os.getenv("DADATA_TOKEN") else "local",
-            "cards": len(load_cards()),
+            "cards": len(load_cards()), "games": len(games.CARDS),
             "ranker_requested": os.getenv("RANKER", "formula").lower(), "ranker_loaded": get_ranker().name}

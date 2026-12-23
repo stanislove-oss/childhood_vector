@@ -62,3 +62,24 @@ def test_audit_and_agreement():
     assert len(rows) == sum(r["eligible"] for r in rows) == 225
     assert len(profiles) == 20
     assert all(r["correct"] for r in controls() + continuation())
+
+
+def test_ranker_importance_after_reload(tmp_path):
+    """Проверяем полный путь до раздела отчёта без передачи обучающего пула."""
+    import math
+
+    from bench.common import groups
+    from vector.features import FEATURE_NAMES
+    from vector.rankers.catboost_ranker import CatBoostRanker
+
+    synthetic = [
+        (family, cards, travel, {c.id: 3 - i for i, c in enumerate(cards[:3])})
+        for _, family, cards, travel in groups()[:4]
+    ]
+    ranker = CatBoostRanker(iterations=6).fit(synthetic)
+    path = tmp_path / "test.cbm"
+    ranker.save(path)
+    importance = CatBoostRanker.load(path).feature_importance()
+    assert list(importance) == list(FEATURE_NAMES)
+    assert all(math.isfinite(value) for value in importance.values())
+    assert math.isclose(sum(importance.values()), 100, rel_tol=1e-6)

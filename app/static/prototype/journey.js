@@ -78,8 +78,8 @@
   let writes = Promise.resolve(),
     syncFailed = false,
     saving = 0;
-  const signInUrl = "/signin-with-chatgpt?return_to=%2F",
-    signOutUrl = "/signout-with-chatgpt?return_to=%2F";
+  const signInUrl = "/auth/login",
+    signOutUrl = "/auth/logout";
   async function api(path, method = "GET", body) {
     const result = await fetch("/api/family/" + path, {
       method,
@@ -157,13 +157,13 @@
         '<p class="lead">Проверьте подключение и попробуйте ещё раз.</p>',
         back("start", "Главная"),
       );
-    if (provider === "chatgpt" && !owner)
+    if (provider === "hosted" && !owner)
       return sheet(
         "Семейный кабинет",
         "Вход в семейный план",
-        '<p class="lead">Войдите через ChatGPT, чтобы открыть свой план на другом устройстве.</p><a class="btn" target="_top" href="' +
+        '<p class="lead">Войдите в аккаунт, чтобы открыть свой план на другом устройстве.</p><a class="btn" target="_top" href="' +
           signInUrl +
-          '">Войти через ChatGPT</a>',
+          '">Войти в аккаунт</a>',
         back("start", "Главная"),
       );
     const password = provider === "password";
@@ -187,7 +187,7 @@
             (login ? "current-password" : "new-password") +
             '" required></label>' +
             (!login ? '<p class="helper">Не менее 10 символов.</p>' : "")
-          : "<p>Профиль будет привязан к вашему входу через ChatGPT.</p>") +
+          : "<p>Семейный профиль сохранится в вашем аккаунте.</p>") +
         (!login && guest.name
           ? '<label><input type="checkbox" name="import">Перенести мой локальный план и отметки</label>'
           : "") +
@@ -618,7 +618,7 @@ ${!rows.length ? "<p>Попробуйте написать только назв
         b.disabled = true;
         try {
           await writes;
-          if (provider === "chatgpt") {
+          if (provider === "hosted") {
             window.top.location.href = signOutUrl;
             return;
           }
