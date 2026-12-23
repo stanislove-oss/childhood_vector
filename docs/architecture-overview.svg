@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='utf-8'?>
 <svg aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif" xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 1400 990" role="img">
   <title id="title">Архитектура «Вектора детства»</title>
-  <desc id="desc">Мобильное приложение обращается к FastAPI. Сервер читает каталог JSON, проверяет ограничения, ранжирует места, сохраняет планы и действия в PostgreSQL. Дополнительные сервисы подключаются по ключу или номеру счётчика. Внизу приведён проверенный путь семьи через API.</desc>
+  <desc id="desc">Веб-приложение обращается к FastAPI. Сервер читает каталог JSON, проверяет ограничения, ранжирует места, сохраняет планы и действия в PostgreSQL. Дополнительные сервисы подключаются по ключу или номеру счётчика. В нижней части схемы показаны запросы к API недельного плана.</desc>
   <rect x="0" y="0" width="1400" height="990" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5" />
   <g id="heading">
     <text x="44" y="64" fill="#162F37" font-size="45" font-weight="700">Архитектура «Вектора детства»</text>
-    <text x="46" y="100" fill="#324F58" font-size="21">Как мобильное приложение собирает семейный план и учитывает выбор родителя</text>
-    <text x="1120" y="60" fill="#162F37" font-size="23" font-weight="700">Прототип · НИР-3</text>
+    <text x="46" y="100" fill="#324F58" font-size="21">Подбор занятий, сохранение плана и учёт выполненных шагов</text>
+    <text x="1120" y="60" fill="#162F37" font-size="23" font-weight="700">Веб-приложение</text>
     <text x="1120" y="93" fill="#324F58" font-size="16">Пилот · декабрь 2026</text>
     <line x1="44" y1="121" x2="1356" y2="121" stroke="#AFC9C5" stroke-width="1.25" />
   </g>
@@ -20,7 +20,7 @@
   <g id="frontend">
     <rect x="44" y="173" width="330" height="193" rx="12" fill="#F1F7F6" stroke="#AFC9C5" stroke-width="1.5" />
     <text x="63" y="201" fill="#12675E" font-size="14" font-weight="700" letter-spacing="1.1">КЛИЕНТ В БРАУЗЕРЕ</text>
-    <text x="63" y="237" fill="#162F37" font-size="27" font-weight="700">Мобильная бета</text>
+    <text x="63" y="237" fill="#162F37" font-size="27" font-weight="700">Интерфейс</text>
     <text x="63" y="266" fill="#324F58" font-size="17">/app  ·  /plan  ·  JavaScript</text>
     <text x="63" y="297" fill="#324F58" font-size="18">Игры, места, план и отзыв.</text>
     <text x="63" y="327" fill="#324F58" font-size="17">Cookie для семьи и гостя,</text>
@@ -42,7 +42,7 @@
     <text x="63" y="633" fill="#324F58" font-size="16.5">OpenStreetMap по всей Москве</text>
     <text x="63" y="658" fill="#324F58" font-size="17">→ CSV кандидатов → сверка</text>
     <text x="63" y="683" fill="#324F58" font-size="17">командой → карточки в JSON.</text>
-    <text x="63" y="705" fill="#12675E" font-size="14">Сверка источников раз в 6 ч в пилоте.</text>
+    <text x="63" y="705" fill="#12675E" font-size="14">Проверка источников каждые 6 часов.</text>
   </g>
   <g id="backend">
     <rect x="442" y="173" width="510" height="544" rx="12" fill="#FBFDFC" stroke="#AFC9C5" stroke-width="1.5" />
@@ -129,12 +129,12 @@
     <text x="65" y="911" fill="#324F58" font-size="15.5">в users. Браузер получает ID.</text>
     <text x="390" y="826" fill="#162F37" font-size="20" font-weight="700">Выбрать цепочку</text>
     <text x="390" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">GET …/chains  ·  POST …/chain</text>
-    <text x="390" y="887" fill="#324F58" font-size="15.5">Семья выбирает «Дом + выходные».</text>
+    <text x="390" y="887" fill="#324F58" font-size="15.5">Выбор шаблона «Дом + выходные».</text>
     <text x="390" y="911" fill="#324F58" font-size="15.5">Сервер сохраняет план на 4 недели.</text>
     <text x="723" y="826" fill="#162F37" font-size="20" font-weight="700">Открыть план</text>
     <text x="723" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">GET …/plan</text>
-    <text x="723" y="887" fill="#324F58" font-size="15.5">В первом выходе три варианта.</text>
-    <text x="723" y="911" fill="#324F58" font-size="15.5">Семья выбирает музей (демо).</text>
+    <text x="723" y="887" fill="#324F58" font-size="15.5">В плане до трёх вариантов</text>
+    <text x="723" y="911" fill="#324F58" font-size="15.5">для каждого выхода.</text>
     <text x="1039" y="826" fill="#162F37" font-size="20" font-weight="700">Отметить результат</text>
     <text x="1039" y="855" fill="#12675E" font-size="14" font-family="DejaVu Sans Mono, monospace">POST …/feedback  ·  …/steps/done</text>
     <text x="1039" y="887" fill="#324F58" font-size="15.5">В events записываются оценка</text>

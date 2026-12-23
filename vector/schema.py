@@ -1,7 +1,7 @@
 """Модели данных: карточка активности, профиль семьи, результат ранжирования.
 
 Карточка (Card) — единица каталога: домашняя активность, место или кружок.
-Профиль (Family) — всё, что сервис знает о семье после онбординга и микро-вопросов.
+Профиль (Family) содержит ответы на анкету и дополнительные условия подбора.
 """
 from __future__ import annotations
 
@@ -92,7 +92,7 @@ class Card(BaseModel):
 
     @model_validator(mode="after")
     def _places_need_coordinates(self):
-        # Без координат место нельзя отсечь по расстоянию — оно «просочится» к любой семье.
+        # Для проверки расстояния до места или кружка нужны обе координаты.
         # Домашним играм координаты не нужны.
         if self.kind in ("place", "club") and (self.lat is None or self.lon is None):
             raise ValueError(f"карточка {self.id}: у места/кружка обязательны lat и lon")
@@ -122,7 +122,7 @@ class Family(BaseModel):
     def travel_limit(self) -> int:
         if self.max_travel_min is not None:
             return self.max_travel_min
-        # дефолты из обсуждения интервью 22.10: пешком 20–25 мин, на машине 25–30 мин
+        # Лимиты по умолчанию в минутах для каждого способа передвижения.
         return {"walk": 25, "transit": 40, "car": 30}[self.transport]
 
 

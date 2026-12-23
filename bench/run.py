@@ -1,14 +1,14 @@
 """Шаг 3 бенчмарка: сравнение методов ранжирования на эталоне.
 
 Методы:
-  random   — случайный порядок (нижняя граница: что даёт «угадывание»)
+  random   — случайный порядок кандидатов
   formula  — взвешенная сумма признаков, без ML (baseline)
   catboost — CatBoost YetiRank, кросс-валидация по профилям (обучение на 16, проверка на 4, ×5)
   llm      — LLM выбирает top-3 из всех кандидатов           (нужен LLM_API_KEY)
   hybrid   — формула отбирает top-10, LLM выбирает top-3      (нужен LLM_API_KEY)
 
 Метрики: Precision@3, NDCG@3, p50/p95 задержки (мс), стоимость запроса (₽).
-Правило решения (гипотеза Стаса):
+Критерии сравнения:
   1) хотя бы один метод: P@3 ≥ 0,70, p95 ≤ 5 с, ≤ 1 ₽/запрос;
   2) 5 п.п. — ориентир повторной проверки. Решения о внедрении здесь нет.
 
@@ -139,7 +139,7 @@ def decide(summaries):
     if smart:
         best_smart = max(smart, key=lambda s: s["P@3"])
         gain = best_smart["P@3"] - best_cheap["P@3"]
-        lines.append(f"Лучший дешёвый метод: {best_cheap['method']} (P@3 = {best_cheap['P@3']:.2f}); "
+        lines.append(f"Лучший локальный метод: {best_cheap['method']} (P@3 = {best_cheap['P@3']:.2f}); "
                      f"лучший LLM-метод: {best_smart['method']} (P@3 = {best_smart['P@3']:.2f}); разница {gain * 100:+.1f} п.п.")
         for candidate in sorted(smart, key=lambda s: s["P@3"], reverse=True):
             margin = candidate["P@3"] - best_cheap["P@3"]
@@ -147,7 +147,7 @@ def decide(summaries):
                 choice = candidate
                 break
     else:
-        lines.append("LLM-ветки не запускались (нет LLM_API_KEY) — решение предварительное, только среди дешёвых методов.")
+        lines.append("Без LLM_API_KEY сравниваются только локальные методы.")
     lines.append(f"Кандидат для повторной проверки: **{choice['method']}**. Порог 5 п.п. не определяет внедрение.")
     return lines, choice["method"]
 
@@ -238,7 +238,7 @@ def main():
             d,lo,hi=paired([a["p3"]-b["p3"] for a,b in zip(rows,details["formula"],strict=True)])
             lines.append(f"{method} относительно формулы, Δ пересечения: {100*d:+.1f} п.п. (парный бутстрэп 95% [{lo*100:.1f}, {hi*100:.1f}]).")
         lines.append("Разбиение по профилям. Интервалы описывают данный набор сценариев. Для выбора метода нужны новые семьи и отдельное испытание.")
-        md += ["## Решение по гипотезе", ""] + [f"- {x}" for x in lines]
+        md += ["## Сравнение с пороговыми значениями", ""] + [f"- {x}" for x in lines]
         # финальная модель на ВСЕХ профилях — для использования в приложении (RANKER=catboost)
         from vector.rankers.catboost_ranker import CatBoostRanker
         from vector.rankers.factory import MODEL_PATH

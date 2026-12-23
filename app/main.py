@@ -1,12 +1,10 @@
-"""Веб-приложение «Вектор детства» (FastAPI).
+"""Веб-приложение «Вектор детства» на FastAPI.
 
-  /            — лендинг с формой waitlist (тексты: app/content/landing.json)
-  /app         — семейный экран, игры и места
+  /            — главная страница и список ожидания
+  /app         — семейный профиль, игры и места
   /plan        — план по неделям
-  /api/...     — JSON API, которым пользуется beta
-  /docs        — автодокументация API (Swagger), удобно показывать на защите
-
-Запуск локально:  uvicorn app.main:app --reload
+  /api/...     — JSON API
+  /docs        — Swagger UI
 """
 from __future__ import annotations
 
