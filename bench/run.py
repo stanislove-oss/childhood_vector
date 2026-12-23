@@ -1,17 +1,16 @@
 """Шаг 3 бенчмарка: сравнение методов ранжирования на эталоне.
 
 Методы:
-  random   — случайный порядок (нижняя граница: что даёт «угадывание»)
+  random   — случайный порядок кандидатов
   formula  — взвешенная сумма признаков, без ML (baseline)
   catboost — CatBoost YetiRank, кросс-валидация по профилям (обучение на 16, проверка на 4, ×5)
   llm      — LLM выбирает top-3 из всех кандидатов           (нужен LLM_API_KEY)
   hybrid   — формула отбирает top-10, LLM выбирает top-3      (нужен LLM_API_KEY)
 
 Метрики: Precision@3, NDCG@3, p50/p95 задержки (мс), стоимость запроса (₽).
-Правило решения (гипотеза Стаса):
+Критерии сравнения:
   1) хотя бы один метод: P@3 ≥ 0,70, p95 ≤ 5 с, ≤ 1 ₽/запрос;
-  2) LLM/гибрид идут в MVP, только если обгоняют лучший дешёвый метод (формула/CatBoost) на ≥ 5 п.п.
-     и укладываются в ограничения; иначе в MVP — дешёвый метод.
+  2) для LLM и гибрида дополнительно требуется преимущество от 5 п.п. над лучшим локальным методом.
 
 Запуск:
   python -m bench.run                 # полный прогон (нужен bench/labeling/reference.json)
@@ -130,13 +129,13 @@ def decide(summaries):
     if smart:
         best_smart = max(smart, key=lambda s: s["P@3"])
         gain = best_smart["P@3"] - best_cheap["P@3"]
-        lines.append(f"Лучший дешёвый метод: {best_cheap['method']} (P@3 = {best_cheap['P@3']:.2f}); "
+        lines.append(f"Лучший локальный метод: {best_cheap['method']} (P@3 = {best_cheap['P@3']:.2f}); "
                      f"лучший LLM-метод: {best_smart['method']} (P@3 = {best_smart['P@3']:.2f}); разница {gain * 100:+.1f} п.п.")
         if gain >= MARGIN and ok(best_smart):
             choice = best_smart
     else:
-        lines.append("LLM-ветки не запускались (нет LLM_API_KEY) — решение предварительное, только среди дешёвых методов.")
-    lines.append(f"В MVP: **{choice['method']}**")
+        lines.append("Без LLM_API_KEY сравниваются только локальные методы.")
+    lines.append(f"Метод по критериям сравнения: **{choice['method']}**")
     return lines, choice["method"]
 
 
@@ -205,7 +204,7 @@ def main():
         md.append(table(summaries))
         md.append("")
         lines, choice = decide(summaries)
-        md += ["## Решение по гипотезе", ""] + [f"- {x}" for x in lines]
+        md += ["## Сравнение с пороговыми значениями", ""] + [f"- {x}" for x in lines]
         # финальная модель на ВСЕХ профилях — для использования в приложении (RANKER=catboost)
         from vector.rankers.catboost_ranker import CatBoostRanker
         from vector.rankers.factory import MODEL_PATH

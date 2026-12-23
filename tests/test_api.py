@@ -79,7 +79,7 @@ def test_plan_is_frozen_when_catalog_changes(client, monkeypatch):
     uid = _start(client)
     before = client.get(f"/api/users/{uid}/plan").json()
     top = _place_steps(before)[0]["options"][0]["card_id"]
-    # «Саша обновила каталог»: лучшее место исчезло
+    # После обновления каталога первая карточка недоступна.
     reduced = tuple(c for c in m.load_cards() if c.id != top)
     monkeypatch.setattr(m, "load_cards", lambda: reduced)
     after = client.get(f"/api/users/{uid}/plan").json()
