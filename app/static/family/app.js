@@ -178,9 +178,10 @@ function settings() {
         <div id="origin"></div>
         <form id="address">
           <label>Улица и дом<input name="query" minlength="3" maxlength="150" required placeholder="Например, Вавилова, 57" autocomplete="off"></label>
-          <p class="muted">${data.external ? "По кнопке «Найти» отправим запрос в DaData. Укажите адрес без номера квартиры." : "Доступны только адреса из справочника площадок. Если дома нет в списке, выберите район."}</p>
+          <p class="muted">${data.external ? "Укажите адрес без квартиры. Для поиска и уточнения координат выбранного дома отправим адрес в DaData." : "Доступны только адреса из справочника площадок. Если дома нет в списке, выберите район."}</p>
           <button class="pill compact" type="submit">Найти</button>
-          <div id="matches" class="stack" aria-live="polite"></div>
+          <div id="address-status" role="status"></div>
+          <div id="matches" class="stack"></div>
         </form>
       </section>
       <form id="settings" class="glass">
@@ -205,6 +206,39 @@ function originInfo() {
     : '<p class="muted">Считаем от центра выбранного района.</p>';
 }
 
+async function chooseAddress(match) {
+  const form = document.querySelector("#address");
+  const status = form.querySelector("#address-status");
+  if (match?.unrestricted_value) {
+    const save = document.querySelector("#settings [type=submit]");
+    const origin = document.querySelector("#origin");
+    const lock = busy => {
+      save.disabled = busy;
+      origin.inert = busy;
+      form.querySelector("#matches").inert = busy;
+      form.elements.query.disabled = busy;
+      form.querySelector("[type=submit]").disabled = busy;
+    };
+    lock(true);
+    status.textContent = "Уточняем координаты дома…";
+    try {
+      match = await dashboard("/address/resolve", {unrestricted_value:match.unrestricted_value});
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      lock(false);
+    }
+    if (!form.isConnected) return;
+  }
+  pendingOrigin = match;
+  matches = [];
+  form.querySelector("#matches").replaceChildren();
+  status.textContent = "";
+  form.reset();
+  originInfo();
+  toast("Нажмите «Сохранить» внизу страницы");
+}
 
 function currentVenue() {
   const key = location.hash.split("/")[1];
@@ -214,6 +248,7 @@ function currentVenue() {
 let venueSource = "home";
 function render(reset = true) {
   if (!data || !account) return;
+  matches = [];
   if (reset) document.querySelector("#toast").hidden = true;
   dialog.close();
   const [page, id] = (location.hash.slice(1) || "home").split("/");
@@ -324,11 +359,7 @@ async function click(action,value) {
     selection.rated = useful;
     render(false);
   } else if (action==="clear" || action==="address") {
-    pendingOrigin = action==="clear" ? null : matches[Number(value)];
-    document.querySelector("#matches").replaceChildren();
-    document.querySelector("#address").reset();
-    originInfo();
-    toast("Нажмите «Сохранить» внизу страницы");
+    await chooseAddress(action==="clear" ? null : matches[Number(value)]);
   } else if (action==="logout") {
     showDialog("Выйти из профиля?",`<p class="muted">История сохранится в аккаунте.</p>${button("logout-confirm","Выйти","primary full")}${button("close","Остаться","pill full")}`);
   } else if (action==="retry") location.reload();
@@ -359,13 +390,19 @@ async function submit(form) {
     } finally {submit.textContent = old;}
   } else if (form.id==="reasons") await reject(fields.getAll("reason"));
   else if (form.id==="address") {
-    const container = document.querySelector("#matches");
-    container.textContent = "Ищем адрес…";
+    const container = form.querySelector("#matches");
+    const status = form.querySelector("#address-status");
+    matches = [];
+    container.replaceChildren();
+    status.textContent = "Ищем адрес…";
     try {
-      matches = await dashboard("/address",{query:values.query.trim()});
-      container.innerHTML = matches.map((v,i)=>button("address",esc(v.label),"row",i)).join("") ||
+      const found = await dashboard("/address",{query:values.query.trim()});
+      if (!form.isConnected || form.elements.query.value !== values.query) return;
+      matches = found;
+      status.textContent = matches.length ? "Выберите дом" :
         "Адрес не найден. Уточните улицу и номер дома или выберите район.";
-    } catch(error) { container.textContent = error.message; }
+      container.innerHTML = matches.map((v,i)=>button("address",esc(v.label),"row",i)).join("");
+    } catch(error) { status.textContent = error.message; }
   } else if (form.id==="rhythm" || form.id==="settings") {
     const changes = form.id==="rhythm" ? {games:+values.games,visits_weekly:+values.visits_weekly} :
       {confirmed:true, day:values.day===""?null:+values.day,time:values.time||null,district:values.district, age:+values.age, origin:pendingOrigin,transport:values.transport,
@@ -405,6 +442,11 @@ document.addEventListener("submit", event=>{
   run(form.querySelector("[type=submit]"),()=>submit(form));
 });
 screen.addEventListener("input",event=>{
+  if (event.target.form?.id === "address") {
+    matches = [];
+    document.querySelector("#matches").replaceChildren();
+    document.querySelector("#address-status").textContent = "";
+  }
   if (event.target.id !== "search") return;
   const query = event.target.value.trim().toLowerCase();
   document.querySelector("#game-heading").textContent = query ? "Результаты" : "По навыкам";

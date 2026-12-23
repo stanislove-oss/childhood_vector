@@ -3,8 +3,8 @@
 import os
 import secrets
 from datetime import timedelta
-from uuid import UUID, uuid4
 from typing import Annotated, Literal
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from psycopg.types.json import Jsonb
@@ -168,9 +168,15 @@ class Search(BaseModel):
 
 
 @router.post("/address")
-def address(data: Search, request: Request, uid: Owner):
+def address(data: Search, request: Request, uid: Owner) -> list[geocoding.Origin | geocoding.Suggestion]:
     accounts.limit_auth(request, "address", 30)
     return geocoding.search(data.query.strip(), leisure.directory().values())
+
+
+@router.post("/address/resolve")
+def resolve_address(data: geocoding.AddressSelection, request: Request, uid: Owner) -> geocoding.Origin:
+    accounts.limit_auth(request, "address", 30)
+    return geocoding.resolve(data)
 
 
 class Selection(BaseModel):

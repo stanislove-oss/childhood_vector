@@ -156,6 +156,90 @@ def test_origin_is_opt_in_and_can_be_cleared(client, monkeypatch):
     assert not state(client)["settings"]["origin"]
 
 
+def test_address_without_coordinates_resolves_only_selected_house(client, monkeypatch):
+    state(client)
+    monkeypatch.setenv("DADATA_TOKEN", "test-key")
+    address = ROOT + "/address"
+    label = "г Москва, ул Вавилова, д 57"
+    full = "117292, " + label
+    calls = []
+
+    def post(url, **args):
+        body = args["json"]
+        assert args["headers"]["Authorization"] == "Token test-key"
+        assert body["to_bound"] == {"value": "house"} and len(body["locations"]) == 2
+        calls.append((body["query"], body["count"]))
+        if body["count"] == 5:
+            rows = [
+                {"value": "Москва", "unrestricted_value": "Москва", "data": {}},
+                {
+                    "value": label + ", кв 1",
+                    "unrestricted_value": full + ", кв 1",
+                    "data": {"house": "57", "flat": "1"},
+                },
+                {"value": "Другой дом", "unrestricted_value": "Другой дом", "data": {"house": "1"}},
+                {
+                    "value": label,
+                    "unrestricted_value": full,
+                    "data": {"house": "57", "geo_lat": None, "geo_lon": None, "qc_geo": None},
+                },
+            ]
+        else:
+            rows = [
+                {
+                    "value": label,
+                    "unrestricted_value": full,
+                    "data": {"house": "57", "geo_lat": "55.69", "geo_lon": "37.56", "qc_geo": "0"},
+                }
+            ]
+        return httpx.Response(200, request=httpx.Request("POST", url), json={"suggestions": rows})
+
+    monkeypatch.setattr(httpx, "post", post)
+    choices = client.post(address, json={"query": "Вавилова 57"}).json()
+    assert calls == [("Вавилова 57", 5)]
+    assert len(choices) == 2 and choices[1] == {"label": label, "unrestricted_value": full}
+    assert client.patch(ROOT + "/settings", json={"origin": choices[1]}).status_code == 422
+    result = client.post(address + "/resolve", json={"unrestricted_value": choices[1]["unrestricted_value"]})
+    assert result.json() == {"label": label, "lat": 55.69, "lon": 37.56}
+    assert calls == [("Вавилова 57", 5), (full, 1)]
+    assert state(client)["settings"]["origin"] is None
+    client.patch(ROOT + "/settings", json={"origin": result.json()}).raise_for_status()
+    assert state(client)["settings"]["origin"] == result.json()
+
+
+def test_unresolved_house_keeps_previous_origin(client, monkeypatch):
+    state(client)
+    saved = {"label": "Исходный адрес", "lat": 55.7, "lon": 37.6}
+    client.patch(ROOT + "/settings", json={"origin": saved}).raise_for_status()
+    endpoint = ROOT + "/address/resolve"
+    choice = {"unrestricted_value": "Москва, ул Вавилова, д 57"}
+    assert client.post(endpoint, json=choice).status_code == 409
+    monkeypatch.setenv("DADATA_TOKEN", "test-key")
+    data = {"house": "57", "geo_lat": "55.69", "geo_lon": "37.56", "qc_geo": "0"}
+    item = {**choice, "value": choice["unrestricted_value"], "data": data}
+
+    def post(url, **kwargs):
+        return httpx.Response(200, request=httpx.Request("POST", url), json={"suggestions": rows})
+
+    monkeypatch.setattr(httpx, "post", post)
+    for rows in [
+        [],
+        [{**item, "unrestricted_value": "Москва, ул Вавилова, д 59"}],
+        [{**item, "data": {**data, "qc_geo": "2"}}],
+        [{**item, "data": {**data, "flat": "1"}}],
+        [{**item, "data": {**data, "geo_lon": None}}],
+        [{**item, "data": {**data, "region_fias_id": "other-region"}}],
+    ]:
+        assert client.post(endpoint, json=choice).status_code == 422
+
+    def offline(*args, **kwargs):
+        raise httpx.ReadTimeout("offline")
+
+    monkeypatch.setattr(httpx, "post", offline)
+    assert client.post(endpoint, json=choice).status_code == 503
+    assert state(client)["settings"]["origin"] == saved
+
+
 def test_model_only_reorders_valid_ids_without_private_data(client, monkeypatch):
     monkeypatch.setattr(filters, "moscow_now", lambda: datetime(2026, 12, 30, 12))
     initial = state(client)
