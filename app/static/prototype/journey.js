@@ -707,10 +707,6 @@ ${!rows.length ? "<p>Попробуйте написать только назв
           sessionStorage.removeItem(key + "-mode");
         } catch {}
         synced(data);
-        if (provider === "password" && new URLSearchParams(location.search).get("from") === "beta") {
-          location.assign("/plan");
-          return;
-        }
         go(personal.rhythm ? "plan" : incomplete(), true);
       } catch (err) {
         f.querySelector("[role=alert]").textContent = err.message;

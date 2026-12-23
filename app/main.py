@@ -2,7 +2,6 @@
 
   /            — главная страница и список ожидания
   /app         — семейный профиль, игры и места
-  /plan        — план по неделям
   /api/...     — JSON API
   /docs        — Swagger UI
 """
@@ -20,7 +19,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, EmailStr, Field, StrictBool
@@ -32,7 +31,7 @@ from vector.geo import DISTRICTS
 from vector.rankers.factory import get_ranker
 from vector.schema import QUALITIES, Family
 
-from . import accounts, dashboard, db, games
+from . import accounts, dashboard, db, games, mail
 from .outing import OutingPreferences, outing_details, update_preferences
 
 ROOT = Path(__file__).resolve().parent
@@ -41,6 +40,7 @@ ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")  # для выгрузки заяво
 
 @asynccontextmanager
 async def lifespan(_app):
+    mail.validate()
     db.init()
     try:
         yield
@@ -51,8 +51,19 @@ async def lifespan(_app):
 app = FastAPI(title="Вектор детства API", version="0.1.0", lifespan=lifespan, dependencies=[Depends(accounts.guard_beta)])
 app.include_router(accounts.router)
 app.include_router(dashboard.router)
+
+
+@app.get("/plan", include_in_schema=False)
+@app.get("/plan/", include_in_schema=False)
+@app.get("/prototype", include_in_schema=False)
+@app.get("/prototype/", include_in_schema=False)
+@app.get("/prototype/index.html", include_in_schema=False)
+@app.get("/static/prototype/index.html", include_in_schema=False)
+def legacy_entry():
+    return RedirectResponse("/app", status_code=308)
+
+
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
-app.mount("/prototype", StaticFiles(directory=ROOT / "static" / "prototype", html=True), name="prototype")
 templates = Jinja2Templates(directory=ROOT / "templates")
 QUESTIONS = json.loads((DATA / "questions.json").read_text(encoding="utf-8"))
 
@@ -153,11 +164,6 @@ def stats(request: Request, token: str = ""):
 @app.get("/app", response_class=HTMLResponse)
 def family_app(request: Request):
     return templates.TemplateResponse(request, "family.html", {})
-
-
-@app.get("/plan", response_class=HTMLResponse)
-def beta(request: Request):
-    return templates.TemplateResponse(request, "beta.html", {"ym_id": YM_ID})
 
 
 @app.get("/manifest.webmanifest")
@@ -478,5 +484,5 @@ def health():
     with db.conn() as c:
         c.execute("SELECT 1")
     return {"ok": True, "database": "postgresql", "geocoder": "dadata" if os.getenv("DADATA_TOKEN") else "local",
-            "cards": len(load_cards()), "games": len(games.CARDS),
+            "cards": len(load_cards()), "games": len(games.CARDS), "mail_mode": mail.mode(),
             "ranker_requested": os.getenv("RANKER", "formula").lower(), "ranker_loaded": get_ranker().name}

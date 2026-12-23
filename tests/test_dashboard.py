@@ -279,3 +279,21 @@ def test_model_only_reorders_valid_ids_without_private_data(client, monkeypatch)
         assert client.post(ROOT + "/places", json=PICK).json()[0]["verified"]
     finally:
         get_ranker.cache_clear()
+
+
+def test_selection_explains_missing_skill_and_filters_separately(client, monkeypatch):
+    monkeypatch.setattr(filters, "moscow_now", lambda: datetime(2026, 12, 23, 12))
+    settings = {**state(client)["settings"], "confirmed": True}
+    client.patch(ROOT + "/settings", json=settings).raise_for_status()
+    path = ROOT + "/selection"
+    result = client.post(path, json={**PICK, "skill": "control"}).json()
+    assert result["empty_state"] == "skill" and "Самоконтроль" in result["reason"]
+    assert not result["selection_id"] and len(result["places"]) == 5
+    assert not any(p["verified"] for p in result["places"])
+    other = client.post(path, json=PICK).json()
+    assert other["empty_state"] is None and other["places"][0]["verified"]
+    client.patch(ROOT + "/settings", json={**settings, "budget": 0}).raise_for_status()
+    excluded = client.post(path, json=PICK).json()
+    assert excluded["empty_state"] == "filters" and "бюджет" in excluded["reason"]
+    monkeypatch.setattr(filters, "moscow_now", lambda: datetime(2026, 12, 30, 12))
+    assert client.post(path, json=PICK).json()["empty_state"] == "catalog"

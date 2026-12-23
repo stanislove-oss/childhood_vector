@@ -207,6 +207,7 @@ def selection(data: Selection, request: Request, uid: Owner):
     items = leisure.select(settings, data.skill, data.kind, excluded(actions), strict=True)
     verified = [i["id"] for i in items if i["verified"]]
     sid = uuid4() if verified else None
+    empty_state = reason = None
     if verified:
         with db.conn() as c:
             c.execute(
@@ -214,13 +215,9 @@ def selection(data: Selection, request: Request, uid: Owner):
                          VALUES (%s,%s,%s,%s,%s)""",
                 (uid, sid, data.kind, data.skill, verified),
             )
-    return {
-        "places": items,
-        "selection_id": sid,
-        "reason": None
-        if verified
-        else leisure.empty_reason(settings, data.skill, data.kind, excluded(actions)),
-    }
+    else:
+        empty_state, reason = leisure.empty_selection(settings, data.skill, data.kind, excluded(actions))
+    return {"places": items, "selection_id": sid, "reason": reason, "empty_state": empty_state}
 
 
 class Rating(Selection):

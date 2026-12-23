@@ -4,7 +4,7 @@ import pytest
 def test_landing_and_waitlist(client):
     r = client.get("/")
     assert r.status_code == 200 and "Вектор детства" in r.text
-    assert 'href="/prototype/"' in r.text
+    assert 'href="/app"' in r.text and 'href="/prototype/"' not in r.text
     assert client.post("/api/waitlist", json={"email": "bad", "consent": True}).status_code == 422
     assert client.post("/api/waitlist", json={"email": "a@b.ru"}).status_code == 422
     r = client.post("/api/waitlist", json={"email": "A@b.ru", "consent": True, "pain": "Выбрать кружок"})
@@ -512,10 +512,14 @@ def test_broken_catalog_keeps_home_steps_available(client, reviewed_catalog, con
 def test_prototype_serves_assets_and_exports_offline(client, tmp_path):
     from scripts.export_prototype import export
 
-    page = client.get("/prototype")
-    assert page.status_code == 200 and page.url.path == "/prototype/"
-    for name in ("guide.css", "catalog.js", "journey.js", "family.webp", "nunito.ttf"):
-        assert client.get("/prototype/" + name).status_code == 200
+    for url in ("/plan", "/plan/", "/prototype", "/prototype/", "/prototype/index.html",
+                "/static/prototype/index.html"):
+        page = client.get(url)
+        assert page.status_code == 200 and page.url.path == "/app"
+        assert "family/app.js" in page.text
+    assert "/plan" not in client.get("/static/family/app.js").text
+    for name in ("family.webp", "nunito.ttf"):
+        assert client.get("/static/prototype/" + name).status_code == 200
     target = tmp_path / "prototype.html"
     export(target)
     html = target.read_text()

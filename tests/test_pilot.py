@@ -87,7 +87,7 @@ def test_split_and_rating(client, monkeypatch):
         assert pick().json()["selection_id"] is None
     client.patch(ROOT + "/settings", json=settings).raise_for_status()
     body["skill"] = "teamwork"
-    assert "недостаточно данных" in pick().json()["reason"]
+    assert "Командная работа" in pick().json()["reason"]
     body["skill"] = "curiosity"
     for _ in range(2):
         visit = {"item": ids[0], "session_id": str(uuid4()), "action": "visited"}

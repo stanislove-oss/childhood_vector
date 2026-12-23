@@ -77,7 +77,10 @@ export function resultsView(data, selection, sample) {
   const programs = list.filter(p=>p.verified || sample);
   const directory = list.filter(p=>!p.verified && !sample);
   const kind = selection.kind;
-  const heading = sample ? "5 мест рядом" : !programs.length ? "Нет проверенных вариантов" : "Подходящие программы";
+  const heading = sample ? "5 мест рядом" : programs.length ? "Подходящие программы" :
+    directory.length ? "Площадки рядом" : "Пока нет подходящих занятий";
+  const next = selection.empty_state === "filters" ?
+    link("settings","Изменить условия","primary") : link("skill/"+selection.skill,icon("gamepad-2")+"Игры на этот навык","primary");
   const mode = kind === "club" ? "Секции" : "Места";
   const sub = sample ? "Любознательность · условный пример" : mode+" · "+data.skills[selection.skill];
   const controls = sample ? "" : `<section class="glass between quick"><b>Программы подошли?</b>
@@ -86,11 +89,10 @@ export function resultsView(data, selection, sample) {
       `<span>${selection.rated ? "Да" : "Нет"} · Спасибо!</span>`}</section>`;
   return title(heading,sub,back(sample ? "leisure" : "choose/"+kind, sample ? "Досуг" : "Выбрать навык")) +
     (sample ? "" : estimate(data)) +
-    (!sample && kind === "club" ? '<p class="note">У площадок из справочника нужно уточнить наличие секции и набор в группу.</p>' : "") +
     (programs.length ? `<div class="list">${programs.map(p=>placeRow(p)).join("")}</div>${controls}` :
-      `<section class="glass stack"><p>${esc(selection.reason || "Нет других проверенных программ с такими условиями.")}</p>${link("settings","Изменить условия","primary")}</section>`) +
-    (directory.length ? `<details class="glass quick"><summary>Справочник площадок · ${directory.length}</summary>
-      <p class="note">Программы не подтверждены. Возраст, стоимость и расписание неизвестны. Эти адреса не входят в рекомендации.</p>
+      `<section class="glass stack"><p>${esc(selection.reason)}</p>${next}</section>`) +
+    (directory.length ? `<details class="glass quick" ${programs.length ? "" : "open"}><summary>Справочник площадок · ${directory.length}</summary>
+      <p class="note">Эти адреса не входят в рекомендации. Уточните у площадки, ${kind === "club" ? "идёт ли набор в секцию" : "есть ли занятия для вашего возраста"}, сколько они стоят и когда проходят.</p>
       <div class="list">${directory.map(p=>placeRow(p)).join("")}</div>${credit}</details>` : "");
 }
 

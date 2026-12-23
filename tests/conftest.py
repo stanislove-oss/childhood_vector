@@ -22,6 +22,7 @@ def test_database(monkeypatch):
             monkeypatch.setenv("RANKER", "formula")
             monkeypatch.setenv("ROUTING_PROVIDER", "estimate")
             monkeypatch.setenv("DADATA_TOKEN", "")
+            monkeypatch.setenv("MAIL_MODE", "off")
             yield
         finally:
             admin.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema)))

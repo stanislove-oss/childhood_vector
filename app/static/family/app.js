@@ -144,26 +144,70 @@ function profile() {
       ${row("favorites","Избранное","star","Места и секции")}
       ${data.history.length ? `<details class="glass"><summary>Последние игры</summary>${data.history.map(g=>`<p>${esc(g.title)}<small>${esc(g.day)} · ${esc(g.version || "Ранняя версия")}</small></p>`).join("")}</details>` : ""}
       ${data.dismissed.length ? `<details class="glass"><summary>Скрытые места</summary>${data.dismissed.map(p=>button("restore","Вернуть · "+esc(p.title),"row",p.id)).join("")}</details>` : ""}
-      <a href="/static/family/demo.html" class="row">${icon("gamepad-2")}Знакомство и пробный месяц <small>Демо · без оплаты</small></a>
       ${family ? button("logout",icon("log-out")+"Выйти из аккаунта","pill full") :
         `<div class="glass"><h2>Семейный аккаунт</h2><p>Войдите, чтобы видеть прогресс на другом устройстве.</p>
           <div class="actions quick">${link("login","Войти","pill")}${link("register","Создать аккаунт","primary")}</div></div>`}
       ${history.length ? "<h2>Уже были</h2>"+history.map(p=>placeRow(p)).join("") : ""}
-      <a class="row" href="/plan">${icon("calendar-days")}План по неделям ${icon("arrow-up-right","end")}</a>
       <a class="row" href="/#join">${icon("mail")}Скоро запускаемся · Записаться ${icon("arrow-up-right","end")}</a>
     </div>`;
 }
 
-function auth(register) {
-  return title(register ? "Создать аккаунт" : "Вход","",back("profile","Профиль")) + `
-    <form class="glass details" id="auth">
+function auth(page) {
+  const register = page === "register", reset = page === "forgot";
+  const confirm = account.mail_mode !== "off" && (register || reset);
+  const heading = reset ? "Восстановление пароля" : register ? "Создать аккаунт" : "Вход";
+  const action = reset ? "Сохранить пароль" : register ? "Зарегистрироваться" : "Войти";
+  return title(heading,"",reset ? back("login","Вход") : back("profile","Профиль")) + `
+    <form class="glass details" id="auth" data-page="${page}">
       ${register ? '<label>Название семьи<input required name="name" maxlength="48" autocomplete="nickname"></label>' : ""}
       <label>Электронная почта<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
-      <label>Пароль<input type="password" maxlength="200" ${register ? 'minlength="10" placeholder="От 10 символов" autocomplete="new-password"' : 'autocomplete="current-password"'} name="password" required></label>
-      ${register ? '<p class="note">При регистрации перенесём избранное, настройки и прогресс гостя в новый аккаунт.</p>' :
+      <label ${reset ? "hidden" : ""}>${reset ? "Новый пароль" : "Пароль"}<input name="password" type="password" maxlength="200"
+        ${register || reset ? 'minlength="10" placeholder="От 10 символов" autocomplete="new-password"' : 'autocomplete="current-password"'}
+        ${reset ? "disabled" : ""} required></label>
+      ${register ? '<p class="note">Перенесём избранное, настройки и прогресс гостя в новый аккаунт.</p>' :
+        reset ? '<p class="note">Введите почту, которую указали при регистрации. После смены пароля нужно будет войти заново на всех устройствах.</p>' :
         '<p class="note">После входа откроются данные аккаунта. Гостевой профиль останется отдельно.</p>'}
-      <button class="primary full" type="submit">${register ? "Зарегистрироваться" : "Войти"}</button>
+      <div id="verification" hidden>
+        <p role="status" class="note"></p>
+        <label>Код из письма<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{8}"
+          placeholder="8 цифр" maxlength="8" required disabled></label>
+        ${button("resend","Запросить код ещё раз","pill compact quick")}
+      </div>
+      <button class="primary full quick" type="submit" data-action-label="${action}">${confirm ? "Получить код" : action}</button>
+      ${page === "login" && account.mail_mode !== "off" ? link("forgot","Забыли пароль?","back fit quick") : ""}
+      ${page === "login" ? link("register","Создать аккаунт","back fit quick") : register ? link("login","Уже есть аккаунт? Войти","back fit quick") : ""}
     </form>`;
+}
+
+async function sendCode(form) {
+  const {email, code, password} = form.elements;
+  if (!email.reportValidity()) return;
+  const reset = form.dataset.page === "forgot";
+  const address = email.value;
+  await request("/api/family/email-code",{email:address, purpose: reset ? "reset" : "verify"});
+  if (!form.isConnected || email.value !== address) return;
+  const box = form.querySelector("#verification");
+  box.hidden = password.parentElement.hidden = password.disabled = code.disabled = false;
+  code.value = "";
+  const status = box.querySelector("[role=status]");
+  status.textContent = (reset ? "Если аккаунт существует, на почту придёт код. " : "Подтвердите почту кодом из письма. ") +
+    "Код действует 10 минут.";
+  if (account.mail_mode === "mailpit")
+    status.insertAdjacentHTML("beforeend",' <a href="http://127.0.0.1:8025/" target="_blank" rel="noopener noreferrer">Открыть тестовую почту</a>');
+  const submit = form.querySelector("[type=submit]");
+  submit.textContent = submit.dataset.actionLabel;
+  const resend = box.querySelector("button");
+  const readyAt = Date.now() + 60000;
+  function updateResend() {
+    if (!form.isConnected || box.hidden || email.value !== address) return;
+    const seconds = Math.ceil((readyAt - Date.now()) / 1000);
+    resend.toggleAttribute("data-waiting", seconds > 0);
+    resend.disabled = seconds > 0;
+    resend.textContent = seconds > 0 ? "Новый код через " + seconds + " с" : "Запросить код ещё раз";
+    if (seconds > 0) setTimeout(updateResend, 1000);
+  }
+  updateResend();
+  (reset && !password.value ? password : code).focus();
 }
 
 function settings() {
@@ -258,10 +302,11 @@ function render(reset = true) {
     const skill = data.games.find(s=>s.id===id);
     const game = allGames.find(g=>g.id===id);
     html = page==="skill" && skill ? skillView(skill) : page==="game" && game ? gameView(game) : games();
-  } else if (["rhythm","profile","settings","login","register"].includes(page)) {
+  } else if (["rhythm","profile","settings","login","register","forgot"].includes(page)) {
     tab = "profile";
     html = page==="rhythm" ? rhythm() : page==="settings" ? settings() :
-      (page==="login" || page==="register") && !account.owner ? auth(page==="register") : profile();
+      (page==="login" || page==="register" || page==="forgot" && account.mail_mode!=="off") && !account.owner ?
+        auth(page) : profile();
   } else if (["leisure","favorites","choose","results","venue","example"].includes(page)) {
     tab = "leisure";
     if (page === "choose") {
@@ -319,7 +364,9 @@ async function reject(reasons) {
 }
 
 async function click(action,value) {
-  if (action==="logout-confirm") {
+  if (action==="resend") {
+    await sendCode(screen.querySelector("#auth"));
+  } else if (action==="logout-confirm") {
     await request("/api/family/logout",{});
     location.reload();
   } else if (action==="played") {
@@ -369,10 +416,17 @@ async function submit(form) {
   const fields = new FormData(form);
   const values = Object.fromEntries(fields);
   if (form.id==="auth") {
-    const register = location.hash==="#register";
-    const payload = {email:values.email,password:values.password};
-    if (register) Object.assign(payload,{plan:{name:values.name.trim()},import_guest:true});
-    await request("/api/family/"+(register?"register":"login"),payload);
+    const page = form.dataset.page;
+    if (account.mail_mode !== "off" && page !== "login" && !values.code) return sendCode(form);
+    const payload = {email:values.email,password:values.password,code:values.code};
+    if (page==="forgot") {
+      await request("/api/family/reset-password",payload);
+      navigate("login","Пароль изменён. Войдите с новым паролем.");
+      return;
+    }
+    if (page==="register") Object.assign(payload,{plan:{name:values.name.trim()},import_guest:true});
+    const result = await request("/api/family/"+page,payload);
+    if (result.verification_required) return sendCode(form);
     location.replace("#profile");
     location.reload();
   } else if (form.id==="choose") {
@@ -423,7 +477,9 @@ async function run(control, fn) {
     if (dialog.open) {
       dialog.querySelector(".muted").textContent = message;
     } else toast(message);
-  } finally {control.disabled=false;}
+  } finally {
+    if (!control.hasAttribute("data-waiting")) control.disabled=false;
+  }
 }
 
 document.addEventListener("click", event=>{
@@ -442,6 +498,15 @@ document.addEventListener("submit", event=>{
   run(form.querySelector("[type=submit]"),()=>submit(form));
 });
 screen.addEventListener("input",event=>{
+  const form = event.target.form;
+  if (form?.id === "auth" && event.target.name === "email" && !form.elements.code.disabled) {
+    form.elements.code.disabled = form.querySelector("#verification").hidden = true;
+    if (form.dataset.page === "forgot") {
+      form.elements.password.disabled = form.elements.password.parentElement.hidden = true;
+      form.elements.password.value = "";
+    }
+    form.querySelector("[type=submit]").textContent = form.dataset.page === "login" ? "Войти" : "Получить код";
+  }
   if (event.target.form?.id === "address") {
     matches = [];
     document.querySelector("#matches").replaceChildren();

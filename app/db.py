@@ -21,6 +21,11 @@ CREATE TABLE IF NOT EXISTS waitlist (
   child_age TEXT, district TEXT, pain TEXT, source TEXT,
   utm TEXT, created_at DOUBLE PRECISION NOT NULL, consent_at DOUBLE PRECISION
 );
+CREATE TABLE IF NOT EXISTS waitlist_notifications (
+  waitlist_id BIGINT NOT NULL REFERENCES waitlist(id) ON DELETE CASCADE,
+  transport TEXT NOT NULL, claimed_at TIMESTAMPTZ NOT NULL DEFAULT now(), sent_at TIMESTAMPTZ,
+  PRIMARY KEY(waitlist_id,transport)
+);
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   profile TEXT NOT NULL,
@@ -34,6 +39,16 @@ CREATE TABLE IF NOT EXISTS family_accounts (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, salt BYTEA NOT NULL, verifier BYTEA NOT NULL,
   guide_uid TEXT UNIQUE, plan TEXT NOT NULL, revision INTEGER NOT NULL DEFAULT 1
 );
+ALTER TABLE family_accounts ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE family_accounts ADD COLUMN IF NOT EXISTS email_verified_via TEXT;
+CREATE TABLE IF NOT EXISTS family_email_codes (
+  email_key BYTEA NOT NULL, purpose TEXT NOT NULL CHECK (purpose IN ('verify','reset')),
+  transport TEXT NOT NULL, salt BYTEA NOT NULL, verifier BYTEA NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT now(), expires_at TIMESTAMPTZ NOT NULL,
+  attempts_left SMALLINT NOT NULL DEFAULT 5,
+  PRIMARY KEY(email_key,purpose)
+);
+CREATE INDEX IF NOT EXISTS email_codes_expiry ON family_email_codes(expires_at);
 CREATE TABLE IF NOT EXISTS family_auth_windows (
   source TEXT PRIMARY KEY, "window" INTEGER NOT NULL, attempts INTEGER NOT NULL
 );

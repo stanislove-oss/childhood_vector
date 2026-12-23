@@ -8,13 +8,14 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from . import games
 from vector import filters
 from vector.catalog import DATA, load_reviewed_cards
 from vector.geo import travel_minutes
 from vector.pipeline import recommend
 from vector.rankers.factory import get_ranker
 from vector.schema import Family
+
+from . import games
 
 # Связь навыка с категорией нужна только для поиска потенциальной площадки.
 # У справочника нет сведений о стоимости или наличии программы для дошкольников.
@@ -205,12 +206,19 @@ def reason(card, fam, exclude):
     return None
 
 
-def empty_reason(settings, skill, kind, exclude):
+def empty_selection(settings, skill, kind, exclude):
+    programs = [c for c in reviewed().values() if c.kind == kind]
+    if not programs:
+        return "catalog", "Пока нет занятий с актуальными данными о возрасте, цене и расписании."
+    matching = [c for c in programs if c.quality(skill) > 0]
+    if not matching:
+        return "skill", f"Пока нет занятий, для которых мы подтвердили связь с навыком «{SKILLS[skill][0]}»."
+    available = [c for c in matching if c.id not in exclude]
+    if not available:
+        return "history", "Все подходящие занятия вы уже посетили или скрыли."
     fam = family(settings, skill)
-    issues = {reason(c, fam, exclude) or "время в пути" for c in reviewed().values() if c.kind == kind}
-    if not issues:
-        return "Нет программ с действующей проверкой возраста, цены и расписания."
-    return "Причины исключения — " + ", ".join(sorted(issues)) + "."
+    issues = {reason(c, fam, exclude) or "время в пути" for c in available}
+    return "filters", "Не подошли условия поездки или занятия — " + ", ".join(sorted(issues)) + "."
 
 
 def select(settings, skill, kind, exclude, *, use_model=True, strict=False):

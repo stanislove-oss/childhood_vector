@@ -1,4 +1,4 @@
-const CACHE = "vector-v7";
+const CACHE = "vector-v8";
 const SHELL = ["/app", "/static/family/style.css", "/static/family/app.js", "/static/family/ui.js", "/static/family/places.js",
   "/static/family/icons.svg", "/static/family/olive-sprig.svg", "/static/prototype/nunito.ttf", "/static/icon.svg"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))));
