@@ -8,3 +8,16 @@ __pycache__/
 catboost_info/
 bench/labeling/filled/*.xlsx
 !bench/labeling/filled/.gitkeep
+/venue-holds/
+*.dump
+waitlist.csv
+.env.*
+!.env.example
+*.sqlite
+*.db-wal
+*.db-shm
+bench/labeling/filled/*.csv
+bench/labeling/filled/*.zip
+bench/labeling/filled/answers.json
+bench/labeling/reference.json
+models/*.cbm

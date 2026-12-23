@@ -1,6 +1,13 @@
 {
-  "_comment": "Цены за 1000 токенов в рублях с НДС. Опубликованные тарифы на 31.10.2026.",
+  "_comment": "models содержит тарифы от 31.10.2026. shortlist содержит отдельный срез для нового сравнения. Рублёвые ставки указаны за 1000 токенов, долларовые за миллион. usd_rub — сценарный курс.",
   "usd_rub": 90.0,
+  "shortlist_date": "2026-12-02",
+  "shortlist": {
+    "gigachat-lite-b2b": {"name": "GigaChat 2 Lite", "in": 0.065, "out": 0.065, "source": "https://developers.sber.ru/docs/ru/gigachat/tariffs/legal-tariffs", "note": "Оплата по факту для действующих корпоративных клиентов. Минимальный счёт в месяце использования 600 ₽."},
+    "deepseek-flash-peak": {"name": "DeepSeek V4.1 Flash", "in_usd_per_m": 0.30, "out_usd_per_m": 1.20, "source": "https://api-docs.deepseek.com/quick_start/pricing/", "note": "Пиковая ставка без попадания в кеш. API deepseek-flash."},
+    "qwen3.6-35b-a3b": {"name": "Qwen3.6 35B", "in": 0.20, "out": 0.30, "source": "https://aistudio.yandex.ru/ru/docs/ai-studio/pricing", "note": "Yandex AI Studio, синхронный запрос без кеша, регион Россия."},
+    "yandexgpt-5.1": {"name": "YandexGPT Pro 5.1", "in": 0.80, "out": 0.80, "source": "https://aistudio.yandex.ru/ru/docs/ai-studio/pricing", "note": "Yandex AI Studio, синхронный запрос без кеша, регион Россия."}
+  },
   "models": {
     "yandexgpt-lite": {"in": 0.20, "out": 0.20, "source": "https://yandex.cloud/ru/docs/foundation-models/pricing", "note": "синхронный режим"},
     "yandexgpt-pro": {"in": 1.20, "out": 1.20, "source": "https://yandex.cloud/ru/docs/foundation-models/pricing", "note": "синхронный режим; для YandexGPT 5.1 Pro по новостям ниже (0,8 ₽) — консервативная оценка"},

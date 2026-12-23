@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="392" height="300" viewBox="0 0 196 150">
+  <title>Три мягких оливковых листа на тёплом фоне</title>
+  <defs>
+    <linearGradient id="warm" x2="1" y2=".6" gradientUnits="objectBoundingBox"><stop stop-color="#fff0e4"/><stop offset="1" stop-color="#ffe8da"/></linearGradient>
+    <linearGradient id="a" x1="0%" y1="0%" x2="100%" y2="100%"><stop stop-color="#d8c884"/><stop offset=".46" stop-color="#b9ac6c"/><stop offset="1" stop-color="#c5b87c"/></linearGradient>
+    <linearGradient id="b" x1="0%" y1="100%" x2="85%" y2="0%"><stop stop-color="#a79d68"/><stop offset=".56" stop-color="#b7a966"/><stop offset="1" stop-color="#dfcd93"/></linearGradient>
+    <linearGradient id="c" x1="0%" y1="100%" x2="100%" y2="0%"><stop stop-color="#d7c58c"/><stop offset=".47" stop-color="#b8aa6d"/><stop offset="1" stop-color="#c9bc81"/></linearGradient>
+    <filter id="soft" x="-14%" y="-14%" width="128%" height="128%"><feGaussianBlur stdDeviation="1.25"/></filter>
+  </defs>
+  <path fill="url(#warm)" d="M0 0h196v150H0z"/>
+  <g filter="url(#soft)">
+    <path d="M199 16C173 29 152 51 129 63C112 71 97 80 75 88" fill="none" stroke="#ada177" stroke-width="2.05" stroke-linecap="round"/>
+    <path d="M141 55C132 53 127 49 121 46M116 69C108 67 104 64 99 60M101 76C103 82 100 86 98 90" fill="none" stroke="#b2a57a" stroke-width="1.55" stroke-linecap="round"/>
+    <path d="M140 55C143 43 134 30 126 23C118 16 107 12 96 10C102 21 104 32 114 42C123 51 131 55 140 55Z" fill="url(#b)"/>
+    <path d="M113 69C107 54 92 47 76 48C61 49 48 53 38 59C52 59 62 68 75 72C89 76 101 73 113 69Z" fill="url(#a)"/>
+    <path d="M104 76C95 76 84 80 77 92C72 101 65 112 57 118C70 117 85 115 94 105C104 95 106 86 104 76Z" fill="url(#c)"/>
+    <g fill="none" stroke="#ead7a6" stroke-opacity=".42" stroke-linecap="round" stroke-width=".8">
+      <path d="M138 53C124 42 109 26 101 16"/><path d="M111 68C89 63 68 58 47 58"/><path d="M102 79C92 95 80 107 64 115"/>
+    </g>
+  </g>
+</svg>

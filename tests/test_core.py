@@ -125,3 +125,31 @@ def test_place_without_coordinates_is_rejected_at_load():
     with pytest.raises(ValidationError):
         Card(id="p", kind="place", title="t", description="d")
     Card(id="h", kind="home", title="t", description="d")  # домашней игре координаты не нужны
+
+
+def test_gigachat_lite_uses_current_endpoint(monkeypatch):
+    import httpx
+    from vector.rankers.llm import LLMClient
+
+    monkeypatch.setenv("LLM_PROVIDER", "gigachat")
+    monkeypatch.setenv("LLM_MODEL", "GigaChat-2")
+    monkeypatch.setenv("LLM_API_KEY", "test-key")
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    urls = []
+
+    def post(url, **kwargs):
+        urls.append(url)
+        if url.endswith("/oauth"):
+            assert kwargs["headers"]["Authorization"] == "Basic test-key"
+            body = {"access_token": "test-token", "expires_at": 9999999999000}
+        else:
+            assert kwargs["headers"]["Authorization"] == "Bearer test-token"
+            assert kwargs["json"]["model"] == "GigaChat-2"
+            body = {"choices": [{"message": {"content": "ответ"}}],
+                    "usage": {"prompt_tokens": 17, "completion_tokens": 3}}
+        return httpx.Response(200, request=httpx.Request("POST", url), json=body)
+
+    monkeypatch.setattr(httpx, "post", post)
+    assert LLMClient().chat("инструкция", "кандидаты") == ("ответ", 17, 3)
+    assert urls == ["https://ngw.devices.sberbank.ru:9443/api/v2/oauth",
+                    "https://api.giga.chat/v1/chat/completions"]

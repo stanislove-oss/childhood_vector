@@ -11,11 +11,12 @@
 """
 from __future__ import annotations
 
+import argparse
 import json
 import statistics
 
 from vector.rankers.formula import FormulaRanker
-from vector.rankers.llm import PRICES, SYSTEM_PROMPT, describe_card, describe_family, price_rub
+from vector.rankers.llm import PRICES, SYSTEM_PROMPT, price_rub, ranking_prompt
 
 from .common import RESULTS, groups
 
@@ -26,12 +27,14 @@ SCENARIOS = [5, 10, 30]
 
 
 def prompt_tokens(fam, cands, travel) -> int:
-    text = SYSTEM_PROMPT + "Семья: " + describe_family(fam) + "\n\nВарианты:\n" + "\n".join(
-        describe_card(c, travel.get(c.id)) for c in cands)
+    text = SYSTEM_PROMPT + ranking_prompt(fam, cands, travel)
     return int(len(text) / CHARS_PER_TOKEN)
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Оценка стоимости ранжирования на тестовых профилях")
+    parser.add_argument("--shortlist", action="store_true", help="напечатать смету для нового сравнения моделей")
+    args = parser.parse_args()
     G = groups()
     formula = FormulaRanker()
     full = [prompt_tokens(f, c, t) for _, f, c, t in G]
@@ -40,6 +43,17 @@ def main():
         top10 = set(formula.rank(f, c, t).order[:10])
         short.append(prompt_tokens(f, [x for x in c if x.id in top10], t))
     tin_llm, tin_hyb = statistics.mean(full), statistics.mean(short)
+    if args.shortlist:
+        print(f"Тарифы на {PRICES['shortlist_date']}. Профилей {len(G)}. Оценка токенов на запрос:")
+        print(f"вход {tin_llm:.0f} (все места) / {tin_hyb:.0f} (до 10 мест), выход {OUT_TOKENS}.")
+        print("| Модель | Прямой запрос, ₽ | Гибрид, ₽ | Два прогона по всем профилям, ₽ |")
+        print("|---|---:|---:|---:|")
+        for price_id, tariff in PRICES["shortlist"].items():
+            direct = price_rub(price_id, tin_llm, OUT_TOKENS)
+            hybrid = price_rub(price_id, tin_hyb, OUT_TOKENS)
+            print(f"| {tariff['name']} | {direct:.3f} | {hybrid:.3f} | {(direct + hybrid) * len(G):.2f} |")
+        print(f"Сценарный курс {PRICES['usd_rub']:g} ₽/USD. Только расход токенов, без минимального платежа.")
+        return
 
     rows = []
     for model in PRICES["models"]:

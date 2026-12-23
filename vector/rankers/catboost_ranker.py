@@ -68,4 +68,7 @@ class CatBoostRanker(Ranker):
         return r
 
     def feature_importance(self) -> dict[str, float]:
-        return dict(zip(features.FEATURE_NAMES, map(float, self.model.get_feature_importance())))
+        # Для YetiRank метод по умолчанию (LossFunctionChange) требует исходный Pool.
+        # Здесь нужна оценка изменения предсказаний по уже сохранённой модели.
+        values = self.model.get_feature_importance(type="PredictionValuesChange")
+        return dict(zip(features.FEATURE_NAMES, map(float, values), strict=True))
